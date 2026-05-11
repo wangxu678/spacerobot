@@ -39,3 +39,15 @@ register(
     entry_point="SpaceRobotEnv.envs:SpaceRobotReorientation",
     max_episode_steps=512,
 )
+
+register(
+    id="SpaceRobotQuadArm-v0",
+    entry_point="SpaceRobotEnv.envs:SpaceRobotQuadArm",
+    max_episode_steps=512,
+)
+
+register(
+    id="SpaceRobotCaptureRepair-v0",
+    entry_point="SpaceRobotEnv.envs:SpaceRobotCaptureRepair",
+    max_episode_steps=1024,
+)

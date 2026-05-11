@@ -1,0 +1,711 @@
+import os
+
+import copy
+import numpy as np
+
+import gym
+from gym import spaces
+from gym.utils import seeding
+
+from gym.envs.robotics import utils
+from gym.envs.robotics import rotations
+
+import mujoco_py
+
+
+PATH = os.getcwd()
+MODEL_XML_PATH = os.path.join(PATH,'SpaceRobotEnv','assets', 'spacerobot', 'spacerobot_quadarm.xml')
+DEFAULT_SIZE = 500
+
+
+def goal_distance(goal_a, goal_b):
+    assert goal_a.shape == goal_b.shape
+    return np.linalg.norm(goal_a - goal_b, axis=-1)
+
+
+class RobotEnv(gym.GoalEnv):
+    def __init__(self, model_path, initial_qpos, n_substeps):
+
+        # load model and simulator
+        self.model = mujoco_py.load_model_from_path(model_path)
+        self.sim = mujoco_py.MjSim(self.model, nsubsteps=n_substeps)
+
+        # render setting
+        self.viewer = None
+        self._viewers = {}
+        self.metadata = {
+            "render.modes": ["human", "rgb_array"],
+            "video.frames_per_second": int(np.round(1.0 / self.dt)),
+        }
+
+        # seed
+        self.seed()
+
+        # initalization
+        self._env_setup(initial_qpos=initial_qpos)
+        self.initial_state = copy.deepcopy(self.sim.get_state())
+        self.goal, self.goal1, self.goal2, self.goal3 = self._sample_goal()
+
+        # set action_space and observation_space
+        obs = self._get_obs()
+        self._set_action_space()
+        self.observation_space = spaces.Dict(
+            dict(
+                desired_goal=spaces.Box(
+                    -np.inf, np.inf, shape=obs["desired_goal"].shape, dtype="float32"
+                ),
+                achieved_goal=spaces.Box(
+                    -np.inf, np.inf, shape=obs["achieved_goal"].shape, dtype="float32"
+                ),
+                observation=spaces.Box(
+                    -np.inf, np.inf, shape=obs["observation"].shape, dtype="float32"
+                ),
+            )
+        )
+
+    def _set_action_space(self):
+        bounds = self.model.actuator_ctrlrange.copy()
+        low, high = bounds.T
+        self.action_space = spaces.Box(low=low, high=high, dtype=np.float32)
+        return self.action_space
+
+    @property
+    def dt(self):
+        return self.sim.model.opt.timestep * self.sim.nsubsteps
+
+    def _detecte_collision(self):
+        self.collision = self.sim.data.ncon
+        return self.collision
+
+    def _sensor_torque(self):
+        self.sensor_data = self.sim.data.sensordata
+        return self.sensor_data
+
+    def seed(self, seed=None):
+        self.np_random, seed = seeding.np_random(seed)
+        return [seed]
+
+    def step(self, action, t= None):
+        action = np.clip(action, self.action_space.low, self.action_space.high)
+        self._set_action(action)  # do one step simulation here
+        self._step_callback()
+        obs = self._get_obs()
+        done = False
+        info = {
+            "is_success": self._is_success(obs["achieved_goal"], self.goal)
+            and self._is_success(obs["achieved_goal1"], self.goal1)
+            and self._is_success(obs["achieved_goal2"], self.goal2)
+            and self._is_success(obs["achieved_goal3"], self.goal3),
+        }
+        g = np.concatenate([self.goal, self.goal1, self.goal2, self.goal3])
+        ag = np.concatenate([obs["achieved_goal"], obs["achieved_goal1"],
+                             obs["achieved_goal2"], obs["achieved_goal3"]])
+        reward = self.compute_reward(ag, g, info)
+        if t is not None:
+            cost = self.compute_cost(t)
+        if self.pro_type == 'CMDP':
+            return obs, reward, cost, done, info
+        return obs, reward, done, info
+
+    def reset(self):
+        """Attempt to reset the simulator."""
+        super(RobotEnv, self).reset()
+        did_reset_sim = False
+        while not did_reset_sim:
+            did_reset_sim = self._reset_sim()
+
+        self.goal, self.goal1, self.goal2, self.goal3 = self._sample_goal()
+        obs = self._get_obs()
+
+        # TODO: set the position of cube
+        body_id = self.sim.model.geom_name2id("cube")
+        self.sim.model.geom_pos[body_id] = np.array([0, 0, 6])
+        return obs
+
+    def close(self):
+        if self.viewer is not None:
+            self.viewer = None
+            self._viewers = {}
+
+    def render(self, mode="human", width=DEFAULT_SIZE, height=DEFAULT_SIZE):
+        if mode == "rgb_array":
+            self._get_viewer(mode).render(width, height)
+            datargb, datadepth = self._get_viewer(mode).read_pixels(
+                width, height, depth=True
+            )
+            return datargb[::-1, :, :], datadepth[::-1]
+        elif mode == "human":
+            self._get_viewer(mode).render()
+
+    def _get_viewer(self, mode):
+        self.viewer = self._viewers.get(mode)
+
+        if self.viewer is None:
+            if mode == "human":
+                self.viewer = mujoco_py.MjViewer(self.sim)
+                self._viewer_setup()
+
+            elif mode == "rgb_array":
+                self.viewer = mujoco_py.MjRenderContextOffscreen(self.sim, device_id=-1)
+                self._viewer_setup()
+                cam_pos = np.array([0.5, 0, 5, 0.3, -30, 0])
+                for i in range(3):
+                    self.viewer.cam.lookat[i] = cam_pos[i]
+                self.viewer.cam.distance = cam_pos[3]
+                self.viewer.cam.elevation = cam_pos[4]
+                self.viewer.cam.azimuth = cam_pos[5]
+
+            self._viewers[mode] = self.viewer
+        return self.viewer
+
+    def _reset_sim(self):
+        self.sim.set_state(self.initial_state)
+        self.sim.forward()
+        return True
+
+    def _get_obs(self):
+        raise NotImplementedError()
+
+    def _set_action(self, action):
+        raise NotImplementedError()
+
+    def _is_success(self, achieved_goal, desired_goal):
+        raise NotImplementedError()
+
+    def _sample_goal(self):
+        raise NotImplementedError()
+
+    def _env_setup(self, initial_qpos):
+        pass
+
+    def _viewer_setup(self):
+        pass
+
+    def _render_callback(self):
+        pass
+
+    def _step_callback(self):
+        pass
+
+
+class SpacerobotEnv(RobotEnv):
+    """Superclass for all SpaceRobot environments."""
+
+    def __init__(
+        self,
+        model_path,
+        n_substeps,
+        distance_threshold,
+        initial_qpos,
+        reward_type,
+        pro_type,
+        c_coeff,
+    ):
+        self.n_substeps = n_substeps
+        self.distance_threshold = distance_threshold
+        self.reward_type = reward_type
+        self.c_coeff = c_coeff
+        self.pro_type = pro_type
+
+        super(SpacerobotEnv, self).__init__(
+            model_path=model_path,
+            n_substeps=n_substeps,
+            initial_qpos=initial_qpos,
+        )
+
+    def compute_reward(self, achieved_goal, desired_goal, info):
+        d = goal_distance(achieved_goal, desired_goal)
+        d0 = goal_distance(achieved_goal[0:3], desired_goal[0:3])
+        d1 = goal_distance(achieved_goal[3:6], desired_goal[3:6])
+        d2 = goal_distance(achieved_goal[6:9], desired_goal[6:9])
+        d3 = goal_distance(achieved_goal[9:12], desired_goal[9:12])
+
+        reward = {
+            "sparse": -(d > self.distance_threshold).astype(np.float32),
+            "d0": d0,
+            "d1": d1,
+            "d2": d2,
+            "d3": d3,
+            "dense": -(0.001 * d ** 2 + np.log10(d ** 2 + 1e-6)),
+        }
+
+        return reward
+
+    def compute_cost(self, t):
+        post_base_att = self.sim.data.get_body_xquat("chasersat").copy()
+        post_base_pos = self.sim.data.get_body_xpos("chasersat").copy()
+
+        cost = (
+            self.c_coeff
+            * t
+            * (
+                goal_distance(post_base_att, self.initial_base_att)
+                + goal_distance(post_base_pos, self.initial_base_pos)
+            )
+        )
+
+        return cost
+
+    def _set_action(self, action):
+        assert action.shape == (24,)
+        self.sim.data.ctrl[:] = action * 0.2
+        for _ in range(self.n_substeps):
+            self.sim.step()
+
+    def _get_obs(self):
+        # positions
+        grip_pos = self.sim.data.get_body_xpos("tip_frame")
+        grip_pos1 = self.sim.data.get_body_xpos("tip_frame1")
+        grip_pos2 = self.sim.data.get_body_xpos("tip_frame2")
+        grip_pos3 = self.sim.data.get_body_xpos("tip_frame3")
+
+        dt = self.sim.nsubsteps * self.sim.model.opt.timestep
+        grip_velp = self.sim.data.get_body_xvelp("tip_frame") * dt
+        grip_velp1 = self.sim.data.get_body_xvelp("tip_frame1") * dt
+        grip_velp2 = self.sim.data.get_body_xvelp("tip_frame2") * dt
+        grip_velp3 = self.sim.data.get_body_xvelp("tip_frame3") * dt
+
+        obs = np.concatenate(
+            [
+                self.sim.data.qpos[:31].copy(),   # base(7) + 4 arms(24)
+                self.sim.data.qvel[:30].copy(),   # base(6) + 4 arms(24)
+                grip_pos,
+                grip_pos1,
+                grip_pos2,
+                grip_pos3,
+                grip_velp,
+                grip_velp1,
+                grip_velp2,
+                grip_velp3,
+                self.goal.copy(),
+                self.goal1.copy(),
+                self.goal2.copy(),
+                self.goal3.copy(),
+            ]
+        )
+
+        return {
+            "observation": obs.copy(),
+            "achieved_goal": grip_pos.copy(),
+            "achieved_goal1": grip_pos1.copy(),
+            "achieved_goal2": grip_pos2.copy(),
+            "achieved_goal3": grip_pos3.copy(),
+            "desired_goal": self.goal.copy(),
+            "desired_goal1": self.goal1.copy(),
+            "desired_goal2": self.goal2.copy(),
+            "desired_goal3": self.goal3.copy(),
+        }
+
+    def _viewer_setup(self):
+        body_id = self.sim.model.body_name2id("chasersat")
+        lookat = self.sim.data.body_xpos[body_id]
+        for idx, value in enumerate(lookat):
+            self.viewer.cam.lookat[idx] = value
+        self.viewer.cam.distance = 3.0
+        self.viewer.cam.azimuth = -45.0
+        self.viewer.cam.elevation = -25.0
+
+    def _reset_sim(self):
+        self.sim.set_state(self.initial_state)
+        self.sim.forward()
+        return True
+
+    def _sample_goal(self):
+        goal_pos = self.sim.data.get_body_xpos("tip_frame").copy()
+        goal_pos1 = self.sim.data.get_body_xpos("tip_frame1").copy()
+        goal_pos2 = self.sim.data.get_body_xpos("tip_frame2").copy()
+        goal_pos3 = self.sim.data.get_body_xpos("tip_frame3").copy()
+
+        goal_pos[0] = self.sim.data.get_body_xpos("tip_frame")[0] + np.random.uniform(-0.40, 0.0)
+        goal_pos[1] = self.sim.data.get_body_xpos("tip_frame")[1] + np.random.uniform(-0.25, 0.30)
+        goal_pos[2] = self.sim.data.get_body_xpos("tip_frame")[2] + np.random.uniform(0.0, 0.30)
+
+        goal_pos1[0] = self.sim.data.get_body_xpos("tip_frame1")[0] + np.random.uniform(-0.40, 0.0)
+        goal_pos1[1] = self.sim.data.get_body_xpos("tip_frame1")[1] + np.random.uniform(-0.30, 0.25)
+        goal_pos1[2] = self.sim.data.get_body_xpos("tip_frame1")[2] + np.random.uniform(0.0, 0.30)
+
+        goal_pos2[0] = self.sim.data.get_body_xpos("tip_frame2")[0] + np.random.uniform(-0.40, 0.0)
+        goal_pos2[1] = self.sim.data.get_body_xpos("tip_frame2")[1] + np.random.uniform(-0.25, 0.30)
+        goal_pos2[2] = self.sim.data.get_body_xpos("tip_frame2")[2] + np.random.uniform(0.0, 0.30)
+
+        goal_pos3[0] = self.sim.data.get_body_xpos("tip_frame3")[0] + np.random.uniform(-0.40, 0.0)
+        goal_pos3[1] = self.sim.data.get_body_xpos("tip_frame3")[1] + np.random.uniform(-0.30, 0.25)
+        goal_pos3[2] = self.sim.data.get_body_xpos("tip_frame3")[2] + np.random.uniform(0.0, 0.30)
+
+        goal = goal_pos
+        goal1 = goal_pos1
+        goal2 = goal_pos2
+        goal3 = goal_pos3
+
+        site_id = self.sim.model.site_name2id("target0")
+        self.sim.model.site_pos[site_id] = goal_pos
+        site_id1 = self.sim.model.site_name2id("target1")
+        self.sim.model.site_pos[site_id1] = goal_pos1
+        site_id2 = self.sim.model.site_name2id("target2")
+        self.sim.model.site_pos[site_id2] = goal_pos2
+        site_id3 = self.sim.model.site_name2id("target3")
+        self.sim.model.site_pos[site_id3] = goal_pos3
+        self.sim.forward()
+
+        return goal.copy(), goal1.copy(), goal2.copy(), goal3.copy()
+
+    def _is_success(self, achieved_goal, desired_goal):
+        d = goal_distance(achieved_goal, desired_goal)
+        return (d < self.distance_threshold).astype(np.float32)
+
+    def _env_setup(self, initial_qpos):
+        for name, value in initial_qpos.items():
+            self.sim.data.set_joint_qpos(name, value)
+        utils.reset_mocap_welds(self.sim)
+
+        # Extract information for sampling goals.
+        self.initial_gripper_xpos = self.sim.data.get_body_xpos("tip_frame").copy()
+        self.initial_gripper_xpos1 = self.sim.data.get_body_xpos("tip_frame1").copy()
+        self.initial_gripper_xpos2 = self.sim.data.get_body_xpos("tip_frame2").copy()
+        self.initial_gripper_xpos3 = self.sim.data.get_body_xpos("tip_frame3").copy()
+
+        # get the initial base attitude
+        self.initial_base_att = self.sim.data.get_body_xquat("chasersat").copy()
+
+        # get the initial base position
+        self.initial_base_pos = self.sim.data.get_body_xpos("chasersat").copy()
+
+    def render(self, mode="human", width=500, height=500):
+        return super(SpacerobotEnv, self).render(mode, width, height)
+
+
+class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
+    def __init__(self, reward_type="sparse", pro_type="MDP"):
+        initial_qpos = {
+            # Arm1
+            "arm:shoulder_pan_joint": 0.0,
+            "arm:shoulder_lift_joint": 0.0,
+            "arm:elbow_joint": 0.0,
+            "arm:wrist_1_joint": 0.0,
+            "arm:wrist_2_joint": 0.0,
+            "arm:wrist_3_joint": 0.0,
+            # Arm2
+            "arm:shoulder_pan_joint1": 0.0,
+            "arm:shoulder_lift_joint1": 0.0,
+            "arm:elbow_joint1": 0.0,
+            "arm:wrist_1_joint1": 0.0,
+            "arm:wrist_2_joint1": 0.0,
+            "arm:wrist_3_joint1": 0.0,
+            # Arm3
+            "arm:shoulder_pan_joint2": 0.0,
+            "arm:shoulder_lift_joint2": 0.0,
+            "arm:elbow_joint2": 0.0,
+            "arm:wrist_1_joint2": 0.0,
+            "arm:wrist_2_joint2": 0.0,
+            "arm:wrist_3_joint2": 0.0,
+            # Arm4
+            "arm:shoulder_pan_joint3": 0.0,
+            "arm:shoulder_lift_joint3": 0.0,
+            "arm:elbow_joint3": 0.0,
+            "arm:wrist_1_joint3": 0.0,
+            "arm:wrist_2_joint3": 0.0,
+            "arm:wrist_3_joint3": 0.0,
+        }
+        SpacerobotEnv.__init__(
+            self,
+            MODEL_XML_PATH,
+            n_substeps=20,
+            distance_threshold=0.05,
+            initial_qpos=initial_qpos,
+            reward_type=reward_type,
+            pro_type=pro_type,
+            c_coeff=0.1,
+        )
+        gym.utils.EzPickle.__init__(self)
+
+
+class SpaceRobotCaptureRepair(SpacerobotEnv, gym.utils.EzPickle):
+    """
+    两阶段捕获-维修任务：
+      Phase 1: 侧臂 arm1→dock_left, arm2→dock_right （捕获目标卫星）
+      Phase 2: 顶臂 arm3→repair_point1, arm4→repair_point2 （维修）
+    """
+
+    SIDE_ARM_TIPS = ["tip_frame", "tip_frame1"]
+    TOP_ARM_TIPS = ["tip_frame2", "tip_frame3"]
+    DOCK_SITES = ["dock_left", "dock_right"]
+    REPAIR_SITES = ["repair_point1", "repair_point2"]
+
+    DOCK_THRESHOLD = 0.08    # 米：侧臂末端距离dock site小于此值即触发grasp
+    REPAIR_THRESHOLD = 0.05  # 米：维修点判定阈值
+
+    # PD虚拟焊接增益
+    WELD_KP = 50.0
+    WELD_KD = 10.0
+
+    def __init__(self, reward_type="sparse", pro_type="MDP"):
+        # 初始化实例变量（在父类__init__中_get_obs可能被调用）
+        self.grasp_state = [False, False]
+        self.grasp_rel_pos = None
+
+        # 四臂关节初始位置 + 目标卫星自由关节初始位置
+        initial_qpos = {
+            # Arm1
+            "arm:shoulder_pan_joint": 0.0,
+            "arm:shoulder_lift_joint": 0.0,
+            "arm:elbow_joint": 0.0,
+            "arm:wrist_1_joint": 0.0,
+            "arm:wrist_2_joint": 0.0,
+            "arm:wrist_3_joint": 0.0,
+            # Arm2
+            "arm:shoulder_pan_joint1": 0.0,
+            "arm:shoulder_lift_joint1": 0.0,
+            "arm:elbow_joint1": 0.0,
+            "arm:wrist_1_joint1": 0.0,
+            "arm:wrist_2_joint1": 0.0,
+            "arm:wrist_3_joint1": 0.0,
+            # Arm3
+            "arm:shoulder_pan_joint2": 0.0,
+            "arm:shoulder_lift_joint2": 0.0,
+            "arm:elbow_joint2": 0.0,
+            "arm:wrist_1_joint2": 0.0,
+            "arm:wrist_2_joint2": 0.0,
+            "arm:wrist_3_joint2": 0.0,
+            # Arm4
+            "arm:shoulder_pan_joint3": 0.0,
+            "arm:shoulder_lift_joint3": 0.0,
+            "arm:elbow_joint3": 0.0,
+            "arm:wrist_1_joint3": 0.0,
+            "arm:wrist_2_joint3": 0.0,
+            "arm:wrist_3_joint3": 0.0,
+            # Target satellite freejoint (pos + quat)
+            "targetsat:joint": [0.8, 0.0, 4.0, 1.0, 0.0, 0.0, 0.0],
+        }
+        SpacerobotEnv.__init__(
+            self,
+            MODEL_XML_PATH,
+            n_substeps=20,
+            distance_threshold=self.REPAIR_THRESHOLD,
+            initial_qpos=initial_qpos,
+            reward_type=reward_type,
+            pro_type=pro_type,
+            c_coeff=0.1,
+        )
+        gym.utils.EzPickle.__init__(self)
+
+    def _env_setup(self, initial_qpos):
+        super()._env_setup(initial_qpos)
+        # 记录目标卫星初始site位置（forward之后才有效）
+        self.sim.forward()
+        self.initial_target_pos = self.sim.data.get_body_xpos("targetsat").copy()
+        self.initial_target_quat = self.sim.data.get_body_xquat("targetsat").copy()
+
+    def reset(self):
+        obs_dict = super(SpacerobotEnv, self).reset()
+        did_reset_sim = False
+        while not did_reset_sim:
+            did_reset_sim = self._reset_sim()
+
+        # 随机化目标卫星位置（更近：0.7-0.9m）
+        target_x = 0.8 + np.random.uniform(-0.1, 0.1)
+        target_y = np.random.uniform(-0.1, 0.1)
+        target_z = 4.0 + np.random.uniform(-0.1, 0.1)
+        self.sim.data.set_joint_qpos("targetsat:joint",
+            [target_x, target_y, target_z, 1.0, 0.0, 0.0, 0.0])
+        # 给目标卫星小随机速度
+        self.sim.data.set_joint_qvel("targetsat:joint",
+            [np.random.uniform(-0.05, 0.05) for _ in range(3)] + [0, 0, 0])
+
+        self.sim.forward()
+
+        # 重置抓取状态
+        self.grasp_state = [False, False]
+        self.grasp_rel_pos = None
+
+        # 采样目标
+        self._update_goals_from_target()
+        self.goal, self.goal1, self.goal2, self.goal3 = \
+            self.goal.copy(), self.goal1.copy(), self.goal2.copy(), self.goal3.copy()
+
+        # 更新站点可视化
+        for site_name, goal in [("target0", self.goal), ("target1", self.goal1),
+                                 ("target2", self.goal2), ("target3", self.goal3)]:
+            sid = self.sim.model.site_name2id(site_name)
+            self.sim.model.site_pos[sid] = goal
+        self.sim.forward()
+
+        return self._get_obs()
+
+    def _update_goals_from_target(self):
+        """从目标卫星当前位姿更新目标位置"""
+        self.goal  = self.sim.data.get_site_xpos("dock_left").copy()
+        self.goal1 = self.sim.data.get_site_xpos("dock_right").copy()
+        self.goal2 = self.sim.data.get_site_xpos("repair_point1").copy()
+        self.goal3 = self.sim.data.get_site_xpos("repair_point2").copy()
+
+    def _update_grasp_state(self):
+        """检查侧臂末端是否接近dock site → 触发grasp"""
+        for i in range(2):
+            if self.grasp_state[i]:
+                continue
+            tip_pos = self.sim.data.get_body_xpos(self.SIDE_ARM_TIPS[i]).copy()
+            dock_pos = self.sim.data.get_site_xpos(self.DOCK_SITES[i]).copy()
+            dist = np.linalg.norm(tip_pos - dock_pos)
+            if dist < self.DOCK_THRESHOLD:
+                self.grasp_state[i] = True
+                if self.grasp_rel_pos is None:
+                    # 记录首次grasp时的相对位置
+                    chaser_pos = self.sim.data.get_body_xpos("chasersat").copy()
+                    target_pos = self.sim.data.get_body_xpos("targetsat").copy()
+                    self.grasp_rel_pos = target_pos - chaser_pos
+
+    def _apply_virtual_welds(self):
+        """PD力约束：grasp后保持chaser-target相对位置和速度一致"""
+        if not any(self.grasp_state):
+            return
+        if self.grasp_rel_pos is None:
+            return
+
+        chaser_pos = self.sim.data.get_body_xpos("chasersat").copy()
+        target_pos = self.sim.data.get_body_xpos("targetsat").copy()
+        chaser_vel = self.sim.data.get_body_xvelp("chasersat").copy()
+        target_vel = self.sim.data.get_body_xvelp("targetsat").copy()
+
+        # PD控制力
+        rel_pos = target_pos - chaser_pos
+        rel_vel = target_vel - chaser_vel
+        F = -self.WELD_KP * (rel_pos - self.grasp_rel_pos) - self.WELD_KD * rel_vel
+
+        # 应用到chaser satellite的freejoint（qfrc_applied前3个为力，后3个为力矩）
+        self.sim.data.qfrc_applied[0:3] += F
+
+    def step(self, action):
+        action = np.clip(action, self.action_space.low, self.action_space.high)
+        self._set_action(action)
+        self._step_callback()
+
+        # 检测grasp
+        self._update_grasp_state()
+        # 施加虚拟焊接力
+        self._apply_virtual_welds()
+        # 更新目标
+        self._update_goals_from_target()
+
+        obs = self._get_obs()
+        done = False
+
+        # 计算reward
+        achieved_goal = np.concatenate([
+            obs["achieved_goal"], obs["achieved_goal1"],
+            obs["achieved_goal2"], obs["achieved_goal3"],
+        ])
+        desired_goal = np.concatenate([
+            self.goal, self.goal1, self.goal2, self.goal3,
+        ])
+        info = {
+            "is_success": self._is_success_raw(achieved_goal, desired_goal),
+            "grasp_state": list(self.grasp_state),
+        }
+        reward = self.compute_reward(achieved_goal, desired_goal, info)
+
+        if self.pro_type == 'CMDP':
+            cost = self.compute_cost(None)
+            return obs, reward, cost, done, info
+        return obs, reward, done, info
+
+    def _get_obs(self):
+        # 基本状态：qpos + qvel（包含targetsat的自由关节）
+        qpos = self.sim.data.qpos.copy()
+        qvel = self.sim.data.qvel.copy()
+
+        dt = self.sim.nsubsteps * self.sim.model.opt.timestep
+        tip_pos = np.concatenate([
+            self.sim.data.get_body_xpos("tip_frame"),
+            self.sim.data.get_body_xpos("tip_frame1"),
+            self.sim.data.get_body_xpos("tip_frame2"),
+            self.sim.data.get_body_xpos("tip_frame3"),
+        ])
+        tip_vel = np.concatenate([
+            self.sim.data.get_body_xvelp("tip_frame") * dt,
+            self.sim.data.get_body_xvelp("tip_frame1") * dt,
+            self.sim.data.get_body_xvelp("tip_frame2") * dt,
+            self.sim.data.get_body_xvelp("tip_frame3") * dt,
+        ])
+        goals = np.concatenate([
+            self.goal.copy(), self.goal1.copy(),
+            self.goal2.copy(), self.goal3.copy(),
+        ])
+        target_pos = self.sim.data.get_body_xpos("targetsat").copy()
+        target_quat = self.sim.data.get_body_xquat("targetsat").copy()
+        grasp_float = np.array([float(g) for g in self.grasp_state])
+
+        obs = np.concatenate([
+            qpos,          # 38D
+            qvel,          # 36D
+            tip_pos,       # 12D
+            tip_vel,       # 12D
+            goals,         # 12D
+            target_pos,    # 3D
+            target_quat,   # 4D
+            grasp_float,   # 2D
+        ])
+        # Total: 38+36+12+12+12+3+4+2 = 119D
+
+        return {
+            "observation": obs.copy(),
+            "achieved_goal": tip_pos[0:3].copy(),
+            "achieved_goal1": tip_pos[3:6].copy(),
+            "achieved_goal2": tip_pos[6:9].copy(),
+            "achieved_goal3": tip_pos[9:12].copy(),
+            "desired_goal": self.goal.copy(),
+            "desired_goal1": self.goal1.copy(),
+            "desired_goal2": self.goal2.copy(),
+            "desired_goal3": self.goal3.copy(),
+        }
+
+    def compute_reward(self, achieved_goal, desired_goal, info):
+        d0 = goal_distance(achieved_goal[0:3], desired_goal[0:3])
+        d1 = goal_distance(achieved_goal[3:6], desired_goal[3:6])
+        d2 = goal_distance(achieved_goal[6:9], desired_goal[6:9])
+        d3 = goal_distance(achieved_goal[9:12], desired_goal[9:12])
+
+        both_grasped = self.grasp_state[0] and self.grasp_state[1]
+
+        # 捕获奖励（始终激活）
+        capture_progress = -(d0 + d1)
+
+        # 维修奖励（捕获后才激活）
+        if both_grasped:
+            repair_progress = -(d2 + d3)
+        else:
+            repair_progress = 0.0
+
+        # 抓取奖金
+        grasp_bonus = sum([1.0 * g for g in self.grasp_state])
+
+        # 阶段完成奖金
+        phase_bonus = 0.0
+        if both_grasped:
+            phase_bonus += 5.0
+        if both_grasped and d2 < self.REPAIR_THRESHOLD and d3 < self.REPAIR_THRESHOLD:
+            phase_bonus += 10.0
+
+        # 基座漂移惩罚
+        base_drift = goal_distance(
+            self.sim.data.get_body_xpos("chasersat"), self.initial_base_pos)
+        coord_penalty = -0.5 * base_drift
+
+        dense = (capture_progress + 2.0 * repair_progress
+                 + grasp_bonus + phase_bonus + coord_penalty)
+
+        reward = {
+            "dense": dense,
+            "sparse": float(info.get("is_success", False)),
+            "capture_progress": capture_progress,
+            "repair_progress": repair_progress,
+            "phase_bonus": phase_bonus,
+            "grasp_bonus": grasp_bonus,
+        }
+        return reward
+
+    def _is_success_raw(self, achieved_goal, desired_goal):
+        if not all(self.grasp_state):
+            return False
+        d2 = goal_distance(achieved_goal[6:9], desired_goal[6:9])
+        d3 = goal_distance(achieved_goal[9:12], desired_goal[9:12])
+        return bool(d2 < self.REPAIR_THRESHOLD and d3 < self.REPAIR_THRESHOLD)

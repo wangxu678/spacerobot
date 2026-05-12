@@ -36,13 +36,19 @@ class EpisodeCSVLogger:
             data.get("ep_len", ""),
             data.get("grasp_timing", ""),
         ])
-        self._file.close()
+        self._file.flush()
+        os.fsync(self._file.fileno())
 
     def flush(self) -> None:
-        """Ensure data hits disk with os.fsync."""
+        """No-op: data is already flushed and fsynced on every log() call."""
+        pass
+
+    def close(self) -> None:
+        """Close the file handle."""
         if self._file is not None:
-            self._file.flush()
-            os.fsync(self._file.fileno())
+            self._file.close()
+            self._file = None
+            self._writer = None
 
 
 class DomainParamLogger:
@@ -178,15 +184,13 @@ class VideoRenderer:
 class TrainingLogger:
     """Facade owning all four loggers."""
 
-    def __init__(self, log_dir: str, video_every: int = 10):
+    def __init__(self, log_dir: str):
         os.makedirs(log_dir, exist_ok=True)
         self.log_dir = log_dir
-        self.video_every = video_every
 
         self.ep_csv = EpisodeCSVLogger(log_dir)
         self.domain_params = DomainParamLogger(log_dir)
         self.traj_rec = TrajectoryRecorder(log_dir)
-        self.vid_rec = VideoRenderer(log_dir)
 
     def on_episode_end(self, data: Dict) -> None:
         """Calls ep_csv.log(data)."""

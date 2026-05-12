@@ -651,8 +651,12 @@ def marl_sac_quad(
                 }, save_path)
                 print(f"  Saved checkpoint: {save_path}")
 
+            # 保存当前 epoch 的所有轨迹到 npz 文件
+            logger.traj_rec.save_all(epoch)
+
     print(f"\n[MARL-SAC-Quad] Training complete! Total time: {time.time() - start_time:.0f}s")
     writer.close()
+    logger.ep_csv.close()
     env.close()
     test_env.close()
 

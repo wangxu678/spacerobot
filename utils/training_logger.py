@@ -16,17 +16,16 @@ class EpisodeCSVLogger:
 
     def __init__(self, log_dir: str):
         self.path = os.path.join(log_dir, "episodes.csv")
-        self._file = None
-        self._writer = None
-
-    def log(self, data: Dict) -> None:
-        """Append a row using csv.writer. Header written if file doesn't exist."""
+        os.makedirs(log_dir, exist_ok=True)
         file_exists = os.path.exists(self.path)
         self._file = open(self.path, "a", newline="")
         self._writer = csv.writer(self._file)
         if not file_exists:
             self._writer.writerow(["epoch", "episode", "reward", "success",
                                    "grasp_count", "ep_len", "grasp_timing"])
+
+    def log(self, data: Dict) -> None:
+        """Append a row using csv.writer."""
         self._writer.writerow([
             data.get("epoch", ""),
             data.get("episode", ""),
@@ -40,8 +39,9 @@ class EpisodeCSVLogger:
         os.fsync(self._file.fileno())
 
     def flush(self) -> None:
-        """No-op: data is already flushed and fsynced on every log() call."""
-        pass
+        """Explicit flush for caller control."""
+        self._file.flush()
+        os.fsync(self._file.fileno())
 
     def close(self) -> None:
         """Close the file handle."""
@@ -214,7 +214,6 @@ class TrainingLogger:
         # Record success of first test episode into trajectory recorder
         # (called externally when traj_rec.start_episode / record_step are used)
         # save_episode is called externally after each test episode
-        _ = successes  # suppress unused warning
 
     def on_epoch_end(self, epoch: int) -> None:
         """Calls traj_rec.save_all(epoch)."""

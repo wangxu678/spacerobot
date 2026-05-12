@@ -35,7 +35,7 @@ from memory import ReplayBuffer
 from utils.quad_arm_gjm_prior import QuadArmGJMPrior
 from utils.task_assignment import ScoreCalculator, DifferentiableAssignment, greedy_assignment, random_assignment
 sys.path.insert(0, '/workspace/backup/spacerobot')
-from utils.training_logger import TrainingLogger
+from utils.training_logger import TrainingLogger, VideoRenderer
 
 
 # ---- Observation splitting ----
@@ -473,6 +473,10 @@ def marl_sac_quad(
         grasp_counts = []
         grasp_timings = []
 
+        video_every = 10
+        do_video = (epoch % video_every == 0)
+        vid_renderer = VideoRenderer(log_dir) if do_video else None
+
         for ep_idx in range(num_test_episodes):
             o, d, ep_ret, ep_len = test_env.reset(), False, 0, 0
             obs = o['observation']
@@ -482,10 +486,8 @@ def marl_sac_quad(
             traj_rec.start_episode()
 
             # 视频录制（每 video_every 个 epoch 渲染一次）
-            video_every = 10
-            do_video = (epoch % video_every == 0)
             if do_video:
-                logger.vid_rec.start_episode()
+                vid_renderer.start_episode()
 
             grasp_found_at = None
 
@@ -522,7 +524,7 @@ def marl_sac_quad(
                 if do_video:
                     rgb = test_env.render(mode='rgb_array', width=640, height=480)
                     if rgb is not None:
-                        logger.vid_rec.add_frame(rgb)
+                        vid_renderer.add_frame(rgb)
 
             success = info.get('is_success', False)
             successes.append(success)
@@ -536,7 +538,7 @@ def marl_sac_quad(
 
             # 保存视频
             if do_video:
-                logger.vid_rec.save_episode(epoch, ep_idx)
+                vid_renderer.save_episode(epoch, ep_idx)
 
         avg_ret = np.mean(total_rewards)
         success_rate = np.mean(successes)

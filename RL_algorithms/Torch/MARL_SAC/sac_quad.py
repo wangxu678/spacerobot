@@ -34,6 +34,8 @@ from core_quad import MultiAgentActorCriticQuad, count_vars
 from memory import ReplayBuffer
 from utils.quad_arm_gjm_prior import QuadArmGJMPrior
 from utils.task_assignment import ScoreCalculator, DifferentiableAssignment, greedy_assignment, random_assignment
+sys.path.insert(0, '/workspace/backup/spacerobot')
+from utils.training_logger import TrainingLogger
 
 
 # ---- Observation splitting ----
@@ -191,6 +193,9 @@ def marl_sac_quad(
     test_env = env_fn()
 
     writer = SummaryWriter(log_dir)
+    # 初始化训练数据记录器
+    logger = TrainingLogger(log_dir=log_dir)
+    print(f"[MARL-SAC-Quad] Training logger initialized: {log_dir}")
     global_obs_dim = arm_obs_dim * num_arms  # 28*4=112
 
     print(f"[MARL-SAC-Quad] Log dir: {log_dir}")
@@ -462,28 +467,95 @@ def marl_sac_quad(
 
         return np.clip(action, env.action_space.low, env.action_space.high)
 
-    def test_agent(step):
+    def test_agent(step, epoch):
         successes = []
         total_rewards = []
-        for _ in range(num_test_episodes):
+        grasp_counts = []
+        grasp_timings = []
+
+        for ep_idx in range(num_test_episodes):
             o, d, ep_ret, ep_len = test_env.reset(), False, 0, 0
             obs = o['observation']
+
+            # 准备轨迹记录
+            traj_rec = logger.traj_rec
+            traj_rec.start_episode()
+
+            # 视频录制（每 video_every 个 epoch 渲染一次）
+            video_every = 10
+            do_video = (epoch % video_every == 0)
+            if do_video:
+                logger.vid_rec.start_episode()
+
+            grasp_found_at = None
+
             while not (d or (ep_len == max_ep_len)):
                 a = get_action(obs, deterministic=True)
                 o, r, d, info = test_env.step(a)
                 obs = o['observation']
-                if isinstance(r, dict):
-                    r = r.get('dense', r.get('sparse', 0.0))
-                ep_ret += r
+                r_val = r.get('dense', r.get('sparse', 0.0)) if isinstance(r, dict) else r
+                ep_ret += r_val
                 ep_len += 1
-            successes.append(info.get('is_success', False))
+
+                # 提取观测分量
+                if task_mode == "capture_repair":
+                    tip_pos = np.array([obs[74:77], obs[77:80], obs[80:83], obs[83:86]])
+                    goal_pos = np.array([obs[98:101], obs[101:104], obs[104:107], obs[107:110]])
+                    grasp_state = [bool(obs[117]), bool(obs[118])]
+                else:
+                    tip_pos = np.array([obs[61:64], obs[64:67], obs[67:70], obs[70:73]])
+                    goal_pos = np.array([obs[85:88], obs[88:91], obs[91:94], obs[94:97]])
+                    grasp_state = [False] * 4
+
+                # 记录轨迹
+                traj_rec.record_step(obs, a, r_val, tip_pos, goal_pos, grasp_state)
+
+                # grasp timing
+                if task_mode == "capture_repair" and grasp_found_at is None:
+                    gs = test_env.grasp_state
+                    for gi, g in enumerate(gs):
+                        if g and gi < 2:
+                            grasp_found_at = float(ep_len)
+                            break
+
+                # 视频录制
+                if do_video:
+                    rgb = test_env.render(mode='rgb_array', width=640, height=480)
+                    if rgb is not None:
+                        logger.vid_rec.add_frame(rgb)
+
+            success = info.get('is_success', False)
+            successes.append(success)
             total_rewards.append(ep_ret)
+            gc = sum(test_env.grasp_state) if hasattr(test_env, 'grasp_state') else 0
+            grasp_counts.append(gc)
+            grasp_timings.append(grasp_found_at if grasp_found_at else -1.0)
+
+            # 保存轨迹
+            traj_rec.save_episode(epoch, ep_idx)
+
+            # 保存视频
+            if do_video:
+                logger.vid_rec.save_episode(epoch, ep_idx)
 
         avg_ret = np.mean(total_rewards)
         success_rate = np.mean(successes)
         writer.add_scalar("Test/AvgReward", avg_ret, step)
         writer.add_scalar("Test/SuccessRate", success_rate, step)
         writer.add_scalar("PriorWeight", prior_weight, step)
+
+        # CSV日志
+        for i, (success, reward, gc, gt) in enumerate(zip(successes, total_rewards, grasp_counts, grasp_timings)):
+            logger.ep_csv.log({
+                'epoch': epoch,
+                'episode': f'test_{i}',
+                'reward': reward,
+                'success': success,
+                'grasp_count': gc,
+                'ep_len': 0,
+                'grasp_timing': gt,
+            })
+
         return avg_ret, success_rate
 
     # ---- 主训练循环 ----
@@ -528,6 +600,11 @@ def marl_sac_quad(
         if done or (ep_len == max_ep_len):
             score_history.append(ep_ret)
             avg_score = np.mean(score_history[-100:])
+            # 记录 domain params
+            domain_params = {}
+            if hasattr(env, 'get_domain_params'):
+                domain_params = env.get_domain_params()
+            logger.domain_params.log(domain_params)
             writer.add_scalar("Train/EpRet", ep_ret, n_episodes)
             writer.add_scalar("Train/AvgRet", avg_score, n_episodes)
             n_episodes += 1
@@ -551,7 +628,7 @@ def marl_sac_quad(
         # Epoch结束
         if (t + 1) % steps_per_epoch == 0:
             epoch = (t + 1) // steps_per_epoch
-            avg_ret, success_rate = test_agent(t)
+            avg_ret, success_rate = test_agent(t, epoch)
             elapsed = time.time() - start_time
             print(f"\n[Epoch {epoch}/{epochs}] "
                   f"test_ret={avg_ret:.1f}, success={success_rate:.1%}, "

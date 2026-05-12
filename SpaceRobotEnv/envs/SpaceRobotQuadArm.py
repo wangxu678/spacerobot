@@ -488,6 +488,20 @@ class SpaceRobotCaptureRepair(SpacerobotEnv, gym.utils.EzPickle):
         )
         gym.utils.EzPickle.__init__(self)
 
+        # Domain Randomization
+        import importlib
+        if importlib.util.find_spec('utils.domain_randomization', package=None) is not None:
+            import sys
+            sys.path.insert(0, '/workspace/backup/spacerobot')
+            from utils.domain_randomization import SpaceRobotDomainRandomization
+            self._domain_rand = SpaceRobotDomainRandomization()
+            self._domain_rand.save_original_params(self.sim)
+        else:
+            self._domain_rand = None
+
+        # Domain 参数记录
+        self._current_domain_params = {}
+
     def _env_setup(self, initial_qpos):
         super()._env_setup(initial_qpos)
         # 记录目标卫星初始site位置（forward之后才有效）
@@ -501,8 +515,8 @@ class SpaceRobotCaptureRepair(SpacerobotEnv, gym.utils.EzPickle):
         while not did_reset_sim:
             did_reset_sim = self._reset_sim()
 
-        # 随机化目标卫星位置（更近：0.7-0.9m）
-        target_x = 0.8 + np.random.uniform(-0.1, 0.1)
+        # 随机化目标卫星位置（修复碰撞：0.8-1.0m，确保与chasersat不重叠）
+        target_x = 0.9 + np.random.uniform(-0.1, 0.1)
         target_y = np.random.uniform(-0.1, 0.1)
         target_z = 4.0 + np.random.uniform(-0.1, 0.1)
         self.sim.data.set_joint_qpos("targetsat:joint",
@@ -512,6 +526,12 @@ class SpaceRobotCaptureRepair(SpacerobotEnv, gym.utils.EzPickle):
             [np.random.uniform(-0.05, 0.05) for _ in range(3)] + [0, 0, 0])
 
         self.sim.forward()
+
+        # 域随机化（在 sim forward 之后调用）
+        if self._domain_rand is not None:
+            self._current_domain_params = self._domain_rand.randomize(self.sim)
+            self._current_domain_params['target_initial_pos'] = self.sim.data.get_body_xpos("targetsat").tolist()
+            self._current_domain_params['target_initial_quat'] = self.sim.data.get_body_xquat("targetsat").tolist()
 
         # 重置抓取状态
         self.grasp_state = [False, False]
@@ -709,3 +729,7 @@ class SpaceRobotCaptureRepair(SpacerobotEnv, gym.utils.EzPickle):
         d2 = goal_distance(achieved_goal[6:9], desired_goal[6:9])
         d3 = goal_distance(achieved_goal[9:12], desired_goal[9:12])
         return bool(d2 < self.REPAIR_THRESHOLD and d3 < self.REPAIR_THRESHOLD)
+
+    def get_domain_params(self) -> dict:
+        """返回当前 episode 的 domain randomization 参数（用于日志记录）"""
+        return self._current_domain_params.copy() if hasattr(self, '_current_domain_params') else {}

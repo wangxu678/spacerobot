@@ -24,17 +24,22 @@ from torch.optim import Adam
 from torch.utils.tensorboard import SummaryWriter
 
 # 路径设置
-_PROJECT_ROOT = '/home/wangxu/school/SpaceRobotEnv'
-_SAC_ENV_DIR = os.path.join(_PROJECT_ROOT, 'RL_algorithms', 'Torch', 'SAC', 'SAC_ENV')
-sys.path.insert(0, _PROJECT_ROOT)
-sys.path.insert(0, os.path.join(_PROJECT_ROOT, 'RL_algorithms', 'Torch', 'MARL_SAC'))
+import __main__
+_MAIN_FILE = os.path.abspath(getattr(__main__, '__file__', 'sac_quad.py'))
+_LOCAL_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(_MAIN_FILE)))))
+_SAC_ENV_DIR = os.path.join(_LOCAL_ROOT, 'RL_algorithms', 'Torch', 'SAC', 'SAC_ENV')
+sys.path.insert(0, _LOCAL_ROOT)
+sys.path.insert(0, os.path.join(_LOCAL_ROOT, 'RL_algorithms', 'Torch', 'MARL_SAC'))
+sys.path.insert(0, os.path.join(_LOCAL_ROOT, 'RL_algorithms', 'Torch', 'MARL_SAC'))
 sys.path.insert(0, _SAC_ENV_DIR)
 
-from core_quad import MultiAgentActorCriticQuad, count_vars
+sys.path.insert(0, '/workspace/backup/spacerobot')
+sys.path.insert(0, '/workspace/backup/spacerobot/RL_algorithms/Torch/MARL_SAC')
+
+from core_quad import DualAgentActorCriticQuad, POS_ACT_LIMIT, ORI_ACT_LIMIT, count_vars
 from memory import ReplayBuffer
 from utils.quad_arm_gjm_prior import QuadArmGJMPrior
 from utils.task_assignment import ScoreCalculator, DifferentiableAssignment, greedy_assignment, random_assignment
-sys.path.insert(0, '/workspace/backup/spacerobot')
 from utils.training_logger import TrainingLogger, VideoRenderer
 
 
@@ -46,7 +51,7 @@ _CAPTURE_REPAIR_EXTRA_START = 97  # qpos(38)+qvel(36)+tip(12)+vel(12)+goals(12)=
 
 def split_obs(obs, task_mode="reach"):
     """
-    将全局观测拆分为4个臂的独立28D观测
+    将全局观测拆分为8个臂的独立28D观测（双智能体架构）
 
     reach模式（97D）：
       [0:31]    qpos: base(7) + 4arm(24)
@@ -72,22 +77,22 @@ def split_obs(obs, task_mode="reach"):
       [19:22] tip_i_pos
       [22:25] tip_i_vel
       [25:28] goal_i
+
+    返回：8个28D观测
+      [arm0_obs, arm0_obs, arm1_obs, arm1_obs, arm2_obs, arm2_obs, arm3_obs, arm3_obs]
+    每个臂的观测复制两次：position agent (索引 2*i) 和 orientation agent (索引 2*i+1) 共享相同观测
     """
     if task_mode == "capture_repair":
-        # 119D结构：qpos(38) + qvel(36) + tip_pos(12) + tip_vel(12) + goals(12) + extra(9)
         base_qpos = obs[0:7]
         base_qvel = obs[38:44]
-
         arm_qpos_offsets = [(7, 13), (13, 19), (19, 25), (25, 31)]
         arm_qvel_offsets = [(44, 50), (50, 56), (56, 62), (62, 68)]
         tip_pos_offsets = [(74, 77), (77, 80), (80, 83), (83, 86)]
         tip_vel_offsets = [(86, 89), (89, 92), (92, 95), (95, 98)]
         goal_offsets = [(98, 101), (101, 104), (104, 107), (107, 110)]
     else:
-        # 97D结构：qpos(31) + qvel(30) + tip_pos(12) + tip_vel(12) + goals(12)
         base_qpos = obs[0:7]
         base_qvel = obs[31:37]
-
         arm_qpos_offsets = [(7, 13), (13, 19), (19, 25), (25, 31)]
         arm_qvel_offsets = [(37, 43), (43, 49), (49, 55), (55, 61)]
         tip_pos_offsets = [(61, 64), (64, 67), (67, 70), (70, 73)]
@@ -97,16 +102,18 @@ def split_obs(obs, task_mode="reach"):
     obs_list = []
     for i in range(4):
         arm_obs = np.concatenate([
-            base_qpos,                                     # 7D
-            obs[arm_qpos_offsets[i][0]:arm_qpos_offsets[i][1]],  # 6D
-            obs[arm_qvel_offsets[i][0]:arm_qvel_offsets[i][1]],  # 6D
-            obs[tip_pos_offsets[i][0]:tip_pos_offsets[i][1]],    # 3D
-            obs[tip_vel_offsets[i][0]:tip_vel_offsets[i][1]],    # 3D
-            obs[goal_offsets[i][0]:goal_offsets[i][1]],          # 3D
+            base_qpos,                                             # 7D
+            obs[arm_qpos_offsets[i][0]:arm_qpos_offsets[i][1]],   # 6D
+            obs[arm_qvel_offsets[i][0]:arm_qvel_offsets[i][1]],   # 6D
+            obs[tip_pos_offsets[i][0]:tip_pos_offsets[i][1]],       # 3D
+            obs[tip_vel_offsets[i][0]:tip_vel_offsets[i][1]],       # 3D
+            obs[goal_offsets[i][0]:goal_offsets[i][1]],             # 3D
         ])  # 7+6+6+3+3+3 = 28D
+        # 复制两次：position agent 和 orientation agent 共享同一臂的观测
+        obs_list.append(arm_obs)
         obs_list.append(arm_obs)
 
-    return obs_list
+    return obs_list  # 8 × 28D
 
 
 def extract_tip_positions(obs, task_mode="reach"):
@@ -139,34 +146,39 @@ def marl_sac_quad(
     env_fn,
     arm_obs_dim=28,
     raw_obs_dim=97,
-    act_dim_per_arm=6,
-    num_arms=4,
     hidden_sizes=(256, 256),
     seed=0,
     steps_per_epoch=4000,
-    epochs=100,
+    epochs=5000,
     replay_size=int(1e6),
     gamma=0.99,
     polyak=0.995,
-    lr=1e-3,
-    batch_size=256,
-    start_steps=10000,
-    update_after=1000,
-    update_every=50,
+    pi_lr=1e-3,
+    q_lr=5e-4,
+    batch_size=128,
+    start_steps=5000,
+    update_after=2000,
+    update_every=20,
     num_test_episodes=5,
-    max_ep_len=512,
+    max_ep_len=50,
     prior_weight_init=0.3,
     prior_weight_min=0.05,
     prior_weight_decay=0.9995,
     use_prior=True,
     assignment_method="none",  # "none" | "greedy" | "random" | "learned"
     task_mode="reach",          # "reach" | "capture_repair"
-    save_freq=10,
+    save_freq=100,
     log_dir="runs/marl_sac_quad",
     resume_from=None,           # 续训checkpoint路径，如 "runs/M1_baseline/model_epoch50.pt"
 ):
     """
-    四臂多智能体SAC训练主循环
+    四臂双智能体SAC训练主循环（8-Agent架构：每臂2个Agent：position + orientation）
+
+    架构：8个独立Actor（position: agents 0,2,4,6 / orientation: agents 1,3,5,7）
+          + 1个共享Critic（224D全局观测 + 24D动作）
+
+    Prior注入：compute_prior_action_per_agent() 输出24D按agent顺序排列，
+               prior按POS_ACT_LIMIT(2.0942)和ORI_ACT_LIMIT(3.14)分别归一化
 
     Args:
         assignment_method: 任务分配方式
@@ -196,32 +208,35 @@ def marl_sac_quad(
     # 初始化训练数据记录器
     logger = TrainingLogger(log_dir=log_dir)
     print(f"[MARL-SAC-Quad] Training logger initialized: {log_dir}")
-    global_obs_dim = arm_obs_dim * num_arms  # 28*4=112
+    num_agents = 8  # RL agents: position+orientation per arm
+    num_arms = 4    # physical arms (used by assignment layer)
+    act_dim_per_agent = 3
+    global_obs_dim = arm_obs_dim * num_agents  # 28*8=224
 
     print(f"[MARL-SAC-Quad] Log dir: {log_dir}")
     print(f"[MARL-SAC-Quad] Task mode: {task_mode}, Assignment: {assignment_method}")
 
-    # 创建网络
-    ac = MultiAgentActorCriticQuad(
+    # 创建双智能体网络（8 actors: position+orientation per arm）
+    ac = DualAgentActorCriticQuad(
         arm_obs_dim=arm_obs_dim,
-        num_arms=num_arms,
-        act_dim_per_arm=act_dim_per_arm,
+        num_agents=num_agents,
+        act_dim_per_agent=act_dim_per_agent,
         hidden_sizes=hidden_sizes,
     )
     ac_target = deepcopy(ac)
     for p in ac_target.parameters():
         p.requires_grad = False
 
-    # 优化器（所有actor共享一个optimizer）
+    # 优化器（所有actor共享一个optimizer，critic独立学习率）
     pi_params = []
     for actor in ac.actors:
         pi_params += list(actor.parameters())
     q_params = list(ac.critic.parameters())
-    pi_optimizer = Adam(pi_params, lr=lr)
-    q_optimizer = Adam(q_params, lr=lr)
+    pi_optimizer = Adam(pi_params, lr=pi_lr)
+    q_optimizer = Adam(q_params, lr=q_lr)
 
     # 经验回放
-    total_act_dim = act_dim_per_arm * num_arms
+    total_act_dim = act_dim_per_agent * num_agents  # 3*8=24
     replay_buffer = ReplayBuffer(obs_dim=raw_obs_dim, act_dim=total_act_dim, size=replay_size)
 
     # Prior策略
@@ -237,13 +252,14 @@ def marl_sac_quad(
     if assignment_method == "learned":
         score_calculator = ScoreCalculator(hidden_dim=64)
         diff_assignment = DifferentiableAssignment(num_arms=num_arms, temperature=0.1, num_iters=20)
-        assignment_optimizer = torch.optim.Adam(score_calculator.parameters(), lr=lr * 0.5)
+        assignment_optimizer = torch.optim.Adam(score_calculator.parameters(), lr=pi_lr * 0.5)
         print("[MARL-SAC-Quad] Learned assignment: ScoreCalculator + DifferentiableAssignment initialized")
 
     # SAC温度参数（自动调节）
-    target_entropy = -act_dim_per_arm * num_arms
+    # 用每agent独立熵目标：-3 per 3D action（8个agent共-24）
+    target_entropy = -act_dim_per_agent  # -3 per agent
     log_alpha = torch.zeros(1, requires_grad=True)
-    alpha_optimizer = Adam([log_alpha], lr=lr)
+    alpha_optimizer = Adam([log_alpha], lr=pi_lr)
 
     # 网络参数统计
     actor_counts = [count_vars(actor) for actor in ac.actors]
@@ -277,14 +293,14 @@ def marl_sac_quad(
     # ---- 训练函数 ----
 
     def _batch_split_obs(obs_batch):
-        """将(obs_batch_size, raw_obs_dim)拆分为4个(obs_batch_size, 28)"""
-        batch_list = [[] for _ in range(num_arms)]
+        """将(obs_batch_size, raw_obs_dim)拆分为8个(obs_batch_size, 28)"""
+        batch_list = [[] for _ in range(num_agents)]
         for i in range(obs_batch.shape[0]):
             obs_list_i = split_obs(obs_batch[i], task_mode)
-            for j in range(num_arms):
+            for j in range(num_agents):
                 batch_list[j].append(obs_list_i[j])
         return [torch.as_tensor(np.array(batch_list[j]), dtype=torch.float32)
-                for j in range(num_arms)]
+                for j in range(num_agents)]
 
     def compute_loss_q(data):
         obs, action, reward, next_obs, done = (
@@ -301,7 +317,7 @@ def marl_sac_quad(
         with torch.no_grad():
             next_actions = []
             next_logps = []
-            for j in range(num_arms):
+            for j in range(num_agents):
                 a_j, logp_j = ac_target.actors[j](next_obs_t_list[j])
                 next_actions.append(a_j)
                 next_logps.append(logp_j)
@@ -310,7 +326,10 @@ def marl_sac_quad(
 
             q1_next, q2_next = ac_target.critic(next_global_obs_t, next_action)
             q_next = torch.min(q1_next, q2_next)
+            # Clip Q-values to prevent explosion
+            q_next = torch.clamp(q_next, -100.0, 100.0)
             backup = reward + gamma * (1 - done) * (q_next - alpha * next_logp)
+            backup = torch.clamp(backup, -100.0, 100.0)
 
         q1_pred, q2_pred = ac.critic(global_obs_t, action)
         loss_q = ((q1_pred - backup) ** 2).mean() + ((q2_pred - backup) ** 2).mean()
@@ -324,7 +343,7 @@ def marl_sac_quad(
 
         actions = []
         logps = []
-        for j in range(num_arms):
+        for j in range(num_agents):
             a_j, logp_j = ac.actors[j](obs_t_list[j])
             actions.append(a_j)
             logps.append(logp_j)
@@ -343,7 +362,13 @@ def marl_sac_quad(
         # Q网络更新
         q_optimizer.zero_grad()
         loss_q, q_info = compute_loss_q(data)
+        # Skip update if loss is already exploding
+        if loss_q.item() > 1e8:
+            if step % 1000 == 0:
+                print(f"  [WARN] Skipping update: Loss_Q={loss_q.item():.2e} (exploding)")
+            return
         loss_q.backward()
+        torch.nn.utils.clip_grad_norm_(ac.critic.parameters(), 10.0)
         q_optimizer.step()
         writer.add_scalar("Loss_Q", loss_q.item(), step)
 
@@ -354,6 +379,7 @@ def marl_sac_quad(
         pi_optimizer.zero_grad()
         loss_pi, pi_info = compute_loss_pi(data)
         loss_pi.backward()
+        torch.nn.utils.clip_grad_norm_(ac.actors.parameters(), 10.0)
         pi_optimizer.step()
 
         for p in q_params:
@@ -389,7 +415,7 @@ def marl_sac_quad(
         obs_batch = data['obs']
         obs_t_list = _batch_split_obs(obs_batch)
         logps_for_alpha = []
-        for j in range(num_arms):
+        for j in range(num_agents):
             _, logp_j = ac.actors[j](obs_t_list[j])
             logps_for_alpha.append(logp_j)
         logp_alpha_total = sum(logps_for_alpha)
@@ -398,6 +424,9 @@ def marl_sac_quad(
         alpha_optimizer.zero_grad()
         alpha_loss.backward()
         alpha_optimizer.step()
+        # Clamp alpha to prevent runaway temperature
+        with torch.no_grad():
+            log_alpha.clamp_(-5.0, 5.0)  # alpha in [~0.007, ~148]
         writer.add_scalar("Alpha", log_alpha.exp().item(), step)
 
         # 目标网络软更新
@@ -428,25 +457,26 @@ def marl_sac_quad(
             return default_assignment
 
     def get_action(obs, deterministic=False):
-        """获取24D动作：RL策略 + Prior混合（含归一化）"""
-        obs_list = split_obs(obs, task_mode)
+        """获取24D动作：8个agent各自输出3D，RL策略 + Prior混合（按agent归一化）"""
+        obs_list = split_obs(obs, task_mode)  # 8 × 28D
 
         # 如果有任务分配，根据分配重排目标
         assignment = get_assignment(obs)
         goals = extract_goals(obs, task_mode)
         assigned_goals = assignment @ goals  # (4, 3)
 
-        # RL策略：4个独立Actor
+        # RL策略：8个独立Actor（position agents 0,2,4,6 + orientation agents 1,3,5,7）
         rl_actions = []
-        for i in range(num_arms):
+        for i in range(num_agents):
             obs_i = obs_list[i].copy()
             # 如果有分配，替换目标部分[25:28]
             if assignment_method != "none":
-                obs_i[25:28] = assigned_goals[i]
+                arm_idx = i // 2
+                obs_i[25:28] = assigned_goals[arm_idx]
             obs_i_t = torch.as_tensor(obs_i, dtype=torch.float32).unsqueeze(0)
             a_i = ac.actors[i](obs_i_t, deterministic, False)[0].detach().numpy().flatten()
             rl_actions.append(a_i)
-        rl_action = np.concatenate(rl_actions)
+        rl_action = np.concatenate(rl_actions)  # 24D = 8 × 3D
 
         if use_prior:
             # 获取grasp_state（仅capture_repair模式有效）
@@ -454,13 +484,19 @@ def marl_sac_quad(
             if task_mode == "capture_repair" and len(obs) >= 119:
                 grasp_state = [bool(obs[117]), bool(obs[118])]
 
-            prior_action = prior.compute_prior_action(
+            # 使用新的per-agent prior格式：[pos0, ori0, pos1, ori1, ...]
+            prior_action = prior.compute_prior_action_per_agent(
                 env.sim, assigned_goals, grasp_state=grasp_state
-            )
-            # 归一化prior到RL动作范围 [-act_limit, +act_limit]
-            act_limit = 2.0942
-            prior_scale = np.max(np.abs(prior_action)) + 1e-6
-            prior_normalized = prior_action * (act_limit / prior_scale)
+            )  # 24D = 8 × 3D
+
+            # 按agent分别归一化prior到对应的action limit
+            prior_normalized = np.zeros(24)
+            for i in range(num_agents):
+                act_limit = POS_ACT_LIMIT if i % 2 == 0 else ORI_ACT_LIMIT
+                prior_i = prior_action[i * 3:(i + 1) * 3]
+                prior_scale = np.max(np.abs(prior_i)) + 1e-6
+                prior_normalized[i * 3:(i + 1) * 3] = prior_i * (act_limit / prior_scale)
+
             action = prior_weight * rl_action + (1 - prior_weight) * prior_normalized
         else:
             action = rl_action
@@ -478,8 +514,11 @@ def marl_sac_quad(
         vid_renderer = VideoRenderer(log_dir) if do_video else None
 
         for ep_idx in range(num_test_episodes):
-            o, d, ep_ret, ep_len = test_env.reset(), False, 0, 0
-            obs = o['observation']
+            obs_dict = test_env.reset()
+            obs = obs_dict['observation']
+            d = False
+            ep_ret = 0
+            ep_len = 0
 
             # 准备轨迹记录
             traj_rec = logger.traj_rec
@@ -493,7 +532,8 @@ def marl_sac_quad(
 
             while not (d or (ep_len == max_ep_len)):
                 a = get_action(obs, deterministic=True)
-                o, r, d, info = test_env.step(a)
+                o, r, terminated, truncated, info = test_env.step(a)
+                d = terminated or truncated
                 obs = o['observation']
                 r_val = r.get('dense', r.get('sparse', 0.0)) if isinstance(r, dict) else r
                 ep_ret += r_val
@@ -522,8 +562,10 @@ def marl_sac_quad(
 
                 # 视频录制
                 if do_video:
-                    rgb = test_env.render(mode='rgb_array', width=640, height=480)
-                    if rgb is not None:
+                    rgb_or_tuple = test_env.render(mode='rgb_array', width=640, height=480)
+                    if rgb_or_tuple is not None:
+                        # SpaceRobotQuadArm.render() returns (rgb_array, depth) tuple
+                        rgb = rgb_or_tuple[0] if isinstance(rgb_or_tuple, tuple) else rgb_or_tuple
                         vid_renderer.add_frame(rgb)
 
             success = info.get('is_success', False)
@@ -569,9 +611,10 @@ def marl_sac_quad(
     n_episodes = 0
     score_history = []
 
-    print(f"[MARL-SAC-Quad] Training: {epochs} epochs, {steps_per_epoch} steps/epoch")
-    print(f"[MARL-SAC-Quad] Task mode: {task_mode}, obs_dim: {raw_obs_dim}")
+    print(f"[MARL-SAC-Quad] Training: {epochs} epochs, {steps_per_epoch} steps/epoch, total {total_steps} steps")
+    print(f"[MARL-SAC-Quad] Task mode: {task_mode}, obs_dim: {raw_obs_dim}, max_ep_len: {max_ep_len}")
     print(f"[MARL-SAC-Quad] Prior: {'ON' if use_prior else 'OFF'} (w={prior_weight:.3f} → {prior_weight_min})")
+    print(f"[MARL-SAC-Quad] LR: pi={pi_lr}, q={q_lr}, batch={batch_size}, gamma={gamma}, polyak={polyak}")
     if start_epoch > 0:
         print(f"[MARL-SAC-Quad] Resuming from epoch {start_epoch}")
 
@@ -587,13 +630,29 @@ def marl_sac_quad(
             action = env.action_space.sample()
 
         # 环境交互
-        obs_dict, reward, done, info = env.step(action)
-        next_obs = obs_dict['observation']
+        try:
+            obs_dict, reward, terminated, truncated, info = env.step(action)
+            next_obs = obs_dict['observation']
+            done = terminated or truncated
+        except Exception as e:
+            # 模拟器不稳定，提前结束这个episode
+            done = True
+            reward = 0.0
+            next_obs = obs  # 保持obs不变
+            obs_dict = {'observation': obs}
+            if t % 500 == 0:
+                print(f"  [WARN] env.step failed at t={t}: {e}")
         if isinstance(reward, dict):
             reward = reward.get('dense', reward.get('sparse', 0.0))
+        # NaN/Inf保护
+        if not np.isfinite(reward):
+            reward = 0.0
+            done = True
+        # Clip extreme rewards to prevent Q-value explosion
+        reward = np.clip(reward, -50.0, 50.0)
         ep_ret += reward
         ep_len += 1
-        done = False if ep_len == max_ep_len else done
+        done = True if ep_len == max_ep_len else done
 
         replay_buffer.store(obs, action, reward, next_obs, done)
         obs = next_obs
@@ -672,9 +731,14 @@ if __name__ == "__main__":
                         choices=['reach', 'capture_repair'],
                         help='Task mode: reach (97D obs) or capture_repair (119D obs)')
     parser.add_argument('--seed', '-s', type=int, default=0)
-    parser.add_argument('--epochs', type=int, default=100)
+    parser.add_argument('--epochs', type=int, default=5000)
+    parser.add_argument('--steps-per-epoch', type=int, default=4000)
     parser.add_argument('--hid', type=int, default=256)
     parser.add_argument('--l', type=int, default=2)
+    parser.add_argument('--pi-lr', type=float, default=1e-3, help='Actor learning rate')
+    parser.add_argument('--q-lr', type=float, default=5e-4, help='Critic learning rate')
+    parser.add_argument('--batch-size', type=int, default=128)
+    parser.add_argument('--max-ep-len', type=int, default=50)
     parser.add_argument('--prior', action='store_true', default=True)
     parser.add_argument('--no-prior', dest='prior', action='store_false')
     parser.add_argument('--assignment', type=str, default='none',
@@ -696,6 +760,11 @@ if __name__ == "__main__":
         hidden_sizes=[args.hid] * args.l,
         seed=args.seed,
         epochs=args.epochs,
+        steps_per_epoch=args.steps_per_epoch,
+        pi_lr=args.pi_lr,
+        q_lr=args.q_lr,
+        batch_size=args.batch_size,
+        max_ep_len=args.max_ep_len,
         use_prior=args.prior,
         assignment_method=args.assignment,
         task_mode=args.task_mode,

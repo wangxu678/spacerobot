@@ -148,6 +148,40 @@ class QuadArmGJMPrior:
                 actions.append(u_i)
         return np.concatenate(actions)
 
+    def compute_prior_action_per_agent(
+        self,
+        sim,
+        goal_positions: np.ndarray,
+        grasp_state=None,
+    ) -> np.ndarray:
+        """
+        计算四臂先验动作（24D），按 agent 顺序排列：
+        [pos0(3D), ori0(3D), pos1(3D), ori1(3D), pos2(3D), ori2(3D), pos3(3D), ori3(3D)]
+
+        与 compute_prior_action() 的区别：
+          compute_prior_action:    [arm0_j1-3, arm0_j4-6, arm1_j1-3, arm1_j4-6, ...] (按臂组织)
+          compute_prior_action_per_agent: [pos0, ori0, pos1, ori1, ...] (按 agent 组织)
+
+        Args:
+            sim: MjSim
+            goal_positions: (4, 3) 每条臂的目标位置
+            grasp_state: list of bool, True表示该臂已抓取（输出零动作）
+        Returns: (24,) 8个 agent 的先验动作
+        """
+        actions_per_agent = []
+        for i in range(4):
+            # 只有前两个臂（侧臂）可能被抓取
+            if grasp_state is not None and i < len(grasp_state) and grasp_state[i]:
+                pos_prior = np.zeros(3)
+                ori_prior = np.zeros(3)
+            else:
+                u_arm = self.compute_single_arm_prior(sim, i, goal_positions[i])
+                pos_prior = u_arm[:3]    # joints 1-3
+                ori_prior = u_arm[3:6]  # joints 4-6
+            actions_per_agent.append(pos_prior)
+            actions_per_agent.append(ori_prior)
+        return np.concatenate(actions_per_agent)
+
     def compute_prior_from_obs(
         self,
         obs: np.ndarray,

@@ -1,0 +1,162 @@
+# 8-Agent Dual-Arm GJM Prior MARL SAC - 实验配置
+# 生成时间: 2026-05-13
+# 对应实验: M1 (无Prior) + M2 (有GJM Prior)
+
+experiment:
+  name: "8-Agent Dual-Arm GJM Prior MARL SAC"
+  date: "2026-05-13"
+  purpose: "验证 GJM Prior 对四臂空间机器人 MARL SAC 的提升效果"
+
+# ============================================================================
+# 网络架构
+# ============================================================================
+architecture:
+  # 双智能体 8-agent 架构（SpaceOctopus 风格）
+  num_agents: 8  # 每臂 2 个 Agent: position (0,2,4,6) + orientation (1,3,5,7)
+  num_arms: 4
+  act_dim_per_agent: 3  # 每个 agent 输出 3D action
+
+  # Actor: 8 个独立 SquashedGaussianMLPActor
+  actor_hidden_sizes: [256, 256]
+  actor_activation: "ReLU"
+  pos_agent_act_limit: 2.0942   # joints 1-3: ±2.0942 rad
+  ori_agent_act_limit: 3.14     # joints 4-6: ±3.14 rad
+
+  # Critic: 1 个共享双 Q 网络
+  critic_hidden_sizes: [256, 256]
+  critic_input_dim: 224  # 8 * 28D obs + 24D action
+
+  # 观测
+  arm_obs_dim: 28  # 每 agent 的观测维度（统一 28D for pos+ori）
+  obs_structure: "[base_qpos(7) + arm_qpos(6) + arm_qvel(6) + tip_pos(3) + tip_vel(3) + goal(3)]"
+
+# ============================================================================
+# 训练参数（对齐 EfficientLPT + SpaceOctopus）
+# ============================================================================
+training:
+  # 优化器
+  pi_lr: 0.001    # Actor 学习率 (EfficientLPT)
+  q_lr: 0.0005    # Critic 学习率 (EfficientLPT, 独立)
+  optimizer: "Adam"
+
+  # 折扣与目标网络
+  gamma: 0.99           # 折扣因子 (SpaceOctopus)
+  polyak: 0.995         # 目标网络软更新 (标准 SAC)
+  batch_size: 128       # (EfficientLPT)
+
+  # SAC 温度参数
+  target_entropy: -3    # per 3D agent (共 -24 for 8 agents)
+  alpha_init: 1.0
+  alpha_clamp: [-5, 5]
+
+  # 经验回放
+  replay_size: 1000000
+  start_steps: 5000
+  update_after: 2000
+  update_every: 20
+
+  # 训练长度（对齐 SpaceOctopus）
+  max_ep_len: 50         # episode 长度 (SpaceOctopus)
+  steps_per_epoch: 4000
+  total_epochs: 5000
+  total_steps: 20000000  # 20M = 5000 * 4000
+
+# ============================================================================
+# Prior 引导参数
+# ============================================================================
+prior:
+  enabled: true  # M2: True, M1: False
+  type: "GJM"    # Generalized Jacobian Matrix 逆运动学先验
+
+  # Prior 计算
+  gain: 0.3      # GJM 误差增益
+  damping: 0.0001  # 阻尼伪逆正则化
+
+  # Prior 权重衰减（统一衰减，非分 agent）
+  weight_init: 0.3
+  weight_min: 0.05
+  weight_decay: 0.9995  # 每步衰减 (5000 epochs * 4000 steps >> 足够衰减到底)
+
+  # Prior 归一化：按 agent 分别归一化到各自的 action limit
+  # position agents → POS_ACT_LIMIT (2.0942)
+  # orientation agents → ORI_ACT_LIMIT (3.14)
+
+# ============================================================================
+# 环境配置
+# ============================================================================
+environment:
+  name: "SpaceRobotQuadArm-v0"
+  task_mode: "reach"   # reach (97D obs), capture_repair (119D obs)
+  obs_dim: 97           # reach mode
+  act_dim: 24           # 4 arms * 6 joints
+  num_arms: 4
+
+  # 目标设置（对齐 SpaceOctopus）
+  goal_range: "0.3 x 0.3 x 0.3 m^3"  # 随机目标范围
+  success_threshold: 0.05  # m (末端到目标距离)
+
+  # 关节限制
+  joint_limits:
+    position_agents: "±2.0942 rad (joints 1-3)"
+    orientation_agents: "±3.14 rad (joints 4-6)"
+
+# ============================================================================
+# 稳定性保护
+# ============================================================================
+stability:
+  reward_clip: [-50, 50]      # 防止 Q 值爆炸
+  q_value_clamp: [-100, 100]  # Twin-Q clamp
+  gradient_clip: 10.0         # critic + actor
+  explosion_skip: 1e8         # Loss_Q > 1e8 时跳过更新
+
+# ============================================================================
+# 保存配置
+# ============================================================================
+checkpoint:
+  save_freq: 100  # 每 100 epochs 保存一次 .pt
+  # 保存内容: ac_state_dict, ac_target_state_dict, optimizers, log_alpha, prior_weight
+
+# ============================================================================
+# 实验对比
+# ============================================================================
+experiments:
+  M1_baseline:
+    label: "M1: 纯 MARL (无 Prior)"
+    prior: false
+    log_dir: "runs/reach_M1_baseline"
+    seed: 0
+
+  M2_prior:
+    label: "M2: MARL + GJM Prior"
+    prior: true
+    log_dir: "runs/reach_M2_prior"
+    seed: 0
+
+# ============================================================================
+# 与文献对比
+# ============================================================================
+literature_alignment:
+  EfficientLPT:
+    reference: "EfficientLPT: Efficient Learning with Prior Guidance for Space Robot Manipulation"
+    algorithm: "SAC + GJM Prior"
+    arms: 2
+    actor_lr: 0.001
+    critic_lr: 0.0005
+    batch_size: 128
+    network: "(256, 256)"
+    episode_length: 200
+    total_steps: "1M"
+    notes: "我们是四臂版本 (4 arms)，架构从 4-agent/6D 升级到 8-agent/3D"
+
+  SpaceOctopus:
+    reference: "SpaceOctopus: Multi-Agent Reinforcement Learning for Free-Floating Space Robot Manipulation"
+    algorithm: "MAPPO (on-policy)"
+    arms: 4
+    actor_lr: 0.0008
+    critic_lr: 0.0008
+    network: "(512, 512)"
+    episode_length: 50
+    total_steps: "20M"
+    num_agents: 8
+    success_threshold: "0.025m, 0.04rad"
+    notes: "我们是 SAC (off-policy) + GJM Prior，共享 Critic vs 独立 Critic"

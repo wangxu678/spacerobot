@@ -1,19 +1,13 @@
 """
-Multi-Agent Actor-Critic Networks for Quad-Arm CTDE (Centralized Training, Decentralized Execution)
-四臂分散执行-集中训练 Actor-Critic 网络
+Multi-Agent Actor-Critic Networks for Quad-Arm CTDE — Dual-Agent (SpaceOctopus-style)
+四臂双智能体 Actor-Critic 网络（每臂 2 个 Agent）
 
 架构：
-  - 4个独立 Actor（分散）：每个臂仅接收28D局部观测，输出6D动作
-  - 1个共享 Critic（集中）：接收全局观测拼接（o1⊕o2⊕o3⊕o4）+ 联合动作（a1⊕a2⊕a3⊕a4）
+  - 8个独立 Actor（分散）：position agent (0,2,4,6) + orientation agent (1,3,5,7)
+  - 1个共享 Critic（集中）：接收全局观测 (224D = 8×28D) + 联合动作 (24D = 8×3D)
 
-观测空间设计：
-  每臂局部观测（28D）：
-    [0:7]   base qpos (x,y,z + quaternion)
-    [7:13]  arm_i qpos (6 joints)
-    [13:19] arm_i qvel (6 joints)
-    [19:22] arm_i tip position
-    [22:25] arm_i tip velocity
-    [25:28] arm_i goal
+Position Agent:   控制 joints 1-3 (shoulder_pan, shoulder_lift, elbow)，action limit ±2.0942
+Orientation Agent: 控制 joints 4-6 (wrist_1, wrist_2, wrist_3)，action limit ±3.14
 """
 
 import numpy as np
@@ -38,9 +32,14 @@ def count_vars(module):
 LOG_STD_MAX = 2
 LOG_STD_MIN = -20
 
+# Position agent: joints 1-3, action limit ±2.0942
+POS_ACT_LIMIT = 2.0942
+# Orientation agent: joints 4-6, action limit ±3.14
+ORI_ACT_LIMIT = 3.14
+
 
 class SquashedGaussianMLPActor(nn.Module):
-    """单臂SAC Actor：28D obs → 6D action"""
+    """单 Agent Actor：obs_dim → act_dim，squashed gaussian 策略"""
 
     def __init__(self, obs_dim, act_dim, hidden_sizes, activation, act_limit):
         super().__init__()
@@ -64,7 +63,7 @@ class SquashedGaussianMLPActor(nn.Module):
 
         if with_logprob:
             logp_pi = pi_distribution.log_prob(pi_action).sum(axis=-1)
-            logp_pi -= (2 * (np.log(2) - pi_action - F.softplus(-2 * pi_action))).sum(axis=1)
+            logp_pi -= (2 * (np.log(2) - pi_action - F.softplus(-2 * pi_action))).sum(axis=-1)
         else:
             logp_pi = None
 
@@ -75,7 +74,7 @@ class SquashedGaussianMLPActor(nn.Module):
 
 
 class SharedCritic(nn.Module):
-    """共享双Q Critic：输入 global_obs(4*28D) + action(24D)"""
+    """共享双Q Critic：输入 global_obs(224D) + action(24D)"""
 
     def __init__(self, global_obs_dim, act_dim, hidden_sizes, activation):
         super().__init__()
@@ -88,49 +87,52 @@ class SharedCritic(nn.Module):
         return torch.squeeze(self.q1(x), -1), torch.squeeze(self.q2(x), -1)
 
 
-class MultiAgentActorCriticQuad(nn.Module):
+class DualAgentActorCriticQuad(nn.Module):
     """
-    四臂 CTDE Actor-Critic
-    - actors: nn.ModuleList of 4 SquashedGaussianMLPActors
-    - critic: SharedCritic
+    四臂双智能体 CTDE Actor-Critic（SpaceOctopus 风格）
+    - actors: nn.ModuleList of 8 SquashedGaussianMLPActors
+      agents 0,2,4,6: position (joints 1-3, 3D action, limit ±2.0942)
+      agents 1,3,5,7: orientation (joints 4-6, 3D action, limit ±3.14)
+    - critic: SharedCritic (224D obs + 24D action)
     """
 
     def __init__(
         self,
         arm_obs_dim=28,
-        num_arms=4,
-        act_dim_per_arm=6,
+        num_agents=8,
+        act_dim_per_agent=3,
         hidden_sizes=(256, 256),
         activation=nn.ReLU,
     ):
         super().__init__()
         self.arm_obs_dim = arm_obs_dim
-        self.num_arms = num_arms
-        self.act_dim_per_arm = act_dim_per_arm
-        act_limit = 2.0942
+        self.num_agents = num_agents
+        self.act_dim_per_agent = act_dim_per_agent
 
         self.actors = nn.ModuleList([
             SquashedGaussianMLPActor(
-                arm_obs_dim, act_dim_per_arm, hidden_sizes, activation, act_limit
+                arm_obs_dim, act_dim_per_agent, hidden_sizes, activation,
+                POS_ACT_LIMIT if i % 2 == 0 else ORI_ACT_LIMIT
             )
-            for _ in range(num_arms)
+            for i in range(num_agents)
         ])
 
-        total_act_dim = act_dim_per_arm * num_arms
+        total_act_dim = act_dim_per_agent * num_agents  # 8 * 3 = 24
         self.critic = SharedCritic(
-            arm_obs_dim * num_arms, total_act_dim, hidden_sizes, activation
+            arm_obs_dim * num_agents, total_act_dim, hidden_sizes, activation
         )
 
-    def act_i(self, obs_i, arm_idx, deterministic=False):
+    def act_i(self, obs_i, agent_idx, deterministic=False):
         if not isinstance(obs_i, torch.Tensor):
             obs_i = torch.as_tensor(obs_i, dtype=torch.float32)
         with torch.no_grad():
-            a_i, _ = self.actors[arm_idx](obs_i, deterministic, False)
+            a_i, _ = self.actors[agent_idx](obs_i, deterministic, False)
             return a_i.numpy()
 
     def act_all(self, obs_list, deterministic=False):
+        """8个 agent 各自输出 3D action，拼接为 24D"""
         actions = []
-        for i in range(self.num_arms):
+        for i in range(self.num_agents):
             a_i = self.act_i(obs_list[i], i, deterministic)
             actions.append(a_i.flatten())
         return np.concatenate(actions)

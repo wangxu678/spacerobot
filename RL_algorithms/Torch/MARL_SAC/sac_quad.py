@@ -53,13 +53,12 @@ def split_obs(obs, task_mode="reach"):
     """
     将全局观测拆分为8个臂的独立28D观测（双智能体架构）
 
-    reach模式（100D）：
+    reach模式（97D）：
       [0:31]    qpos: base(7) + 4arm(24)
       [31:61]   qvel: base(6) + 4arm(24)
       [61:73]   tip_pos: 4×3
       [73:85]   tip_vel: 4×3
-      [85:97]   goals: 4×3
-      [97:100]  target_pos: 3D (目标卫星位置)
+      [85:97]   goals: 4×3 (targetsat上的固定目标点)
 
     capture_repair模式（119D）：
       [0:38]    qpos: base(7) + 4arm(24) + targetsat(7)
@@ -146,7 +145,7 @@ def extract_goals(obs, task_mode="reach"):
 def marl_sac_quad(
     env_fn,
     arm_obs_dim=28,
-    raw_obs_dim=100,
+    raw_obs_dim=97,
     hidden_sizes=(256, 256),
     seed=0,
     steps_per_epoch=4000,
@@ -200,7 +199,7 @@ def marl_sac_quad(
     if task_mode == "capture_repair":
         raw_obs_dim = 119
     else:
-        raw_obs_dim = 100
+        raw_obs_dim = 97
 
     env = env_fn()
     test_env = env_fn()

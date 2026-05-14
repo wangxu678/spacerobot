@@ -459,16 +459,6 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
     def _reset_sim(self):
         self.sim.set_state(self.initial_state)
         self.sim.forward()
-
-        # 随机化目标卫星位置（ChaserSat 正前方 0.8-1.0m）
-        target_x = 0.9 + np.random.uniform(-0.1, 0.1)
-        target_y = np.random.uniform(-0.15, 0.15)
-        target_z = 4.0 + np.random.uniform(-0.1, 0.1)
-        self.sim.data.set_joint_qpos("targetsat:joint",
-            [target_x, target_y, target_z, 1.0, 0.0, 0.0, 0.0])
-        # 目标卫星零速度（纯到达任务不考虑 targetsat 运动）
-        self.sim.data.set_joint_qvel("targetsat:joint", np.zeros(6))
-        self.sim.forward()
         return True
 
     def _sample_goal(self):
@@ -507,8 +497,6 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
             self.goal.copy(), self.goal1.copy(),
             self.goal2.copy(), self.goal3.copy(),
         ])
-        # 目标卫星位置（用于感知）
-        target_pos = self.sim.data.get_body_xpos("targetsat").copy()
 
         obs = np.concatenate([
             qpos,          # 31D
@@ -516,9 +504,8 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
             tip_pos,       # 12D
             tip_vel,       # 12D
             goals,         # 12D
-            target_pos,    # 3D
         ])
-        # Total: 31+30+12+12+12+3 = 100D
+        # Total: 31+30+12+12+12 = 97D
 
         return {
             "observation": obs.copy(),

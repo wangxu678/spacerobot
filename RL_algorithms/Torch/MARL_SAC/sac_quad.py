@@ -160,7 +160,7 @@ def marl_sac_quad(
     update_after=2000,
     update_every=20,
     num_test_episodes=5,
-    max_ep_len=50,
+    max_ep_len=200,
     prior_weight_init=0.3,
     prior_weight_min=0.05,
     prior_weight_decay=0.9995,
@@ -738,7 +738,7 @@ if __name__ == "__main__":
     parser.add_argument('--pi-lr', type=float, default=1e-3, help='Actor learning rate')
     parser.add_argument('--q-lr', type=float, default=5e-4, help='Critic learning rate')
     parser.add_argument('--batch-size', type=int, default=128)
-    parser.add_argument('--max-ep-len', type=int, default=50)
+    parser.add_argument('--max-ep-len', type=int, default=200)
     parser.add_argument('--prior', action='store_true', default=True)
     parser.add_argument('--no-prior', dest='prior', action='store_false')
     parser.add_argument('--assignment', type=str, default='none',

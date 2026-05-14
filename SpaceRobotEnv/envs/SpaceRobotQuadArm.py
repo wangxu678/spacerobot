@@ -459,6 +459,17 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
     def _reset_sim(self):
         self.sim.set_state(self.initial_state)
         self.sim.forward()
+
+        # 随机化目标卫星初始位置（ChaserSat 前方 0.8-1.0m）
+        target_x = 0.9 + np.random.uniform(-0.1, 0.1)
+        target_y = np.random.uniform(-0.15, 0.15)
+        target_z = 4.0 + np.random.uniform(-0.1, 0.1)
+        self.sim.data.set_joint_qpos("targetsat:joint",
+            [target_x, target_y, target_z, 1.0, 0.0, 0.0, 0.0])
+        # 小随机速度（模拟自由漂移）
+        self.sim.data.set_joint_qvel("targetsat:joint",
+            [np.random.uniform(-0.02, 0.02) for _ in range(3)] + [0, 0, 0])
+        self.sim.forward()
         return True
 
     def _sample_goal(self):
@@ -520,7 +531,7 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
         }
 
     def compute_reward(self, achieved_goal, desired_goal, info):
-        """EfficientLPT 风格 reward: r = (1 - tanh(d)) per arm, 有界 [0, 1]"""
+        """EfficientLPT 风格 reward: r = (1 - tanh(d)) per arm + 碰撞惩罚"""
         d0 = goal_distance(achieved_goal[0:3], desired_goal[0:3])
         d1 = goal_distance(achieved_goal[3:6], desired_goal[3:6])
         d2 = goal_distance(achieved_goal[6:9], desired_goal[6:9])
@@ -534,13 +545,36 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
         all_success = (d0 < 0.05) and (d1 < 0.05) and (d2 < 0.05) and (d3 < 0.05)
         success_bonus = 5.0 if all_success else 0.0
 
+        # 碰撞惩罚
+        r_collision = self._compute_collision_penalty()
+
         reward = {
             "sparse": float(all_success),
-            "dense": r_reach + success_bonus,
+            "dense": r_reach + success_bonus + r_collision,
             "d0": d0, "d1": d1, "d2": d2, "d3": d3,
         }
 
         return reward
+
+    def _compute_collision_penalty(self):
+        """检测碰撞并返回惩罚值"""
+        penalty = 0.0
+        for ci in range(self.sim.data.ncon):
+            c = self.sim.data.contact[ci]
+            g1 = self.sim.model.geom_id2name(c.geom1)
+            g2 = self.sim.model.geom_id2name(c.geom2)
+
+            # 臂 vs targetsat: 接近阶段不应接触
+            if ('target' in g1 or 'target' in g2) and ('arm' in g1 or 'arm' in g2):
+                penalty -= 0.5
+            # 臂 vs 臂: 必须避免
+            elif ('arm' in g1 and 'arm' in g2 and g1 != g2):
+                penalty -= 1.0
+            # 臂 vs chasersat 基座
+            elif ('chasersat' == g1 and 'arm' in g2) or ('chasersat' == g2 and 'arm' in g1):
+                penalty -= 0.3
+
+        return penalty
 
 
 class SpaceRobotCaptureRepair(SpacerobotEnv, gym.utils.EzPickle):

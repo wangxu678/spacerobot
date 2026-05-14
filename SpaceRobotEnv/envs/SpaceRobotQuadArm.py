@@ -466,17 +466,25 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
         target_z = 4.0 + np.random.uniform(-0.1, 0.1)
         self.sim.data.set_joint_qpos("targetsat:joint",
             [target_x, target_y, target_z, 1.0, 0.0, 0.0, 0.0])
-        # 小随机速度（模拟自由漂移）
-        self.sim.data.set_joint_qvel("targetsat:joint",
-            [np.random.uniform(-0.02, 0.02) for _ in range(3)] + [0, 0, 0])
+        self.sim.data.set_joint_qvel("targetsat:joint", np.zeros(6))
         self.sim.forward()
         return True
 
     def _sample_goal(self):
-        # 从 targetsat 的 4 个 site 获取目标位置
+        # 目标点 = targetsat 上的 site 位置 + 法向外偏移 0.1m
+        # 这样臂到达的是"对接准备位"，不会碰到 targetsat
+        target_center = self.sim.data.get_body_xpos("targetsat").copy()
         goals = []
         for site_name in self.ARM_GOAL_SITES:
-            goals.append(self.sim.data.get_site_xpos(site_name).copy())
+            site_pos = self.sim.data.get_site_xpos(site_name).copy()
+            # 法向方向：从 targetsat 中心指向 site
+            normal = site_pos - target_center
+            normal_norm = np.linalg.norm(normal)
+            if normal_norm > 1e-6:
+                normal = normal / normal_norm
+            # 沿法向偏移 0.1m
+            goal_pos = site_pos + normal * 0.1
+            goals.append(goal_pos)
 
         # 设置可视化 target site
         for i, (site_name, goal) in enumerate(zip(["target0", "target1", "target2", "target3"], goals)):
@@ -557,18 +565,15 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
         return reward
 
     def _compute_collision_penalty(self):
-        """检测碰撞并返回惩罚值"""
+        """检测碰撞并返回惩罚值（臂-臂、臂-基座）"""
         penalty = 0.0
         for ci in range(self.sim.data.ncon):
             c = self.sim.data.contact[ci]
             g1 = self.sim.model.geom_id2name(c.geom1)
             g2 = self.sim.model.geom_id2name(c.geom2)
 
-            # 臂 vs targetsat: 接近阶段不应接触
-            if ('target' in g1 or 'target' in g2) and ('arm' in g1 or 'arm' in g2):
-                penalty -= 0.5
             # 臂 vs 臂: 必须避免
-            elif ('arm' in g1 and 'arm' in g2 and g1 != g2):
+            if ('arm' in g1 and 'arm' in g2 and g1 != g2):
                 penalty -= 1.0
             # 臂 vs chasersat 基座
             elif ('chasersat' == g1 and 'arm' in g2) or ('chasersat' == g2 and 'arm' in g1):

@@ -70,7 +70,7 @@
         <!-- Target satellite: free-floating, 0.8m in front of chaser -->
         <body name="targetsat" pos="1.2 0 4">
             <freejoint name="targetsat:joint" />
-            <geom name="targetsat_body" mass="400" pos="0 0 0" size="0.3 0.3 0.3" type="box" rgba="0.8 0.2 0.2 1" />
+            <geom name="targetsat_body" mass="400" pos="0 0 0" size="0.3 0.3 0.3" type="box" rgba="0.8 0.2 0.2 1" contype="0" conaffinity="0" />
             <site name="targetsat_site" pos="0 0 0" size="0.01 0.01 0.01" type="box" />
             <!-- Docking points (sides) for arm1/arm2 -->
             <site name="dock_left"  pos="0 0.31 0"  size="0.02 0.02 0.02" type="sphere" rgba="1 0 0 0.8" />

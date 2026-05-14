@@ -165,11 +165,12 @@ def marl_sac_quad(
     prior_weight_min=0.05,
     prior_weight_decay=0.9995,
     use_prior=True,
-    assignment_method="none",  # "none" | "greedy" | "random" | "learned"
-    task_mode="reach",          # "reach" | "capture_repair"
+    assignment_method="none",
+    task_mode="reach",
     save_freq=10,
     log_dir="runs/marl_sac_quad",
-    resume_from=None,           # 续训checkpoint路径，如 "runs/M1_baseline/model_epoch50.pt"
+    resume_from=None,
+    n_envs=1,           # 并行环境数，1=串行（默认），>1=多进程并行
 ):
     """
     四臂双智能体SAC训练主循环（8-Agent架构：每臂2个Agent：position + orientation）
@@ -240,7 +241,7 @@ def marl_sac_quad(
     replay_buffer = ReplayBuffer(obs_dim=raw_obs_dim, act_dim=total_act_dim, size=replay_size)
 
     # Prior策略
-    prior = QuadArmGJMPrior(gain=0.3, damping=1e-4)
+    prior = QuadArmGJMPrior(gain=1.0, damping=1e-4)
 
     # Prior权重
     prior_weight = prior_weight_init
@@ -605,76 +606,103 @@ def marl_sac_quad(
     # ---- 主训练循环 ----
     total_steps = steps_per_epoch * epochs
     start_time = time.time()
+
+    # 并行环境 or 串行环境
+    parallel_collector = None
+    if n_envs > 1:
+        from parallel_env import ParallelEnvCollector
+        parallel_collector = ParallelEnvCollector(env_fn, n_workers=n_envs)
+        parallel_collector.start(ac.state_dict())
+        print(f"[MARL-SAC-Quad] Parallel mode: {n_envs} workers with policy copies")
+
     obs_dict = env.reset()
     obs = obs_dict['observation']
     ep_ret, ep_len = 0, 0
     n_episodes = 0
     score_history = []
+    t_global = [0]  # mutable for closure (used in serial mode tracking)
 
     print(f"[MARL-SAC-Quad] Training: {epochs} epochs, {steps_per_epoch} steps/epoch, total {total_steps} steps")
     print(f"[MARL-SAC-Quad] Task mode: {task_mode}, obs_dim: {raw_obs_dim}, max_ep_len: {max_ep_len}")
     print(f"[MARL-SAC-Quad] Prior: {'ON' if use_prior else 'OFF'} (w={prior_weight:.3f} → {prior_weight_min})")
     print(f"[MARL-SAC-Quad] LR: pi={pi_lr}, q={q_lr}, batch={batch_size}, gamma={gamma}, polyak={polyak}")
+    print(f"[MARL-SAC-Quad] Parallel envs: {n_envs}")
     if start_epoch > 0:
         print(f"[MARL-SAC-Quad] Resuming from epoch {start_epoch}")
 
-    # 计算起始步数
     start_step = start_epoch * steps_per_epoch
 
     for t in range(start_step, total_steps):
+        t_global[0] = t
 
-        # 动作选择
-        if t > start_steps:
-            action = get_action(obs)
+        if parallel_collector is not None:
+            # ---- 并行模式: 从 worker 收集数据 ----
+            if t == start_step:
+                transitions, ep_infos = parallel_collector.collect(max_transitions=steps_per_epoch)
+            elif t % steps_per_epoch == 0:
+                transitions, ep_infos = parallel_collector.collect(max_transitions=steps_per_epoch)
+            else:
+                transitions, ep_infos = [], []
+
+            for obs_a, act_a, rew_a, next_obs_a, done_a in transitions:
+                replay_buffer.store(obs_a, act_a, rew_a, next_obs_a, done_a)
+
+            for ep_ret_val, ep_len_val in ep_infos:
+                score_history.append(ep_ret_val)
+                n_episodes += 1
+                if n_episodes % 10 == 0:
+                    avg_score = np.mean(score_history[-100:])
+                    print(f"  Episode {n_episodes}: ret={ep_ret_val:.1f}, avg={avg_score:.1f}, "
+                          f"prior_w={prior_weight:.3f}, alpha={log_alpha.exp().item():.4f}")
+                writer.add_scalar("Train/EpRet", ep_ret_val, n_episodes)
+
         else:
-            action = env.action_space.sample()
+            # ---- 串行模式: 原始逻辑 ----
+            if t > start_steps:
+                action = get_action(obs)
+            else:
+                action = env.action_space.sample()
 
-        # 环境交互
-        try:
-            obs_dict, reward, terminated, truncated, info = env.step(action)
-            next_obs = obs_dict['observation']
-            done = terminated or truncated
-        except Exception as e:
-            # 模拟器不稳定，提前结束这个episode
-            done = True
-            reward = 0.0
-            next_obs = obs  # 保持obs不变
-            obs_dict = {'observation': obs}
-            if t % 500 == 0:
-                print(f"  [WARN] env.step failed at t={t}: {e}")
-        if isinstance(reward, dict):
-            reward = reward.get('dense', reward.get('sparse', 0.0))
-        # NaN/Inf保护
-        if not np.isfinite(reward):
-            reward = 0.0
-            done = True
-        # Clip extreme rewards to prevent Q-value explosion
-        reward = np.clip(reward, -50.0, 50.0)
-        ep_ret += reward
-        ep_len += 1
-        done = True if ep_len == max_ep_len else done
+            try:
+                obs_dict, reward, terminated, truncated, info = env.step(action)
+                next_obs = obs_dict['observation']
+                done = terminated or truncated
+            except Exception as e:
+                done = True
+                reward = 0.0
+                next_obs = obs
+                obs_dict = {'observation': obs}
+                if t % 500 == 0:
+                    print(f"  [WARN] env.step failed at t={t}: {e}")
+            if isinstance(reward, dict):
+                reward = reward.get('dense', reward.get('sparse', 0.0))
+            if not np.isfinite(reward):
+                reward = 0.0
+                done = True
+            reward = np.clip(reward, -50.0, 50.0)
+            ep_ret += reward
+            ep_len += 1
+            done = True if ep_len == max_ep_len else done
 
-        replay_buffer.store(obs, action, reward, next_obs, done)
-        obs = next_obs
+            replay_buffer.store(obs, action, reward, next_obs, done)
+            obs = next_obs
 
-        # Episode结束
-        if done or (ep_len == max_ep_len):
-            score_history.append(ep_ret)
-            avg_score = np.mean(score_history[-100:])
-            # 记录 domain params
-            domain_params = {}
-            if hasattr(env, 'get_domain_params'):
-                domain_params = env.get_domain_params()
-            logger.domain_params.log(domain_params)
-            writer.add_scalar("Train/EpRet", ep_ret, n_episodes)
-            writer.add_scalar("Train/AvgRet", avg_score, n_episodes)
-            n_episodes += 1
-            if n_episodes % 10 == 0:
-                print(f"  Episode {n_episodes}: ret={ep_ret:.1f}, avg={avg_score:.1f}, "
-                      f"prior_w={prior_weight:.3f}, alpha={log_alpha.exp().item():.4f}")
-            obs_dict = env.reset()
-            obs = obs_dict['observation']
-            ep_ret, ep_len = 0, 0
+            if done or (ep_len == max_ep_len):
+                score_history.append(ep_ret)
+                avg_score = np.mean(score_history[-100:])
+                domain_params = {}
+                if hasattr(env, 'get_domain_params'):
+                    domain_params = env.get_domain_params()
+                logger.domain_params.log(domain_params)
+                writer.add_scalar("Train/EpRet", ep_ret, n_episodes)
+                writer.add_scalar("Train/AvgRet", avg_score, n_episodes)
+                n_episodes += 1
+                if n_episodes % 10 == 0:
+                    print(f"  Episode {n_episodes}: ret={ep_ret:.1f}, avg={avg_score:.1f}, "
+                          f"prior_w={prior_weight:.3f}, alpha={log_alpha.exp().item():.4f}")
+                obs_dict = env.reset()
+                obs = obs_dict['observation']
+                ep_ret, ep_len = 0, 0
 
         # 训练更新
         if t >= update_after and t % update_every == 0:
@@ -710,8 +738,14 @@ def marl_sac_quad(
                 }, save_path)
                 print(f"  Saved checkpoint: {save_path}")
 
-            # 保存当前 epoch 的所有轨迹到 npz 文件
             logger.traj_rec.save_all(epoch)
+
+            # 同步权重到并行 workers
+            if parallel_collector is not None:
+                parallel_collector.sync_weights(ac.state_dict())
+
+    if parallel_collector is not None:
+        parallel_collector.stop()
 
     print(f"\n[MARL-SAC-Quad] Training complete! Total time: {time.time() - start_time:.0f}s")
     writer.close()
@@ -729,7 +763,9 @@ if __name__ == "__main__":
     parser.add_argument('--env', type=str, default='SpaceRobotQuadArm-v0')
     parser.add_argument('--task-mode', type=str, default='reach',
                         choices=['reach', 'capture_repair'],
-                        help='Task mode: reach (100D obs) or capture_repair (119D obs)')
+                        help='Task mode: reach (97D obs) or capture_repair (119D obs)')
+    parser.add_argument('--n-envs', type=int, default=1,
+                        help='Number of parallel environments (1=serial, >1=parallel)')
     parser.add_argument('--seed', '-s', type=int, default=0)
     parser.add_argument('--epochs', type=int, default=5000)
     parser.add_argument('--steps-per-epoch', type=int, default=4000)
@@ -773,4 +809,5 @@ if __name__ == "__main__":
         log_dir=args.log_dir,
         save_freq=args.save_freq,
         resume_from=args.resume,
+        n_envs=args.n_envs,
     )

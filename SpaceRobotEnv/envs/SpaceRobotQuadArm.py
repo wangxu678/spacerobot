@@ -460,8 +460,8 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
         self.sim.set_state(self.initial_state)
         self.sim.forward()
 
-        # 随机化目标卫星初始位置（ChaserSat 前方 1.1-1.3m）
-        target_x = 1.2 + np.random.uniform(-0.1, 0.1)
+        # 随机化目标卫星初始位置（ChaserSat 前方 0.95-1.15m）
+        target_x = 1.05 + np.random.uniform(-0.1, 0.1)
         target_y = np.random.uniform(-0.15, 0.15)
         target_z = 4.0 + np.random.uniform(-0.1, 0.1)
         self.sim.data.set_joint_qpos("targetsat:joint",

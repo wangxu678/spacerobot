@@ -86,8 +86,14 @@ class QuadArmGJMPrior:
 
     # ---- Prior computation ----
 
+    # 目标卫星名称（用于计算朝向）
+    TARGETSAT_BODY = "targetsat"
+    WRIST_BODIES = ["wrist_3_link", "wrist_3_link1", "wrist_3_link2", "wrist_3_link3"]
+    TOOL_AXIS_INDICES = [1, 1, 2, 2]  # 侧臂=y轴, 顶臂=z轴
+
     def compute_single_arm_prior(
-        self, sim, arm_idx: int, goal_pos: np.ndarray
+        self, sim, arm_idx: int, goal_pos: np.ndarray,
+        goal_ori: Optional[np.ndarray] = None,
     ) -> np.ndarray:
         """
         计算单条臂的GJM先验动作（6D关节速度）
@@ -96,6 +102,8 @@ class QuadArmGJMPrior:
             sim: MjSim
             arm_idx: 臂索引 0~3
             goal_pos: 目标末端位置 (3,)
+            goal_ori: 目标末端朝向（旋转矩阵 3x3 或 None）
+                      如果为 None，只做位置 IK（朝向部分置零）
         Returns: (6,) 关节速度
         """
         tip_name = self.TIP_NAMES[arm_idx]
@@ -104,16 +112,39 @@ class QuadArmGJMPrior:
         # 当前末端位置
         pos = sim.data.get_body_xpos(tip_name).copy()
 
-        # GJM
+        # GJM (6 × nv)
         J_G = self.compute_gjm(sim, tip_name)
-        J_G_pos = J_G[:3, :]  # 只取线速度部分
 
-        # 位置误差 → 期望速度
-        err = goal_pos - pos
-        v_des = self.gain * err
+        if goal_ori is not None:
+            # ---- 完整 6D IK: 位置 + 朝向 ----
+            # 当前末端旋转矩阵
+            cur_mat = sim.data.get_body_xmat(tip_name).reshape(3, 3).copy()
 
-        # GJM伪逆求解全关节速度
-        qvel_full = self._damped_pinv(J_G_pos) @ v_des
+            # 位置误差 (3D)
+            pos_err = goal_pos - pos
+            v_pos = self.gain * pos_err
+
+            # 朝向误差 (3D): 旋转矩阵误差向量
+            # R_err = goal_ori @ cur_mat^T
+            # omega = 0.5 * [R_err - R_err^T] 的反对称向量
+            R_err = goal_ori @ cur_mat.T
+            ori_err = 0.5 * np.array([
+                R_err[2, 1] - R_err[1, 2],
+                R_err[0, 2] - R_err[2, 0],
+                R_err[1, 0] - R_err[0, 1],
+            ])
+            v_ori = self.gain * ori_err
+
+            # 6D 期望速度
+            v_des = np.concatenate([v_pos, v_ori])  # (6,)
+
+            # GJM 伪逆求解（用完整 6D GJM）
+            qvel_full = self._damped_pinv(J_G) @ v_des
+        else:
+            # ---- 只做位置 IK ----
+            J_G_pos = J_G[:3, :]
+            v_des = self.gain * (goal_pos - pos)
+            qvel_full = self._damped_pinv(J_G_pos) @ v_des
 
         # 提取该臂6个关节速度
         joint_ids = self.get_arm_joint_ids(sim, suffix)
@@ -158,9 +189,8 @@ class QuadArmGJMPrior:
         计算四臂先验动作（24D），按 agent 顺序排列：
         [pos0(3D), ori0(3D), pos1(3D), ori1(3D), pos2(3D), ori2(3D), pos3(3D), ori3(3D)]
 
-        与 compute_prior_action() 的区别：
-          compute_prior_action:    [arm0_j1-3, arm0_j4-6, arm1_j1-3, arm1_j4-6, ...] (按臂组织)
-          compute_prior_action_per_agent: [pos0, ori0, pos1, ori1, ...] (按 agent 组织)
+        使用完整 6D IK（位置+朝向）计算关节速度，
+        朝向目标：末端工具轴指向 targetsat 中心。
 
         Args:
             sim: MjSim
@@ -168,14 +198,59 @@ class QuadArmGJMPrior:
             grasp_state: list of bool, True表示该臂已抓取（输出零动作）
         Returns: (24,) 8个 agent 的先验动作
         """
+        # 计算每条臂的期望朝向（旋转矩阵）
+        target_center = sim.data.get_body_xpos(self.TARGETSAT_BODY).copy()
+        goal_oris = []
+        for i in range(4):
+            tip_pos = sim.data.get_body_xpos(self.TIP_NAMES[i]).copy()
+            # 期望方向：末端 → targetsat 中心
+            direction = target_center - tip_pos
+            dist = np.linalg.norm(direction)
+            if dist < 1e-6:
+                goal_oris.append(None)
+                continue
+            direction = direction / dist
+
+            # 构造期望旋转矩阵：工具轴对准 direction
+            tool_axis_idx = self.TOOL_AXIS_INDICES[i]
+            # 当前旋转矩阵（用作基础）
+            cur_mat = sim.data.get_body_xmat(self.TIP_NAMES[i]).reshape(3, 3).copy()
+
+            # 用 Rodrigues 旋转构造：把当前工具轴旋转到 direction
+            cur_tool_axis = cur_mat[:, tool_axis_idx]
+            cross = np.cross(cur_tool_axis, direction)
+            cross_norm = np.linalg.norm(cross)
+
+            if cross_norm < 1e-6:
+                # 已经对准或反向
+                if np.dot(cur_tool_axis, direction) > 0:
+                    goal_oris.append(cur_mat.copy())
+                else:
+                    # 180度旋转
+                    R_flip = cur_mat.copy()
+                    R_flip[:, tool_axis_idx] = -R_flip[:, tool_axis_idx]
+                    goal_oris.append(R_flip)
+            else:
+                # Rodrigues 公式: R = I + [v]x + [v]x² * (1-cosθ)/sin²θ
+                v = cross / cross_norm
+                cos_a = np.clip(np.dot(cur_tool_axis, direction), -1, 1)
+                K = np.array([
+                    [0, -v[2], v[1]],
+                    [v[2], 0, -v[0]],
+                    [-v[1], v[0], 0]
+                ])
+                R_delta = np.eye(3) + K * np.sqrt(1 - cos_a**2) + K @ K * (1 - cos_a)
+                goal_mat = R_delta @ cur_mat
+                goal_oris.append(goal_mat)
+
         actions_per_agent = []
         for i in range(4):
-            # 只有前两个臂（侧臂）可能被抓取
             if grasp_state is not None and i < len(grasp_state) and grasp_state[i]:
                 pos_prior = np.zeros(3)
                 ori_prior = np.zeros(3)
             else:
-                u_arm = self.compute_single_arm_prior(sim, i, goal_positions[i])
+                u_arm = self.compute_single_arm_prior(sim, i, goal_positions[i],
+                                                      goal_ori=goal_oris[i])
                 pos_prior = u_arm[:3]    # joints 1-3
                 ori_prior = u_arm[3:6]  # joints 4-6
             actions_per_agent.append(pos_prior)

@@ -538,31 +538,65 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
             "desired_goal3": self.goal3.copy(),
         }
 
+    WRIST_BODIES = ["wrist_3_link", "wrist_3_link1", "wrist_3_link2", "wrist_3_link3"]
+    # 每条臂的工具朝向轴（末端法兰的哪个轴指向工具）
+    # 侧臂(Arm0/Arm1): y轴, 顶臂(Arm2/Arm3): z轴
+    TOOL_AXIS_INDICES = [1, 1, 2, 2]  # 0=x, 1=y, 2=z
+
     def compute_reward(self, achieved_goal, desired_goal, info):
-        """EfficientLPT 风格 reward: r = (1 - tanh(d)) per arm + 碰撞惩罚"""
+        """r = 位置奖励 + 朝向奖励 + 碰撞惩罚"""
         d0 = goal_distance(achieved_goal[0:3], desired_goal[0:3])
         d1 = goal_distance(achieved_goal[3:6], desired_goal[3:6])
         d2 = goal_distance(achieved_goal[6:9], desired_goal[6:9])
         d3 = goal_distance(achieved_goal[9:12], desired_goal[9:12])
 
-        # 每臂到达奖励: (1 - tanh(d)), 有界 [0, 1]
+        # 位置奖励: (1 - tanh(d))
         r_reach = (1 - np.tanh(d0)) + (1 - np.tanh(d1)) + \
                   (1 - np.tanh(d2)) + (1 - np.tanh(d3))
 
-        # 成功 bonus: 4 臂都 < 0.05m
-        all_success = (d0 < 0.05) and (d1 < 0.05) and (d2 < 0.05) and (d3 < 0.05)
-        success_bonus = 5.0 if all_success else 0.0
+        # 朝向奖励: 末端工具轴对准 targetsat 中心
+        r_ori = self._compute_orientation_reward()
+
+        # 成功 bonus: 4 臂都 < 0.05m 且朝向对准
+        all_pos_success = (d0 < 0.05) and (d1 < 0.05) and (d2 < 0.05) and (d3 < 0.05)
+        success_bonus = 5.0 if all_pos_success else 0.0
 
         # 碰撞惩罚
         r_collision = self._compute_collision_penalty()
 
         reward = {
-            "sparse": float(all_success),
-            "dense": r_reach + success_bonus + r_collision,
+            "sparse": float(all_pos_success),
+            "dense": r_reach + r_ori + success_bonus + r_collision,
             "d0": d0, "d1": d1, "d2": d2, "d3": d3,
         }
 
         return reward
+
+    def _compute_orientation_reward(self):
+        """末端工具轴对准 targetsat 中心的方向奖励，每臂 [0, 1]，4臂共 [0, 4]"""
+        target_center = self.sim.data.get_body_xpos("targetsat").copy()
+        total_reward = 0.0
+
+        for i in range(4):
+            tip_pos = self.sim.data.get_body_xpos(self.TIP_NAMES[i]).copy()
+            wrist_mat = self.sim.data.get_body_xmat(self.WRIST_BODIES[i]).reshape(3, 3).copy()
+
+            # 工具轴
+            tool_axis = wrist_mat[:, self.TOOL_AXIS_INDICES[i]]
+
+            # 期望方向: 末端 → targetsat 中心
+            direction = target_center - tip_pos
+            dist = np.linalg.norm(direction)
+            if dist < 1e-6:
+                total_reward += 1.0  # 已在目标上，完美
+                continue
+            direction = direction / dist
+
+            # cos(angle), 范围 [-1, 1], 映射到 [0, 1]
+            alignment = np.dot(tool_axis, direction)
+            total_reward += (alignment + 1.0) / 2.0  # [-1,1] → [0,1]
+
+        return total_reward
 
     def _compute_collision_penalty(self):
         """检测碰撞并返回惩罚值（臂-臂、臂-基座）"""

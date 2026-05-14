@@ -53,12 +53,13 @@ def split_obs(obs, task_mode="reach"):
     """
     将全局观测拆分为8个臂的独立28D观测（双智能体架构）
 
-    reach模式（97D）：
+    reach模式（100D）：
       [0:31]    qpos: base(7) + 4arm(24)
       [31:61]   qvel: base(6) + 4arm(24)
       [61:73]   tip_pos: 4×3
       [73:85]   tip_vel: 4×3
       [85:97]   goals: 4×3
+      [97:100]  target_pos: 3D (目标卫星位置)
 
     capture_repair模式（119D）：
       [0:38]    qpos: base(7) + 4arm(24) + targetsat(7)
@@ -145,7 +146,7 @@ def extract_goals(obs, task_mode="reach"):
 def marl_sac_quad(
     env_fn,
     arm_obs_dim=28,
-    raw_obs_dim=97,
+    raw_obs_dim=100,
     hidden_sizes=(256, 256),
     seed=0,
     steps_per_epoch=4000,
@@ -167,7 +168,7 @@ def marl_sac_quad(
     use_prior=True,
     assignment_method="none",  # "none" | "greedy" | "random" | "learned"
     task_mode="reach",          # "reach" | "capture_repair"
-    save_freq=100,
+    save_freq=10,
     log_dir="runs/marl_sac_quad",
     resume_from=None,           # 续训checkpoint路径，如 "runs/M1_baseline/model_epoch50.pt"
 ):
@@ -199,7 +200,7 @@ def marl_sac_quad(
     if task_mode == "capture_repair":
         raw_obs_dim = 119
     else:
-        raw_obs_dim = 97
+        raw_obs_dim = 100
 
     env = env_fn()
     test_env = env_fn()
@@ -729,7 +730,7 @@ if __name__ == "__main__":
     parser.add_argument('--env', type=str, default='SpaceRobotQuadArm-v0')
     parser.add_argument('--task-mode', type=str, default='reach',
                         choices=['reach', 'capture_repair'],
-                        help='Task mode: reach (97D obs) or capture_repair (119D obs)')
+                        help='Task mode: reach (100D obs) or capture_repair (119D obs)')
     parser.add_argument('--seed', '-s', type=int, default=0)
     parser.add_argument('--epochs', type=int, default=5000)
     parser.add_argument('--steps-per-epoch', type=int, default=4000)
@@ -745,6 +746,8 @@ if __name__ == "__main__":
                         choices=['none', 'greedy', 'random', 'learned'],
                         help='Task assignment method')
     parser.add_argument('--log-dir', type=str, default='runs/marl_sac_quad')
+    parser.add_argument('--save-freq', type=int, default=10,
+                        help='Save checkpoint every N epochs (default 10)')
     parser.add_argument('--resume', type=str, default=None,
                         help='Resume from checkpoint, e.g., runs/M1_baseline/model_epoch50.pt')
     args = parser.parse_args()
@@ -769,5 +772,6 @@ if __name__ == "__main__":
         assignment_method=args.assignment,
         task_mode=args.task_mode,
         log_dir=args.log_dir,
+        save_freq=args.save_freq,
         resume_from=args.resume,
     )

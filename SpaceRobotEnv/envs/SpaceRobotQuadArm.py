@@ -51,14 +51,32 @@ class RobotEnv(gym.GoalEnv):
         self._set_action_space()
         self.observation_space = spaces.Dict(
             dict(
-                desired_goal=spaces.Box(
-                    -np.inf, np.inf, shape=obs["desired_goal"].shape, dtype="float32"
+                observation=spaces.Box(
+                    -np.inf, np.inf, shape=obs["observation"].shape, dtype="float32"
                 ),
                 achieved_goal=spaces.Box(
                     -np.inf, np.inf, shape=obs["achieved_goal"].shape, dtype="float32"
                 ),
-                observation=spaces.Box(
-                    -np.inf, np.inf, shape=obs["observation"].shape, dtype="float32"
+                achieved_goal1=spaces.Box(
+                    -np.inf, np.inf, shape=obs["achieved_goal1"].shape, dtype="float32"
+                ),
+                achieved_goal2=spaces.Box(
+                    -np.inf, np.inf, shape=obs["achieved_goal2"].shape, dtype="float32"
+                ),
+                achieved_goal3=spaces.Box(
+                    -np.inf, np.inf, shape=obs["achieved_goal3"].shape, dtype="float32"
+                ),
+                desired_goal=spaces.Box(
+                    -np.inf, np.inf, shape=obs["desired_goal"].shape, dtype="float32"
+                ),
+                desired_goal1=spaces.Box(
+                    -np.inf, np.inf, shape=obs["desired_goal1"].shape, dtype="float32"
+                ),
+                desired_goal2=spaces.Box(
+                    -np.inf, np.inf, shape=obs["desired_goal2"].shape, dtype="float32"
+                ),
+                desired_goal3=spaces.Box(
+                    -np.inf, np.inf, shape=obs["desired_goal3"].shape, dtype="float32"
                 ),
             )
         )
@@ -90,7 +108,9 @@ class RobotEnv(gym.GoalEnv):
         self._set_action(action)  # do one step simulation here
         self._step_callback()
         obs = self._get_obs()
-        done = False
+        done = False  # always non-terminal in this environment
+        terminated = False
+        truncated = False
         info = {
             "is_success": self._is_success(obs["achieved_goal"], self.goal)
             and self._is_success(obs["achieved_goal1"], self.goal1)
@@ -104,12 +124,14 @@ class RobotEnv(gym.GoalEnv):
         if t is not None:
             cost = self.compute_cost(t)
         if self.pro_type == 'CMDP':
-            return obs, reward, cost, done, info
-        return obs, reward, done, info
+            return obs, reward, terminated, truncated, {**info, "cost": cost}
+        return obs, reward, terminated, truncated, info
 
     def reset(self):
-        """Attempt to reset the simulator."""
-        super(RobotEnv, self).reset()
+        """Reset the simulator. Call gym.core.Env.reset directly, then reset simulation and goals."""
+        # Call gym.core.Env.reset() directly - bypasses GoalEnv stub
+        import gym.core
+        obs_dict = gym.core.Env.reset(self)
         did_reset_sim = False
         while not did_reset_sim:
             did_reset_sim = self._reset_sim()
@@ -117,7 +139,6 @@ class RobotEnv(gym.GoalEnv):
         self.goal, self.goal1, self.goal2, self.goal3 = self._sample_goal()
         obs = self._get_obs()
 
-        # TODO: set the position of cube
         body_id = self.sim.model.geom_name2id("cube")
         self.sim.model.geom_pos[body_id] = np.array([0, 0, 6])
         return obs
@@ -375,6 +396,23 @@ class SpacerobotEnv(RobotEnv):
 
 
 class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
+    """
+    四臂到达任务：4条臂各自到达目标卫星上的目标点
+
+    目标分配：
+      Arm1 (侧臂) → dock_left  (目标卫星侧面左)
+      Arm2 (侧臂) → dock_right (目标卫星侧面右)
+      Arm3 (顶臂) → repair_point1 (目标卫星顶部左)
+      Arm4 (顶臂) → repair_point2 (目标卫星顶部右)
+
+    纯轨迹规划任务，不含力控/抓取。
+    目标卫星位置在每个 episode 初始随机化。
+    """
+
+    # 目标点分配：每条臂对应 targetsat 上的一个 site
+    ARM_GOAL_SITES = ["dock_left", "dock_right", "repair_point1", "repair_point2"]
+    TIP_NAMES = ["tip_frame", "tip_frame1", "tip_frame2", "tip_frame3"]
+
     def __init__(self, reward_type="sparse", pro_type="MDP"):
         initial_qpos = {
             # Arm1
@@ -417,6 +455,105 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
             c_coeff=0.1,
         )
         gym.utils.EzPickle.__init__(self)
+
+    def _reset_sim(self):
+        self.sim.set_state(self.initial_state)
+        self.sim.forward()
+
+        # 随机化目标卫星位置（ChaserSat 正前方 0.8-1.0m）
+        target_x = 0.9 + np.random.uniform(-0.1, 0.1)
+        target_y = np.random.uniform(-0.15, 0.15)
+        target_z = 4.0 + np.random.uniform(-0.1, 0.1)
+        self.sim.data.set_joint_qpos("targetsat:joint",
+            [target_x, target_y, target_z, 1.0, 0.0, 0.0, 0.0])
+        # 目标卫星零速度（纯到达任务不考虑 targetsat 运动）
+        self.sim.data.set_joint_qvel("targetsat:joint", np.zeros(6))
+        self.sim.forward()
+        return True
+
+    def _sample_goal(self):
+        # 从 targetsat 的 4 个 site 获取目标位置
+        goals = []
+        for site_name in self.ARM_GOAL_SITES:
+            goals.append(self.sim.data.get_site_xpos(site_name).copy())
+
+        # 设置可视化 target site
+        for i, (site_name, goal) in enumerate(zip(["target0", "target1", "target2", "target3"], goals)):
+            sid = self.sim.model.site_name2id(site_name)
+            self.sim.model.site_pos[sid] = goal
+        self.sim.forward()
+
+        return goals[0], goals[1], goals[2], goals[3]
+
+    def _is_success(self, achieved_goal, desired_goal):
+        d = goal_distance(achieved_goal, desired_goal)
+        return (d < self.distance_threshold).astype(np.float32)
+
+    def _get_obs(self):
+        # 基座 + 臂关节
+        qpos = self.sim.data.qpos[:31].copy()   # base(7) + 4 arms(24)
+        qvel = self.sim.data.qvel[:30].copy()   # base(6) + 4 arms(24)
+
+        dt = self.sim.nsubsteps * self.sim.model.opt.timestep
+        # 4 个末端位置和速度
+        tip_pos = np.concatenate([
+            self.sim.data.get_body_xpos(tip).copy() for tip in self.TIP_NAMES
+        ])
+        tip_vel = np.concatenate([
+            self.sim.data.get_body_xvelp(tip).copy() * dt for tip in self.TIP_NAMES
+        ])
+        # 4 个目标位置
+        goals = np.concatenate([
+            self.goal.copy(), self.goal1.copy(),
+            self.goal2.copy(), self.goal3.copy(),
+        ])
+        # 目标卫星位置（用于感知）
+        target_pos = self.sim.data.get_body_xpos("targetsat").copy()
+
+        obs = np.concatenate([
+            qpos,          # 31D
+            qvel,          # 30D
+            tip_pos,       # 12D
+            tip_vel,       # 12D
+            goals,         # 12D
+            target_pos,    # 3D
+        ])
+        # Total: 31+30+12+12+12+3 = 100D
+
+        return {
+            "observation": obs.copy(),
+            "achieved_goal": tip_pos[0:3].copy(),
+            "achieved_goal1": tip_pos[3:6].copy(),
+            "achieved_goal2": tip_pos[6:9].copy(),
+            "achieved_goal3": tip_pos[9:12].copy(),
+            "desired_goal": self.goal.copy(),
+            "desired_goal1": self.goal1.copy(),
+            "desired_goal2": self.goal2.copy(),
+            "desired_goal3": self.goal3.copy(),
+        }
+
+    def compute_reward(self, achieved_goal, desired_goal, info):
+        """EfficientLPT 风格 reward: r = (1 - tanh(d)) per arm, 有界 [0, 1]"""
+        d0 = goal_distance(achieved_goal[0:3], desired_goal[0:3])
+        d1 = goal_distance(achieved_goal[3:6], desired_goal[3:6])
+        d2 = goal_distance(achieved_goal[6:9], desired_goal[6:9])
+        d3 = goal_distance(achieved_goal[9:12], desired_goal[9:12])
+
+        # 每臂到达奖励: (1 - tanh(d)), 有界 [0, 1]
+        r_reach = (1 - np.tanh(d0)) + (1 - np.tanh(d1)) + \
+                  (1 - np.tanh(d2)) + (1 - np.tanh(d3))
+
+        # 成功 bonus: 4 臂都 < 0.05m
+        all_success = (d0 < 0.05) and (d1 < 0.05) and (d2 < 0.05) and (d3 < 0.05)
+        success_bonus = 5.0 if all_success else 0.0
+
+        reward = {
+            "sparse": float(all_success),
+            "dense": r_reach + success_bonus,
+            "d0": d0, "d1": d1, "d2": d2, "d3": d3,
+        }
+
+        return reward
 
 
 class SpaceRobotCaptureRepair(SpacerobotEnv, gym.utils.EzPickle):
@@ -510,7 +647,8 @@ class SpaceRobotCaptureRepair(SpacerobotEnv, gym.utils.EzPickle):
         self.initial_target_quat = self.sim.data.get_body_xquat("targetsat").copy()
 
     def reset(self):
-        obs_dict = super(SpacerobotEnv, self).reset()
+        import gym.core
+        obs_dict = gym.core.Env.reset(self)
         did_reset_sim = False
         while not did_reset_sim:
             did_reset_sim = self._reset_sim()
@@ -607,7 +745,8 @@ class SpaceRobotCaptureRepair(SpacerobotEnv, gym.utils.EzPickle):
         self._update_goals_from_target()
 
         obs = self._get_obs()
-        done = False
+        terminated = False
+        truncated = False
 
         # 计算reward
         achieved_goal = np.concatenate([
@@ -625,8 +764,8 @@ class SpaceRobotCaptureRepair(SpacerobotEnv, gym.utils.EzPickle):
 
         if self.pro_type == 'CMDP':
             cost = self.compute_cost(None)
-            return obs, reward, cost, done, info
-        return obs, reward, done, info
+            return obs, reward, terminated, truncated, {**info, "cost": cost}
+        return obs, reward, terminated, truncated, info
 
     def _get_obs(self):
         # 基本状态：qpos + qvel（包含targetsat的自由关节）

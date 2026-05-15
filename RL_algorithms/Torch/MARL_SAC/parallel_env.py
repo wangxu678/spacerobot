@@ -33,8 +33,8 @@ def _worker_fn(worker_id, env_fn, model_state_queue, data_queue, max_steps, shut
     ac = DualAgentActorCriticQuad(arm_obs_dim=28, num_agents=8, act_dim_per_agent=3)
     ac.eval()
 
-    obs_dict = env.reset()
-    obs = obs_dict['observation']
+    obs_result = env.reset()
+    obs = obs_result['observation'] if isinstance(obs_result, dict) else obs_result
     ep_ret, ep_len = 0, 0
     step_count = 0
 
@@ -59,8 +59,12 @@ def _worker_fn(worker_id, env_fn, model_state_queue, data_queue, max_steps, shut
 
         action = get_action(obs)
         try:
-            obs_dict, reward, terminated, truncated, info = env.step(action)
-            next_obs = obs_dict['observation']
+            step_result = env.step(action)
+            if isinstance(step_result[0], dict):
+                next_obs = step_result[0]['observation']
+            else:
+                next_obs = step_result[0]
+            reward, terminated, truncated, info = step_result[1], step_result[2], step_result[3], step_result[4]
             done = terminated or truncated
         except Exception:
             done = True
@@ -83,8 +87,8 @@ def _worker_fn(worker_id, env_fn, model_state_queue, data_queue, max_steps, shut
 
         if done:
             data_queue.put(('episode_end', ep_ret, ep_len))
-            obs_dict = env.reset()
-            obs = obs_dict['observation']
+            obs_result = env.reset()
+            obs = obs_result['observation'] if isinstance(obs_result, dict) else obs_result
             ep_ret, ep_len = 0, 0
 
         if max_steps and step_count >= max_steps:

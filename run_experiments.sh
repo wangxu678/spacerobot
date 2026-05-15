@@ -13,7 +13,11 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
-cd RL_algorithms/Torch/MARL_SAC
+
+# Python 环境
+PYTHON=/workspace/IsaacLab/data/miniconda/envs/spacerobot/bin/python
+export LD_LIBRARY_PATH=/root/.mujoco/mujoco210/bin:$LD_LIBRARY_PATH
+export PYTHONPATH="$SCRIPT_DIR:$SCRIPT_DIR/RL_algorithms/Torch/MARL_SAC:$PYTHONPATH"
 
 COMMON_ARGS=(
     --env SpaceRobotQuadArm-v0
@@ -47,27 +51,27 @@ M2_ARGS=(
 case "${1:-smoke}" in
     smoke)
         echo "=== Running smoke test (10 epochs) ==="
-        python sac_quad.py "${COMMON_ARGS[@]}" "${SMOKE_ARGS[@]}"
+        $PYTHON RL_algorithms/Torch/MARL_SAC/sac_quad.py "${COMMON_ARGS[@]}" "${SMOKE_ARGS[@]}"
         ;;
     m1)
         echo "=== Starting M1: pure MARL (no prior) ==="
-        python sac_quad.py "${COMMON_ARGS[@]}" "${M1_ARGS[@]}"
+        $PYTHON RL_algorithms/Torch/MARL_SAC/sac_quad.py "${COMMON_ARGS[@]}" "${M1_ARGS[@]}"
         ;;
     m2)
         echo "=== Starting M2: MARL + GJM Prior ==="
-        python sac_quad.py "${COMMON_ARGS[@]}" "${M2_ARGS[@]}"
+        $PYTHON RL_algorithms/Torch/MARL_SAC/sac_quad.py "${COMMON_ARGS[@]}" "${M2_ARGS[@]}"
         ;;
     all)
         echo "=== Running M1 then M2 sequentially ==="
-        python sac_quad.py "${COMMON_ARGS[@]}" "${M1_ARGS[@]}"
-        python sac_quad.py "${COMMON_ARGS[@]}" "${M2_ARGS[@]}"
+        $PYTHON RL_algorithms/Torch/MARL_SAC/sac_quad.py "${COMMON_ARGS[@]}" "${M1_ARGS[@]}"
+        $PYTHON RL_algorithms/Torch/MARL_SAC/sac_quad.py "${COMMON_ARGS[@]}" "${M2_ARGS[@]}"
         ;;
     all-bg)
         echo "=== Starting M1 and M2 in parallel (background) ==="
-        nohup python sac_quad.py "${COMMON_ARGS[@]}" "${M1_ARGS[@]}" \
+        nohup $PYTHON RL_algorithms/Torch/MARL_SAC/sac_quad.py "${COMMON_ARGS[@]}" "${M1_ARGS[@]}" \
             > "$SCRIPT_DIR/runs/reach_M1_train.log" 2>&1 &
         M1_PID=$!
-        nohup python sac_quad.py "${COMMON_ARGS[@]}" "${M2_ARGS[@]}" \
+        nohup $PYTHON RL_algorithms/Torch/MARL_SAC/sac_quad.py "${COMMON_ARGS[@]}" "${M2_ARGS[@]}" \
             > "$SCRIPT_DIR/runs/reach_M2_train.log" 2>&1 &
         M2_PID=$!
         echo "M1 PID: $M1_PID, M2 PID: $M2_PID"

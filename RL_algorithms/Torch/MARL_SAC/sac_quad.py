@@ -263,7 +263,7 @@ def marl_sac_quad(
     # SAC温度参数（自动调节）
     # 用每agent独立熵目标：-3 per 3D action（8个agent共-24）
     target_entropy = -2  # per agent (was -1, now -2 for better exploration balance)
-    log_alpha = torch.zeros(1, requires_grad=True)
+    log_alpha = torch.zeros(1, requires_grad=True, device=device)
     alpha_optimizer = Adam([log_alpha], lr=pi_lr)
 
     # 网络参数统计
@@ -299,9 +299,14 @@ def marl_sac_quad(
 
     def _batch_split_obs(obs_batch):
         """将(obs_batch_size, raw_obs_dim)拆分为8个(obs_batch_size, 28)"""
+        # split_obs 内部用 numpy，需要先转 CPU
+        if isinstance(obs_batch, torch.Tensor):
+            obs_np = obs_batch.detach().cpu().numpy()
+        else:
+            obs_np = obs_batch
         batch_list = [[] for _ in range(num_agents)]
-        for i in range(obs_batch.shape[0]):
-            obs_list_i = split_obs(obs_batch[i], task_mode)
+        for i in range(obs_np.shape[0]):
+            obs_list_i = split_obs(obs_np[i], task_mode)
             for j in range(num_agents):
                 batch_list[j].append(obs_list_i[j])
         return [torch.as_tensor(np.array(batch_list[j]), dtype=torch.float32).to(device)
@@ -340,7 +345,7 @@ def marl_sac_quad(
         q1_pred, q2_pred = ac.critic(global_obs_t, action)
         loss_q = ((q1_pred - backup) ** 2).mean() + ((q2_pred - backup) ** 2).mean()
 
-        return loss_q, dict(Q1Vals=q1_pred.detach().numpy(), Q2Vals=q2_pred.detach().numpy())
+        return loss_q, dict(Q1Vals=q1_pred.detach().cpu().numpy(), Q2Vals=q2_pred.detach().cpu().numpy())
 
     def compute_loss_pi(data):
         obs = data['obs']
@@ -362,7 +367,7 @@ def marl_sac_quad(
         q_pi = torch.min(q1_pi, q2_pi)
 
         loss_pi = (alpha * logp - q_pi).mean()
-        return loss_pi, dict(LogPi=logp.detach().numpy())
+        return loss_pi, dict(LogPi=logp.detach().cpu().numpy())
 
     def update(data, step):
         # Q网络更新
@@ -458,7 +463,7 @@ def marl_sac_quad(
             with torch.no_grad():
                 scores = score_calculator(tips_t, goals_t)  # (1, 4, 4)
                 hard_ass = diff_assignment.get_hard_assignment(scores)  # (1, 4, 4)
-            return hard_ass.squeeze(0).numpy()
+            return hard_ass.squeeze(0).cpu().numpy()
         else:
             return default_assignment
 

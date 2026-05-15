@@ -160,7 +160,7 @@ def marl_sac_quad(
     update_after=2000,
     update_every=20,
     num_test_episodes=5,
-    max_ep_len=200,
+    max_ep_len=50,
     prior_weight_init=0.3,
     prior_weight_min=0.05,
     prior_weight_decay=0.9995,
@@ -241,7 +241,7 @@ def marl_sac_quad(
     replay_buffer = ReplayBuffer(obs_dim=raw_obs_dim, act_dim=total_act_dim, size=replay_size)
 
     # Prior策略
-    prior = QuadArmGJMPrior(gain=1.0, damping=1e-4)
+    prior = QuadArmGJMPrior(gain=0.6, damping=1e-4)
 
     # Prior权重
     prior_weight = prior_weight_init
@@ -258,7 +258,7 @@ def marl_sac_quad(
 
     # SAC温度参数（自动调节）
     # 用每agent独立熵目标：-3 per 3D action（8个agent共-24）
-    target_entropy = -act_dim_per_agent  # -3 per agent
+    target_entropy = -1  # per agent, 保持充足探索 (was -3, too aggressive)
     log_alpha = torch.zeros(1, requires_grad=True)
     alpha_optimizer = Adam([log_alpha], lr=pi_lr)
 
@@ -774,7 +774,7 @@ if __name__ == "__main__":
     parser.add_argument('--pi-lr', type=float, default=1e-3, help='Actor learning rate')
     parser.add_argument('--q-lr', type=float, default=5e-4, help='Critic learning rate')
     parser.add_argument('--batch-size', type=int, default=128)
-    parser.add_argument('--max-ep-len', type=int, default=200)
+    parser.add_argument('--max-ep-len', type=int, default=50)
     parser.add_argument('--prior', action='store_true', default=True)
     parser.add_argument('--no-prior', dest='prior', action='store_false')
     parser.add_argument('--assignment', type=str, default='none',

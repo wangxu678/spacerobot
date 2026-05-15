@@ -460,8 +460,8 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
         self.sim.set_state(self.initial_state)
         self.sim.forward()
 
-        # 随机化目标卫星初始位置（ChaserSat 前方 0.95-1.15m）
-        target_x = 1.05 + np.random.uniform(-0.1, 0.1)
+        # 随机化目标卫星初始位置（ChaserSat 前方 0.85-1.05m）
+        target_x = 0.95 + np.random.uniform(-0.1, 0.1)
         target_y = np.random.uniform(-0.15, 0.15)
         target_z = 4.0 + np.random.uniform(-0.1, 0.1)
         self.sim.data.set_joint_qpos("targetsat:joint",
@@ -544,20 +544,25 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
     TOOL_AXIS_INDICES = [1, 1, 2, 2]  # 0=x, 1=y, 2=z
 
     def compute_reward(self, achieved_goal, desired_goal, info):
-        """r = 位置奖励 + 朝向奖励 + 碰撞惩罚"""
+        """r = 距离惩罚 + 到达bonus + 朝向奖励 + 碰撞惩罚"""
         d0 = goal_distance(achieved_goal[0:3], desired_goal[0:3])
         d1 = goal_distance(achieved_goal[3:6], desired_goal[3:6])
         d2 = goal_distance(achieved_goal[6:9], desired_goal[6:9])
         d3 = goal_distance(achieved_goal[9:12], desired_goal[9:12])
 
-        # 位置奖励: (1 - tanh(d))
-        r_reach = (1 - np.tanh(d0)) + (1 - np.tanh(d1)) + \
-                  (1 - np.tanh(d2)) + (1 - np.tanh(d3))
+        # 距离惩罚: -d, 距离越远惩罚越大
+        r_dist = -(d0 + d1 + d2 + d3)
+
+        # 到达 bonus: 每臂 < 0.05m 时 +1.0
+        r_bonus = (1.0 if d0 < 0.05 else 0.0) + \
+                  (1.0 if d1 < 0.05 else 0.0) + \
+                  (1.0 if d2 < 0.05 else 0.0) + \
+                  (1.0 if d3 < 0.05 else 0.0)
 
         # 朝向奖励: 末端工具轴对准 targetsat 中心
         r_ori = self._compute_orientation_reward()
 
-        # 成功 bonus: 4 臂都 < 0.05m 且朝向对准
+        # 全部成功 bonus
         all_pos_success = (d0 < 0.05) and (d1 < 0.05) and (d2 < 0.05) and (d3 < 0.05)
         success_bonus = 5.0 if all_pos_success else 0.0
 
@@ -566,7 +571,7 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
 
         reward = {
             "sparse": float(all_pos_success),
-            "dense": r_reach + r_ori + success_bonus + r_collision,
+            "dense": r_dist + r_bonus + r_ori + success_bonus + r_collision,
             "d0": d0, "d1": d1, "d2": d2, "d3": d3,
         }
 

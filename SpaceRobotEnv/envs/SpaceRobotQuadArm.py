@@ -111,16 +111,27 @@ class RobotEnv(gym.GoalEnv):
         done = False  # always non-terminal in this environment
         terminated = False
         truncated = False
+
+        # 保存上一步 action，用于 reward 中的动作平滑项
+        if not hasattr(self, '_last_actions'):
+            self._last_actions = np.zeros(24)
+
         info = {
             "is_success": self._is_success(obs["achieved_goal"], self.goal)
             and self._is_success(obs["achieved_goal1"], self.goal1)
             and self._is_success(obs["achieved_goal2"], self.goal2)
             and self._is_success(obs["achieved_goal3"], self.goal3),
         }
+        # 每臂的 action 和上一步 action
+        for i in range(4):
+            info[f'action_{i}'] = action[i*6:(i+1)*6]
+            info[f'last_action_{i}'] = self._last_actions[i*6:(i+1)*6]
+
         g = np.concatenate([self.goal, self.goal1, self.goal2, self.goal3])
         ag = np.concatenate([obs["achieved_goal"], obs["achieved_goal1"],
                              obs["achieved_goal2"], obs["achieved_goal3"]])
         reward = self.compute_reward(ag, g, info)
+        self._last_actions = action.copy()  # 保存用于下一步 reward
         if t is not None:
             cost = self.compute_cost(t)
         if self.pro_type == 'CMDP':
@@ -544,64 +555,79 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
     TOOL_AXIS_INDICES = [1, 1, 2, 2]  # 0=x, 1=y, 2=z
 
     def compute_reward(self, achieved_goal, desired_goal, info):
-        """r = 距离惩罚 + 到达bonus + 朝向奖励 + 碰撞惩罚"""
+        """
+        SpaceOctopus Eq.9 reward: 每个 agent 独立 reward
+
+        r_t^a = -[w1*||e*||² + log(w2*||e*||² + ε) + w3*||u_t - u_{t-1}||² + w4*||u_t||²]
+
+        位置 agent (0,2,4,6): e* = pos_error
+        朝向 agent (1,3,5,7): e* = orientation_error (弧度)
+        """
+        w1, w2, w3, w4 = 0.001, 1.0, 0.01, 0.05
+        eps = 1e-6
+        total_reward = 0.0
+
+        for i in range(4):
+            # 位置误差
+            d = goal_distance(achieved_goal[i*3:(i+1)*3], desired_goal[i*3:(i+1)*3])
+            e_pos_sq = d ** 2
+
+            # 朝向误差 (弧度)
+            e_ori = self._compute_orientation_error(i)
+            e_ori_sq = e_ori ** 2
+
+            # 位置 agent reward: -[w1*||e_p||² + log(w2*||e_p||² + ε)]
+            r_pos = -(w1 * e_pos_sq + np.log(w2 * e_pos_sq + eps))
+
+            # 朝向 agent reward: -[w1*||e_ϕ||² + log(w2*||e_ϕ||² + ε)]
+            r_ori = -(w1 * e_ori_sq + np.log(w2 * e_ori_sq + eps))
+
+            # 动作平滑项: -w3 * ||u_t - u_{t-1}||²
+            u_t = info.get('action_' + str(i), np.zeros(6))
+            u_prev = info.get('last_action_' + str(i), np.zeros(6))
+            r_smooth = -w3 * np.sum((u_t - u_prev) ** 2)
+
+            # 能耗项: -w4 * ||u_t||²
+            r_energy = -w4 * np.sum(u_t ** 2)
+
+            total_reward += r_pos + r_ori + r_smooth + r_energy
+
+        # 碰撞惩罚
+        r_collision = self._compute_collision_penalty()
+
         d0 = goal_distance(achieved_goal[0:3], desired_goal[0:3])
         d1 = goal_distance(achieved_goal[3:6], desired_goal[3:6])
         d2 = goal_distance(achieved_goal[6:9], desired_goal[6:9])
         d3 = goal_distance(achieved_goal[9:12], desired_goal[9:12])
 
-        # 距离惩罚: -d, 距离越远惩罚越大
-        r_dist = -(d0 + d1 + d2 + d3)
-
-        # 到达 bonus: 每臂 < 0.05m 时 +1.0
-        r_bonus = (1.0 if d0 < 0.05 else 0.0) + \
-                  (1.0 if d1 < 0.05 else 0.0) + \
-                  (1.0 if d2 < 0.05 else 0.0) + \
-                  (1.0 if d3 < 0.05 else 0.0)
-
-        # 朝向奖励: 末端工具轴对准 targetsat 中心
-        r_ori = self._compute_orientation_reward()
-
-        # 全部成功 bonus
-        all_pos_success = (d0 < 0.05) and (d1 < 0.05) and (d2 < 0.05) and (d3 < 0.05)
-        success_bonus = 5.0 if all_pos_success else 0.0
-
-        # 碰撞惩罚
-        r_collision = self._compute_collision_penalty()
+        all_success = (d0 < 0.05) and (d1 < 0.05) and (d2 < 0.05) and (d3 < 0.05)
 
         reward = {
-            "sparse": float(all_pos_success),
-            "dense": r_dist + r_bonus + r_ori + success_bonus + r_collision,
+            "sparse": float(all_success),
+            "dense": total_reward + r_collision,
             "d0": d0, "d1": d1, "d2": d2, "d3": d3,
         }
-
         return reward
 
-    def _compute_orientation_reward(self):
-        """末端工具轴对准 targetsat 中心的方向奖励，每臂 [0, 1]，4臂共 [0, 4]"""
+    def _compute_orientation_error(self, arm_idx):
+        """
+        计算第 i 条臂末端工具轴与期望方向的夹角误差 (弧度)
+        期望方向: 末端 → targetsat 中心
+        """
         target_center = self.sim.data.get_body_xpos("targetsat").copy()
-        total_reward = 0.0
+        tip_pos = self.sim.data.get_body_xpos(self.TIP_NAMES[arm_idx]).copy()
+        wrist_mat = self.sim.data.get_body_xmat(self.WRIST_BODIES[arm_idx]).reshape(3, 3).copy()
 
-        for i in range(4):
-            tip_pos = self.sim.data.get_body_xpos(self.TIP_NAMES[i]).copy()
-            wrist_mat = self.sim.data.get_body_xmat(self.WRIST_BODIES[i]).reshape(3, 3).copy()
+        tool_axis = wrist_mat[:, self.TOOL_AXIS_INDICES[arm_idx]]
+        direction = target_center - tip_pos
+        dist = np.linalg.norm(direction)
+        if dist < 1e-6:
+            return 0.0
+        direction = direction / dist
 
-            # 工具轴
-            tool_axis = wrist_mat[:, self.TOOL_AXIS_INDICES[i]]
-
-            # 期望方向: 末端 → targetsat 中心
-            direction = target_center - tip_pos
-            dist = np.linalg.norm(direction)
-            if dist < 1e-6:
-                total_reward += 1.0  # 已在目标上，完美
-                continue
-            direction = direction / dist
-
-            # cos(angle), 范围 [-1, 1], 映射到 [0, 1]
-            alignment = np.dot(tool_axis, direction)
-            total_reward += (alignment + 1.0) / 2.0  # [-1,1] → [0,1]
-
-        return total_reward
+        alignment = np.dot(tool_axis, direction)
+        angle = np.arccos(np.clip(np.abs(alignment), 0, 1))
+        return angle
 
     def _compute_collision_penalty(self):
         """检测碰撞并返回惩罚值（臂-臂、臂-基座）"""
@@ -610,14 +636,10 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
             c = self.sim.data.contact[ci]
             g1 = self.sim.model.geom_id2name(c.geom1)
             g2 = self.sim.model.geom_id2name(c.geom2)
-
-            # 臂 vs 臂: 必须避免
             if ('arm' in g1 and 'arm' in g2 and g1 != g2):
-                penalty -= 1.0
-            # 臂 vs chasersat 基座
+                penalty -= 0.5
             elif ('chasersat' == g1 and 'arm' in g2) or ('chasersat' == g2 and 'arm' in g1):
                 penalty -= 0.3
-
         return penalty
 
 

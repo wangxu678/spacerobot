@@ -42,10 +42,10 @@ training:
   # 折扣与目标网络
   gamma: 0.99           # 折扣因子 (SpaceOctopus)
   polyak: 0.995         # 目标网络软更新 (标准 SAC)
-  batch_size: 128       # (EfficientLPT)
+  batch_size: 256       # 8 agents共享critic，需要较大batch
 
   # SAC 温度参数
-  target_entropy: -3    # per 3D agent (共 -24 for 8 agents)
+  target_entropy: -2    # per 3D agent (was -1, increased for exploration)
   alpha_init: 1.0
   alpha_clamp: [-5, 5]
 
@@ -56,7 +56,7 @@ training:
   update_every: 20
 
   # 训练长度（对齐 SpaceOctopus）
-  max_ep_len: 50         # episode 长度 (SpaceOctopus)
+  max_ep_len: 200        # episode 长度 (50步=1s太短，200步=4s给臂足够时间到达)
   steps_per_epoch: 4000
   total_epochs: 5000
   total_steps: 20000000  # 20M = 5000 * 4000
@@ -70,16 +70,16 @@ prior:
 
   # Prior 计算
   gain: 0.3      # GJM 误差增益
-  damping: 0.0001  # 阻尼伪逆正则化
+  damping: 0.001   # 阻尼伪逆正则化 (was 0.0001, raised to avoid singularity spikes)
 
-  # Prior 权重衰减（统一衰减，非分 agent）
-  weight_init: 0.3
-  weight_min: 0.05
-  weight_decay: 0.9995  # 每步衰减 (5000 epochs * 4000 steps >> 足够衰减到底)
+  # RL 权重增长（prior引导逐步减弱，RL逐步接管）
+  rl_weight_init: 0.3     # RL 起始权重 30%
+  rl_weight_max: 0.95     # RL 最终权重 95%
+  rl_weight_growth: 0.99999  # 每步乘性增长（半衰期~70K步）
 
-  # Prior 归一化：按 agent 分别归一化到各自的 action limit
-  # position agents → POS_ACT_LIMIT (2.0942)
-  # orientation agents → ORI_ACT_LIMIT (3.14)
+  # Base disturbance warm-up
+  base_warmup_epochs: 50    # 前50 epoch不惩罚基座
+  base_ramp_epochs: 200     # 50-200 epoch线性爬升到目标权重
 
 # ============================================================================
 # 环境配置

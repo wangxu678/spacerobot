@@ -1,75 +1,80 @@
 #!/bin/bash
-# M1-M3 实验启动脚本
-# 生成时间: 2026-05-09
+# 四臂 Reach 任务实验启动脚本
+# 对齐文献参数: EfficientLPT (SAC) + SpaceOctopus (四臂)
+#
+# 用法:
+#   bash run_experiments.sh smoke     # 先跑 smoke test 验证
+#   bash run_experiments.sh m1        # 启动 M1 基线训练
+#   bash run_experiments.sh m2        # 启动 M2 (Prior) 训练
+#   bash run_experiments.sh all       # 串行启动 M1 + M2
+#   bash run_experiments.sh all-bg    # 后台并行启动 M1 + M2
 
-set -e  # 遇到错误立即退出
+set -e
 
-EPOCHS=50
-ENV="SpaceRobotCaptureRepair-v0"
-TASK_MODE="capture_repair"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$SCRIPT_DIR"
+cd RL_algorithms/Torch/MARL_SAC
 
-echo "=========================================="
-echo "四臂空间机器人 MARL 实验 (M1-M3)"
-echo "开始时间: $(date '+%Y-%m-%d %H:%M:%S')"
-echo "=========================================="
-echo ""
+COMMON_ARGS=(
+    --env SpaceRobotQuadArm-v0
+    --steps-per-epoch 1000
+    --max-ep-len 200
+    --pi-lr 1e-3
+    --q-lr 5e-4
+    --batch-size 256
+    --hid 256
+    --l 2
+    --n-envs 4
+)
 
-# M1: 纯RL基线
-echo "[1/3] 启动 M1 实验 (纯RL基线)..."
-echo "配置: --no-prior --assignment none"
-echo "日志目录: runs/M1_baseline"
-echo "开始时间: $(date '+%Y-%m-%d %H:%M:%S')"
-python RL_algorithms/Torch/MARL_SAC/sac_quad.py \
-    --env $ENV \
-    --task-mode $TASK_MODE \
-    --no-prior \
-    --assignment none \
-    --epochs $EPOCHS \
-    --log-dir runs/M1_baseline \
-    2>&1 | tee logs/M1_baseline_$(date +%Y%m%d_%H%M%S).log
-echo "M1 完成时间: $(date '+%Y-%m-%d %H:%M:%S')"
-echo ""
+SMOKE_ARGS=(
+    --epochs 10
+    --log-dir "$SCRIPT_DIR/runs/reach_smoke"
+)
 
-# M2: Prior引导
-echo "[2/3] 启动 M2 实验 (Prior引导)..."
-echo "配置: --prior --assignment none"
-echo "日志目录: runs/M2_prior"
-echo "开始时间: $(date '+%Y-%m-%d %H:%M:%S')"
-python RL_algorithms/Torch/MARL_SAC/sac_quad.py \
-    --env $ENV \
-    --task-mode $TASK_MODE \
-    --prior \
-    --assignment none \
-    --epochs $EPOCHS \
-    --log-dir runs/M2_prior \
-    2>&1 | tee logs/M2_prior_$(date +%Y%m%d_%H%M%S).log
-echo "M2 完成时间: $(date '+%Y-%m-%d %H:%M:%S')"
-echo ""
+M1_ARGS=(
+    --no-prior
+    --epochs 5000
+    --log-dir "$SCRIPT_DIR/runs/reach_M1"
+)
 
-# M3: 贪心分配
-echo "[3/3] 启动 M3 实验 (贪心分配)..."
-echo "配置: --no-prior --assignment greedy"
-echo "日志目录: runs/M3_greedy"
-echo "开始时间: $(date '+%Y-%m-%d %H:%M:%S')"
-python RL_algorithms/Torch/MARL_SAC/sac_quad.py \
-    --env $ENV \
-    --task-mode $TASK_MODE \
-    --no-prior \
-    --assignment greedy \
-    --epochs $EPOCHS \
-    --log-dir runs/M3_greedy \
-    2>&1 | tee logs/M3_greedy_$(date +%Y%m%d_%H%M%S).log
-echo "M3 完成时间: $(date '+%Y-%m-%d %H:%M:%S')"
-echo ""
+M2_ARGS=(
+    --prior
+    --epochs 5000
+    --log-dir "$SCRIPT_DIR/runs/reach_M2"
+)
 
-echo "=========================================="
-echo "所有实验完成！"
-echo "结束时间: $(date '+%Y-%m-%d %H:%M:%S')"
-echo "=========================================="
-echo ""
-echo "日志位置:"
-echo "  - TensorBoard: runs/M1_baseline, runs/M2_prior, runs/M3_greedy"
-echo "  - 训练日志: logs/*.log"
-echo ""
-echo "查看结果:"
-echo "  tensorboard --logdir runs/ --port 6006"
+case "${1:-smoke}" in
+    smoke)
+        echo "=== Running smoke test (10 epochs) ==="
+        python sac_quad.py "${COMMON_ARGS[@]}" "${SMOKE_ARGS[@]}"
+        ;;
+    m1)
+        echo "=== Starting M1: pure MARL (no prior) ==="
+        python sac_quad.py "${COMMON_ARGS[@]}" "${M1_ARGS[@]}"
+        ;;
+    m2)
+        echo "=== Starting M2: MARL + GJM Prior ==="
+        python sac_quad.py "${COMMON_ARGS[@]}" "${M2_ARGS[@]}"
+        ;;
+    all)
+        echo "=== Running M1 then M2 sequentially ==="
+        python sac_quad.py "${COMMON_ARGS[@]}" "${M1_ARGS[@]}"
+        python sac_quad.py "${COMMON_ARGS[@]}" "${M2_ARGS[@]}"
+        ;;
+    all-bg)
+        echo "=== Starting M1 and M2 in parallel (background) ==="
+        nohup python sac_quad.py "${COMMON_ARGS[@]}" "${M1_ARGS[@]}" \
+            > "$SCRIPT_DIR/runs/reach_M1_train.log" 2>&1 &
+        M1_PID=$!
+        nohup python sac_quad.py "${COMMON_ARGS[@]}" "${M2_ARGS[@]}" \
+            > "$SCRIPT_DIR/runs/reach_M2_train.log" 2>&1 &
+        M2_PID=$!
+        echo "M1 PID: $M1_PID, M2 PID: $M2_PID"
+        echo "Logs: runs/reach_M1_train.log, runs/reach_M2_train.log"
+        ;;
+    *)
+        echo "Usage: $0 {smoke|m1|m2|all|all-bg}"
+        exit 1
+        ;;
+esac

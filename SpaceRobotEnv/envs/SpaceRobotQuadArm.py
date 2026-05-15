@@ -112,15 +112,24 @@ class RobotEnv(gym.GoalEnv):
         terminated = False
         truncated = False
 
+        # obs 转 float32 ndarray
+        if isinstance(obs, dict):
+            obs_arr = obs['observation'].astype(np.float32)
+        else:
+            obs_arr = obs.astype(np.float32) if hasattr(obs, 'astype') else obs
+
         # 保存上一步 action，用于 reward 中的动作平滑项
         if not hasattr(self, '_last_actions'):
             self._last_actions = np.zeros(24)
 
         info = {
-            "is_success": self._is_success(obs["achieved_goal"], self.goal)
+            "is_success": (self._is_success(obs["achieved_goal"], self.goal)
             and self._is_success(obs["achieved_goal1"], self.goal1)
             and self._is_success(obs["achieved_goal2"], self.goal2)
-            and self._is_success(obs["achieved_goal3"], self.goal3),
+            and self._is_success(obs["achieved_goal3"], self.goal3)
+            and all(self._compute_orientation_error(i) < 0.1 for i in range(4))),
+            "base_drift": np.linalg.norm(
+                self.sim.data.get_body_xpos("chasersat") - self.initial_base_pos),
         }
         # 每臂的 action 和上一步 action
         for i in range(4):
@@ -134,13 +143,20 @@ class RobotEnv(gym.GoalEnv):
         self._last_actions = action.copy()  # 保存用于下一步 reward
         if t is not None:
             cost = self.compute_cost(t)
+
+        # 把 reward dict 的各分量存入 info，返回 dense float 给 gym
+        if isinstance(reward, dict):
+            info['reward_dict'] = reward
+            reward_val = float(reward.get('dense', reward.get('sparse', 0.0)))
+        else:
+            reward_val = float(reward)
+
         if self.pro_type == 'CMDP':
-            return obs, reward, terminated, truncated, {**info, "cost": cost}
-        return obs, reward, terminated, truncated, info
+            return obs_arr, reward_val, terminated, truncated, {**info, "cost": cost}
+        return obs_arr, reward_val, terminated, truncated, info
 
     def reset(self):
-        """Reset the simulator. Call gym.core.Env.reset directly, then reset simulation and goals."""
-        # Call gym.core.Env.reset() directly - bypasses GoalEnv stub
+        """Reset the simulator. Returns dict observation (GoalEnv API)."""
         import gym.core
         obs_dict = gym.core.Env.reset(self)
         did_reset_sim = False
@@ -556,7 +572,7 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
 
     def compute_reward(self, achieved_goal, desired_goal, info):
         """
-        SpaceOctopus Eq.9 reward: 每个 agent 独立 reward
+        SpaceOctopus Eq.9 reward + base disturbance penalty (with warm-up)
 
         r_t^a = -[w1*||e*||² + log(w2*||e*||² + ε) + w3*||u_t - u_{t-1}||² + w4*||u_t||²]
 
@@ -564,8 +580,21 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
         朝向 agent (1,3,5,7): e* = orientation_error (弧度)
         """
         w1, w2, w3, w4 = 0.001, 1.0, 0.01, 0.05
+        # Base disturbance warm-up: 前50 epoch不惩罚基座，50-200线性爬升到目标值
+        epoch = getattr(self, '_current_epoch', 200)
+        if epoch < 50:
+            w_phi, w_omega = 0.0, 0.0
+        elif epoch < 200:
+            progress = (epoch - 50) / 150.0
+            w_phi, w_omega = 0.05 * progress, 0.01 * progress
+        else:
+            w_phi, w_omega = 0.05, 0.01
         eps = 1e-6
         total_reward = 0.0
+        r_pos_sum = 0.0
+        r_ori_sum = 0.0
+        r_smooth_sum = 0.0
+        r_energy_sum = 0.0
 
         for i in range(4):
             # 位置误差
@@ -591,9 +620,20 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
             r_energy = -w4 * np.sum(u_t ** 2)
 
             total_reward += r_pos + r_ori + r_smooth + r_energy
+            r_pos_sum += r_pos
+            r_ori_sum += r_ori
+            r_smooth_sum += r_smooth
+            r_energy_sum += r_energy
 
         # 碰撞惩罚
         r_collision = self._compute_collision_penalty()
+
+        # 基座扰动惩罚 (Xia 2024 速度抑制 + 姿态漂移)
+        base_quat = self.sim.data.get_body_xquat("chasersat").copy()
+        body_id = self.sim.model.body_name2id("chasersat")
+        base_angvel = self.sim.data.body_xvelr[body_id].copy()
+        quat_err_angle = self._quat_error(base_quat, self.initial_base_att)
+        r_base = -w_phi * quat_err_angle**2 - w_omega * np.sum(base_angvel**2)
 
         d0 = goal_distance(achieved_goal[0:3], desired_goal[0:3])
         d1 = goal_distance(achieved_goal[3:6], desired_goal[3:6])
@@ -604,8 +644,11 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
 
         reward = {
             "sparse": float(all_success),
-            "dense": total_reward + r_collision,
+            "dense": total_reward + r_collision + r_base,
             "d0": d0, "d1": d1, "d2": d2, "d3": d3,
+            "r_pos": r_pos_sum, "r_ori": r_ori_sum,
+            "r_smooth": r_smooth_sum, "r_energy": r_energy_sum,
+            "r_collision": r_collision, "r_base": r_base,
         }
         return reward
 
@@ -628,6 +671,12 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
         alignment = np.dot(tool_axis, direction)
         angle = np.arccos(np.clip(np.abs(alignment), 0, 1))
         return angle
+
+    @staticmethod
+    def _quat_error(q1, q2):
+        """两个四元数之间的测地角距离（弧度），避免欧拉角奇异"""
+        dot = np.clip(np.abs(np.dot(q1, q2)), 0.0, 1.0)
+        return 2.0 * np.arccos(dot)
 
     def _compute_collision_penalty(self):
         """检测碰撞并返回惩罚值（臂-臂、臂-基座）"""

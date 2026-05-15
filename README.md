@@ -47,6 +47,71 @@ Environments of this repo are as follows:
 * **SpaceRobotPointCloud-v0**
     * State vector contains the point colouds information. The core goal is the same as that of the `SpaceRobotState-v0` environment.
 
+## 环境配置
+
+本项目使用定制虚拟环境，基于 Isaac Sim 自带的 Python 3.11 + MuJoCo 2.1。
+
+### 环境位置
+
+| 组件 | 路径 |
+|------|------|
+| Python 虚拟环境 | `/workspace/backup/spacerobot-venv` |
+| MuJoCo 2.1 程序库 | `/workspace/backup/mujoco210` |
+| 一键激活脚本 | `/workspace/backup/activate_spacerobot.sh` |
+| 项目源码 | `/workspace/backup/spacerobot` |
+
+### 激活环境
+
+```bash
+source /workspace/backup/activate_spacerobot.sh
+```
+
+该脚本会自动设置：
+- `LD_LIBRARY_PATH`：包含 Isaac Sim Python 库和 MuJoCo 动态库
+- `MUJOCO_PY_MUJOCO_PATH`：指向 MuJoCo 安装目录
+- `MUJOCO_GL=osmesa`：使用 OSMesa 渲染后端（无显示器）
+- 激活虚拟环境
+
+⚠️ **重要**：请务必使用 `source` 而非 `cd` 进入，否则环境变量不会正确设置。
+
+### 验证环境
+
+```bash
+source /workspace/backup/activate_spacerobot.sh
+python3 -c "import torch; print(torch.__version__)"    # 2.6.0+cu124
+python3 -c "import gym; print(gym.__version__)"          # 0.21.0
+python3 -c "import mujoco_py; print('mujoco_py OK')"    # OK
+```
+
+### 安装 SpaceRobotEnv
+
+```bash
+source /workspace/backup/activate_spacerobot.sh
+cd /workspace/backup/spacerobot
+pip install -e .
+```
+
+### 运行实验
+
+```bash
+# M1: 纯RL基线
+bash run_experiments.sh
+
+# 或手动启动
+source /workspace/backup/activate_spacerobot.sh
+cd /workspace/backup/spacerobot
+python RL_algorithms/Torch/MARL_SAC/sac_quad.py --env SpaceRobotCaptureRepair-v0 --task-mode capture_repair --no-prior --assignment none --epochs 50 --log-dir runs/M1_baseline
+```
+
+### TensorBoard 可视化
+
+```bash
+source /workspace/backup/activate_spacerobot.sh
+tensorboard --logdir runs/ --port 6006
+```
+
+---
+
 ## Installation
 
 Our environment is built on the [Mujoco Simulation](https://github.com/deepmind/mujoco). So before using our repo, please make sure you install the [Mujoco](https://github.com/deepmind/mujoco) platform.

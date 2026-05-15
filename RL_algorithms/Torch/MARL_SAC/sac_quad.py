@@ -4,9 +4,9 @@ Multi-Agent SAC with Prior Policy Guidance for Quad-Arm Space Robot
 
 核心流程：
   1. 分散执行：4个独立Actor各自输出6D动作
-  2. Prior混合：u = α·u_π + (1-α)·u_prior
+  2. Prior混合：u = rl_weight·u_π + (1-rl_weight)·u_prior
   3. 集中训练：Critic使用全局观测+联合动作
-  4. Prior权重衰减：α从0.3衰减至0.05
+  4. RL权重增长：rl_weight从0.3增长至0.95（prior从70%引导降至5%）
   5. 可选任务分配层（DifferentiableAssignment）
 
 用法：
@@ -155,15 +155,15 @@ def marl_sac_quad(
     polyak=0.995,
     pi_lr=1e-3,
     q_lr=5e-4,
-    batch_size=128,
+    batch_size=256,
     start_steps=5000,
     update_after=2000,
     update_every=20,
     num_test_episodes=5,
-    max_ep_len=50,
-    prior_weight_init=0.3,
-    prior_weight_min=0.05,
-    prior_weight_decay=0.9995,
+    max_ep_len=200,
+    rl_weight_init=0.3,
+    rl_weight_max=0.95,
+    rl_weight_growth=0.99999,
     use_prior=True,
     assignment_method="none",
     task_mode="reach",
@@ -217,14 +217,18 @@ def marl_sac_quad(
     print(f"[MARL-SAC-Quad] Log dir: {log_dir}")
     print(f"[MARL-SAC-Quad] Task mode: {task_mode}, Assignment: {assignment_method}")
 
+    # GPU 自动检测
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"[MARL-SAC-Quad] Device: {device}")
+
     # 创建双智能体网络（8 actors: position+orientation per arm）
     ac = DualAgentActorCriticQuad(
         arm_obs_dim=arm_obs_dim,
         num_agents=num_agents,
         act_dim_per_agent=act_dim_per_agent,
         hidden_sizes=hidden_sizes,
-    )
-    ac_target = deepcopy(ac)
+    ).to(device)
+    ac_target = deepcopy(ac).to(device)
     for p in ac_target.parameters():
         p.requires_grad = False
 
@@ -241,10 +245,10 @@ def marl_sac_quad(
     replay_buffer = ReplayBuffer(obs_dim=raw_obs_dim, act_dim=total_act_dim, size=replay_size)
 
     # Prior策略
-    prior = QuadArmGJMPrior(gain=0.6, damping=1e-4)
+    prior = QuadArmGJMPrior(gain=0.6, damping=1e-3)
 
-    # Prior权重
-    prior_weight = prior_weight_init
+    # RL权重（初始30% RL + 70% prior，逐步增长到95% RL + 5% prior）
+    rl_weight = rl_weight_init
 
     # Learned assignment 网络（可选）
     score_calculator = None
@@ -258,7 +262,7 @@ def marl_sac_quad(
 
     # SAC温度参数（自动调节）
     # 用每agent独立熵目标：-3 per 3D action（8个agent共-24）
-    target_entropy = -1  # per agent, 保持充足探索 (was -3, too aggressive)
+    target_entropy = -2  # per agent (was -1, now -2 for better exploration balance)
     log_alpha = torch.zeros(1, requires_grad=True)
     alpha_optimizer = Adam([log_alpha], lr=pi_lr)
 
@@ -277,13 +281,13 @@ def marl_sac_quad(
             ac_target.load_state_dict(checkpoint['ac_target_state_dict'])
             pi_optimizer.load_state_dict(checkpoint['pi_optimizer'])
             q_optimizer.load_state_dict(checkpoint['q_optimizer'])
-            prior_weight = checkpoint.get('prior_weight', prior_weight_init)
+            rl_weight = checkpoint.get('rl_weight', checkpoint.get('prior_weight', rl_weight_init))
             start_epoch = checkpoint.get('epoch', 0)
             if 'log_alpha' in checkpoint:
                 log_alpha.data = checkpoint['log_alpha']
             if 'alpha_optimizer' in checkpoint:
                 alpha_optimizer.load_state_dict(checkpoint['alpha_optimizer'])
-            print(f"[MARL-SAC-Quad] Resumed from epoch {start_epoch}, prior_weight={prior_weight:.4f}")
+            print(f"[MARL-SAC-Quad] Resumed from epoch {start_epoch}, rl_weight={rl_weight:.4f}")
         else:
             print(f"[MARL-SAC-Quad] WARNING: Checkpoint {resume_from} not found, starting from scratch")
             start_epoch = 0
@@ -300,12 +304,13 @@ def marl_sac_quad(
             obs_list_i = split_obs(obs_batch[i], task_mode)
             for j in range(num_agents):
                 batch_list[j].append(obs_list_i[j])
-        return [torch.as_tensor(np.array(batch_list[j]), dtype=torch.float32)
+        return [torch.as_tensor(np.array(batch_list[j]), dtype=torch.float32).to(device)
                 for j in range(num_agents)]
 
     def compute_loss_q(data):
         obs, action, reward, next_obs, done = (
-            data['obs'], data['act'], data['rew'], data['obs2'], data['done']
+            data['obs'].to(device), data['act'].to(device), data['rew'].to(device),
+            data['obs2'].to(device), data['done'].to(device)
         )
 
         obs_t_list = _batch_split_obs(obs)
@@ -397,8 +402,8 @@ def marl_sac_quad(
                 goals_k = extract_goals(obs_batch[k], task_mode)
                 tips_list.append(tips_k)
                 goals_list.append(goals_k)
-            tips_t = torch.as_tensor(np.array(tips_list), dtype=torch.float32)  # (B, 4, 3)
-            goals_t = torch.as_tensor(np.array(goals_list), dtype=torch.float32)  # (B, 4, 3)
+            tips_t = torch.as_tensor(np.array(tips_list), dtype=torch.float32).to(device)  # (B, 4, 3)
+            goals_t = torch.as_tensor(np.array(goals_list), dtype=torch.float32).to(device)  # (B, 4, 3)
 
             scores = score_calculator(tips_t, goals_t)  # (B, 4, 4)
             soft_assign = diff_assignment(scores)  # (B, 4, 4)
@@ -448,8 +453,8 @@ def marl_sac_quad(
             # learned: 用分数网络计算 → Sinkhorn软分配 → 硬分配（推理用）
             tips = extract_tip_positions(obs, task_mode)
             goals = extract_goals(obs, task_mode)
-            tips_t = torch.as_tensor(tips, dtype=torch.float32).unsqueeze(0)  # (1, 4, 3)
-            goals_t = torch.as_tensor(goals, dtype=torch.float32).unsqueeze(0)  # (1, 4, 3)
+            tips_t = torch.as_tensor(tips, dtype=torch.float32).unsqueeze(0).to(device)  # (1, 4, 3)
+            goals_t = torch.as_tensor(goals, dtype=torch.float32).unsqueeze(0).to(device)  # (1, 4, 3)
             with torch.no_grad():
                 scores = score_calculator(tips_t, goals_t)  # (1, 4, 4)
                 hard_ass = diff_assignment.get_hard_assignment(scores)  # (1, 4, 4)
@@ -474,8 +479,8 @@ def marl_sac_quad(
             if assignment_method != "none":
                 arm_idx = i // 2
                 obs_i[25:28] = assigned_goals[arm_idx]
-            obs_i_t = torch.as_tensor(obs_i, dtype=torch.float32).unsqueeze(0)
-            a_i = ac.actors[i](obs_i_t, deterministic, False)[0].detach().numpy().flatten()
+            obs_i_t = torch.as_tensor(obs_i, dtype=torch.float32).unsqueeze(0).to(device)
+            a_i = ac.actors[i](obs_i_t, deterministic, False)[0].detach().cpu().numpy().flatten()
             rl_actions.append(a_i)
         rl_action = np.concatenate(rl_actions)  # 24D = 8 × 3D
 
@@ -498,7 +503,7 @@ def marl_sac_quad(
                 prior_scale = np.max(np.abs(prior_i)) + 1e-6
                 prior_normalized[i * 3:(i + 1) * 3] = prior_i * (act_limit / prior_scale)
 
-            action = prior_weight * rl_action + (1 - prior_weight) * prior_normalized
+            action = rl_weight * rl_action + (1 - rl_weight) * prior_normalized
         else:
             action = rl_action
 
@@ -535,8 +540,8 @@ def marl_sac_quad(
                 a = get_action(obs, deterministic=True)
                 o, r, terminated, truncated, info = test_env.step(a)
                 d = terminated or truncated
-                obs = o['observation']
-                r_val = r.get('dense', r.get('sparse', 0.0)) if isinstance(r, dict) else r
+                obs = o['observation'] if isinstance(o, dict) else o
+                r_val = r if isinstance(r, (int, float)) else float(r.get('dense', r.get('sparse', 0.0)))
                 ep_ret += r_val
                 ep_len += 1
 
@@ -587,7 +592,7 @@ def marl_sac_quad(
         success_rate = np.mean(successes)
         writer.add_scalar("Test/AvgReward", avg_ret, step)
         writer.add_scalar("Test/SuccessRate", success_rate, step)
-        writer.add_scalar("PriorWeight", prior_weight, step)
+        writer.add_scalar("RLWeight", rl_weight, step)
 
         # CSV日志
         for i, (success, reward, gc, gt) in enumerate(zip(successes, total_rewards, grasp_counts, grasp_timings)):
@@ -624,16 +629,19 @@ def marl_sac_quad(
 
     print(f"[MARL-SAC-Quad] Training: {epochs} epochs, {steps_per_epoch} steps/epoch, total {total_steps} steps")
     print(f"[MARL-SAC-Quad] Task mode: {task_mode}, obs_dim: {raw_obs_dim}, max_ep_len: {max_ep_len}")
-    print(f"[MARL-SAC-Quad] Prior: {'ON' if use_prior else 'OFF'} (w={prior_weight:.3f} → {prior_weight_min})")
+    print(f"[MARL-SAC-Quad] Prior: {'ON' if use_prior else 'OFF'} (rl_w={rl_weight:.3f} → {rl_weight_max})")
     print(f"[MARL-SAC-Quad] LR: pi={pi_lr}, q={q_lr}, batch={batch_size}, gamma={gamma}, polyak={polyak}")
     print(f"[MARL-SAC-Quad] Parallel envs: {n_envs}")
     if start_epoch > 0:
         print(f"[MARL-SAC-Quad] Resuming from epoch {start_epoch}")
 
     start_step = start_epoch * steps_per_epoch
+    ep_reward_components = {}  # per-component reward accumulator
 
     for t in range(start_step, total_steps):
         t_global[0] = t
+        # 更新 env 的 epoch 信息（用于 base disturbance warm-up）
+        env._current_epoch = t // steps_per_epoch
 
         if parallel_collector is not None:
             # ---- 并行模式: 从 worker 收集数据 ----
@@ -653,7 +661,7 @@ def marl_sac_quad(
                 if n_episodes % 10 == 0:
                     avg_score = np.mean(score_history[-100:])
                     print(f"  Episode {n_episodes}: ret={ep_ret_val:.1f}, avg={avg_score:.1f}, "
-                          f"prior_w={prior_weight:.3f}({'ON' if use_prior else 'OFF'}), alpha={log_alpha.exp().item():.4f}")
+                          f"rl_w={rl_weight:.3f}({'ON' if use_prior else 'OFF'}), alpha={log_alpha.exp().item():.4f}")
                 writer.add_scalar("Train/EpRet", ep_ret_val, n_episodes)
 
         else:
@@ -664,16 +672,28 @@ def marl_sac_quad(
                 action = env.action_space.sample()
 
             try:
-                obs_dict, reward, terminated, truncated, info = env.step(action)
-                next_obs = obs_dict['observation']
+                step_result = env.step(action)
+                # step() 返回 (obs_arr, float, terminated, truncated, info)
+                # 或被 wrapper 包装为 (obs_dict, ...) — 兼容两种
+                if isinstance(step_result[0], dict):
+                    next_obs = step_result[0]['observation']
+                else:
+                    next_obs = step_result[0]
+                reward, terminated, truncated, info = step_result[1], step_result[2], step_result[3], step_result[4]
                 done = terminated or truncated
             except Exception as e:
                 done = True
                 reward = 0.0
                 next_obs = obs
                 obs_dict = {'observation': obs}
+                info = {}
                 if t % 500 == 0:
                     print(f"  [WARN] env.step failed at t={t}: {e}")
+            # 累积 per-component reward 用于日志（从 info 中的 reward_dict）
+            rdict = info.get('reward_dict', {})
+            for key in ['r_pos', 'r_ori', 'r_smooth', 'r_energy', 'r_collision', 'r_base']:
+                if key in rdict:
+                    ep_reward_components[key] = ep_reward_components.get(key, 0.0) + rdict[key]
             if isinstance(reward, dict):
                 reward = reward.get('dense', reward.get('sparse', 0.0))
             if not np.isfinite(reward):
@@ -696,13 +716,21 @@ def marl_sac_quad(
                 logger.domain_params.log(domain_params)
                 writer.add_scalar("Train/EpRet", ep_ret, n_episodes)
                 writer.add_scalar("Train/AvgRet", avg_score, n_episodes)
+                # Per-component reward logging
+                for key, val in ep_reward_components.items():
+                    if ep_len > 0:
+                        writer.add_scalar(f"Reward/{key}", val / ep_len, n_episodes)
+                # Base drift metric
+                if 'base_drift' in info:
+                    writer.add_scalar("Metric/BaseDrift", info['base_drift'], n_episodes)
                 n_episodes += 1
                 if n_episodes % 10 == 0:
                     print(f"  Episode {n_episodes}: ret={ep_ret:.1f}, avg={avg_score:.1f}, "
-                          f"prior_w={prior_weight:.3f}({'ON' if use_prior else 'OFF'}), alpha={log_alpha.exp().item():.4f}")
+                          f"rl_w={rl_weight:.3f}({'ON' if use_prior else 'OFF'}), alpha={log_alpha.exp().item():.4f}")
                 obs_dict = env.reset()
                 obs = obs_dict['observation']
                 ep_ret, ep_len = 0, 0
+                ep_reward_components = {}
 
         # 训练更新
         if t >= update_after and t % update_every == 0:
@@ -710,9 +738,9 @@ def marl_sac_quad(
                 batch = replay_buffer.sample_batch(batch_size)
                 update(batch, t)
 
-        # Prior权重衰减
+        # RL权重增长（prior引导逐步减弱，RL逐步接管）
         if use_prior:
-            prior_weight = max(prior_weight * prior_weight_decay, prior_weight_min)
+            rl_weight = min(rl_weight * rl_weight_growth, rl_weight_max)
 
         # Epoch结束
         if (t + 1) % steps_per_epoch == 0:
@@ -721,7 +749,7 @@ def marl_sac_quad(
             elapsed = time.time() - start_time
             print(f"\n[Epoch {epoch}/{epochs}] "
                   f"test_ret={avg_ret:.1f}, success={success_rate:.1%}, "
-                  f"prior_w={prior_weight:.4f}({'ON' if use_prior else 'OFF'}), time={elapsed:.0f}s")
+                  f"rl_w={rl_weight:.4f}({'ON' if use_prior else 'OFF'}), time={elapsed:.0f}s")
 
             if epoch % save_freq == 0:
                 save_path = os.path.join(log_dir, f"model_epoch{epoch}.pt")
@@ -733,7 +761,7 @@ def marl_sac_quad(
                     'q_optimizer': q_optimizer.state_dict(),
                     'log_alpha': log_alpha.data,
                     'alpha_optimizer': alpha_optimizer.state_dict(),
-                    'prior_weight': prior_weight,
+                    'rl_weight': rl_weight,
                     'replay_buffer_size': replay_buffer.size,
                 }, save_path)
                 print(f"  Saved checkpoint: {save_path}")
@@ -773,8 +801,8 @@ if __name__ == "__main__":
     parser.add_argument('--l', type=int, default=2)
     parser.add_argument('--pi-lr', type=float, default=1e-3, help='Actor learning rate')
     parser.add_argument('--q-lr', type=float, default=5e-4, help='Critic learning rate')
-    parser.add_argument('--batch-size', type=int, default=128)
-    parser.add_argument('--max-ep-len', type=int, default=50)
+    parser.add_argument('--batch-size', type=int, default=256)
+    parser.add_argument('--max-ep-len', type=int, default=200)
     parser.add_argument('--prior', action='store_true', default=True)
     parser.add_argument('--no-prior', dest='prior', action='store_false')
     parser.add_argument('--assignment', type=str, default='none',
@@ -794,7 +822,7 @@ if __name__ == "__main__":
         args.task_mode = 'capture_repair'
 
     marl_sac_quad(
-        env_fn=lambda: gym.make(args.env),
+        env_fn=lambda: gym.make(args.env, disable_env_checker=True),
         hidden_sizes=[args.hid] * args.l,
         seed=args.seed,
         epochs=args.epochs,

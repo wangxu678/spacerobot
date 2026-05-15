@@ -1,4 +1,11 @@
 import logging
+import numpy as np
+
+# Fix NumPy 2.x compatibility: np.bool8 was removed
+# gym 0.26's passive_env_checker.py references np.bool8
+if not hasattr(np, "bool8"):
+    np.bool8 = np.bool_
+
 from gym.envs.registration import register
 
 logger = logging.getLogger(__name__)

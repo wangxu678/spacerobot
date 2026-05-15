@@ -653,7 +653,7 @@ def marl_sac_quad(
                 if n_episodes % 10 == 0:
                     avg_score = np.mean(score_history[-100:])
                     print(f"  Episode {n_episodes}: ret={ep_ret_val:.1f}, avg={avg_score:.1f}, "
-                          f"prior_w={prior_weight:.3f}, alpha={log_alpha.exp().item():.4f}")
+                          f"prior_w={prior_weight:.3f}({'ON' if use_prior else 'OFF'}), alpha={log_alpha.exp().item():.4f}")
                 writer.add_scalar("Train/EpRet", ep_ret_val, n_episodes)
 
         else:
@@ -699,7 +699,7 @@ def marl_sac_quad(
                 n_episodes += 1
                 if n_episodes % 10 == 0:
                     print(f"  Episode {n_episodes}: ret={ep_ret:.1f}, avg={avg_score:.1f}, "
-                          f"prior_w={prior_weight:.3f}, alpha={log_alpha.exp().item():.4f}")
+                          f"prior_w={prior_weight:.3f}({'ON' if use_prior else 'OFF'}), alpha={log_alpha.exp().item():.4f}")
                 obs_dict = env.reset()
                 obs = obs_dict['observation']
                 ep_ret, ep_len = 0, 0
@@ -721,7 +721,7 @@ def marl_sac_quad(
             elapsed = time.time() - start_time
             print(f"\n[Epoch {epoch}/{epochs}] "
                   f"test_ret={avg_ret:.1f}, success={success_rate:.1%}, "
-                  f"prior_w={prior_weight:.4f}, time={elapsed:.0f}s")
+                  f"prior_w={prior_weight:.4f}({'ON' if use_prior else 'OFF'}), time={elapsed:.0f}s")
 
             if epoch % save_freq == 0:
                 save_path = os.path.join(log_dir, f"model_epoch{epoch}.pt")

@@ -572,15 +572,26 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
 
     def compute_reward(self, achieved_goal, desired_goal, info):
         """
-        SpaceOctopus Eq.9 reward + base disturbance penalty (with warm-up)
+        Reward v3：连续梯度 + 量纲对齐 + pos/ori 联合 bonus
 
-        r_t^a = -[w1*||e*||² + log(w2*||e*||² + ε) + w3*||u_t - u_{t-1}||² + w4*||u_t||²]
-
-        位置 agent (0,2,4,6): e* = pos_error
-        朝向 agent (1,3,5,7): e* = orientation_error (弧度)
+        设计原则：
+          1. d > 0.05m 时无正奖励（消除局部最优陷阱）
+          2. 线性项保底梯度（d→0 时不消失）
+          3. bonus 连续衰减（消除阈值边缘 chattering）
+          4. bonus 仅在 pos+ori 同时达标时发放（防止只刷位置）
+          5. r_ori 缩放到和 r_pos 同量级
         """
-        w1, w2, w3, w4 = 0.001, 1.0, 0.01, 0.05
-        # Base disturbance warm-up: 前50 epoch不惩罚基座，50-200线性爬升到目标值
+        # ---- 参数 ----
+        k_bonus = 2.0         # bonus 幅值（连续衰减）
+        pos_threshold = 0.05  # m
+        ori_threshold = 0.1   # rad
+        w_ori = 0.3           # 朝向项缩放（r_ori 量纲是弧度，比米大 ~10 倍）
+        w_smooth = 0.01       # 动作平滑
+        w_energy = 0.005      # 能耗（从 0.05 降到 0.005，不要过度惩罚动作幅度）
+        w_collision_arm = -1.0
+        w_collision_base = -0.5
+
+        # Base disturbance warm-up
         epoch = getattr(self, '_current_epoch', 200)
         if epoch < 50:
             w_phi, w_omega = 0.0, 0.0
@@ -589,57 +600,63 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
             w_phi, w_omega = 0.05 * progress, 0.01 * progress
         else:
             w_phi, w_omega = 0.05, 0.01
-        eps = 1e-6
+
         total_reward = 0.0
         r_pos_sum = 0.0
         r_ori_sum = 0.0
         r_smooth_sum = 0.0
         r_energy_sum = 0.0
+        all_arm_success = True
 
         for i in range(4):
-            # 位置误差
+            # 位置误差 (m)
             d = goal_distance(achieved_goal[i*3:(i+1)*3], desired_goal[i*3:(i+1)*3])
-            e_pos_sq = d ** 2
 
-            # 朝向误差 (弧度)
+            # 朝向误差 (rad)
             e_ori = self._compute_orientation_error(i)
-            e_ori_sq = e_ori ** 2
 
-            # 位置 agent reward: -[w1*||e_p||² + log(w2*||e_p||² + ε)]
-            r_pos = -(w1 * e_pos_sq + np.log(w2 * e_pos_sq + eps))
+            # 位置 agent reward: 线性+二次负距离
+            r_pos = -d - 0.5 * d**2
 
-            # 朝向 agent reward: -[w1*||e_ϕ||² + log(w2*||e_ϕ||² + ε)]
-            r_ori = -(w1 * e_ori_sq + np.log(w2 * e_ori_sq + eps))
+            # 朝向 agent reward: 线性+二次负角度，缩放到同量级
+            r_ori = w_ori * (-e_ori - 0.5 * e_ori**2)
 
-            # 动作平滑项: -w3 * ||u_t - u_{t-1}||²
+            # 联合 bonus：仅在 pos+ori 同时达标时发放，连续衰减避免 chattering
+            if d < pos_threshold and e_ori < ori_threshold:
+                bonus = k_bonus * np.exp(-d / pos_threshold) * np.exp(-e_ori / ori_threshold)
+            else:
+                bonus = 0.0
+                all_arm_success = False
+
+            # 动作平滑项
             u_t = info.get('action_' + str(i), np.zeros(6))
             u_prev = info.get('last_action_' + str(i), np.zeros(6))
-            r_smooth = -w3 * np.sum((u_t - u_prev) ** 2)
+            r_smooth = -w_smooth * np.sum((u_t - u_prev) ** 2)
 
-            # 能耗项: -w4 * ||u_t||²
-            r_energy = -w4 * np.sum(u_t ** 2)
+            # 能耗项
+            r_energy = -w_energy * np.sum(u_t ** 2)
 
-            total_reward += r_pos + r_ori + r_smooth + r_energy
+            total_reward += r_pos + r_ori + bonus + r_smooth + r_energy
             r_pos_sum += r_pos
             r_ori_sum += r_ori
             r_smooth_sum += r_smooth
             r_energy_sum += r_energy
 
-        # 碰撞惩罚
+        # 碰撞惩罚（阶跃）
         r_collision = self._compute_collision_penalty()
 
-        # 基座扰动惩罚 (Xia 2024 速度抑制 + 姿态漂移)
+        # 基座扰动惩罚
         base_quat = self.sim.data.get_body_xquat("chasersat").copy()
         body_id = self.sim.model.body_name2id("chasersat")
         base_angvel = self.sim.data.body_xvelr[body_id].copy()
         quat_err_angle = self._quat_error(base_quat, self.initial_base_att)
         r_base = -w_phi * quat_err_angle**2 - w_omega * np.sum(base_angvel**2)
 
+        # 全臂成功 bonus（稀疏大信号）
         d0 = goal_distance(achieved_goal[0:3], desired_goal[0:3])
         d1 = goal_distance(achieved_goal[3:6], desired_goal[3:6])
         d2 = goal_distance(achieved_goal[6:9], desired_goal[6:9])
         d3 = goal_distance(achieved_goal[9:12], desired_goal[9:12])
-
         all_success = (d0 < 0.05) and (d1 < 0.05) and (d2 < 0.05) and (d3 < 0.05)
 
         reward = {

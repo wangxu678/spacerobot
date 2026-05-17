@@ -575,7 +575,7 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
 
     def compute_reward(self, achieved_goal, desired_goal, info):
         """
-        Reward v3：连续梯度 + 量纲对齐 + pos/ori 联合 bonus
+        Reward v4: 势函数 shaping + 线性靠近奖励 + 连续到达 bonus：连续梯度 + 量纲对齐 + pos/ori 联合 bonus
 
         设计原则：
           1. d > 0.05m 时无正奖励（消除局部最优陷阱）
@@ -585,14 +585,16 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
           5. r_ori 缩放到和 r_pos 同量级
         """
         # ---- 参数 ----
-        k_bonus = 2.0         # bonus 幅值（连续衰减）
-        pos_threshold = 0.05  # m
-        ori_threshold = 0.1   # rad
-        w_ori = 0.3           # 朝向项缩放（r_ori 量纲是弧度，比米大 ~10 倍）
-        w_smooth = 0.01       # 动作平滑
-        w_energy = 0.005      # 能耗（从 0.05 降到 0.005，不要过度惩罚动作幅度）
-        w_collision_arm = -1.0
-        w_collision_base = -0.5
+        # ---- 参数 ----
+        k_near = 5.0           # 靠近奖励增益
+        k_far = 2.0            # 初始距离惩罚系数
+        d_init = 0.35          # 初始平均距离（归一化基准）
+        k_bonus = 10.0         # 到达 bonus 幅值
+        pos_threshold = 0.05   # m
+        ori_threshold = 0.1    # rad
+        w_ori = 1.0            # 朝向项权重（与位置同量级）
+        w_smooth = 0.01        # 动作平滑
+        w_energy = 0.005       # 能耗
 
         # Base disturbance warm-up
         epoch = getattr(self, '_current_epoch', 200)
@@ -619,15 +621,16 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
             # 朝向误差 (rad)
             e_ori = self._compute_orientation_error(i)
 
-            # 位置 agent reward: 线性+二次负距离
-            r_pos = -d - 0.5 * d**2
+            # 位置 reward: 靠近奖励 - 初始距离惩罚
+            # d=0.35 → -0.70 | d=0.20 → +1.74 | d=0.05 → +4.19
+            r_pos = k_near * (1.0 - d / d_init) - k_far * d
 
-            # 朝向 agent reward: 线性+二次负角度，缩放到同量级
-            r_ori = w_ori * (-e_ori - 0.5 * e_ori**2)
+            # 朝向 reward: 同结构，用 π 作为归一化基准
+            r_ori = w_ori * (k_near * (1.0 - e_ori / np.pi) - k_far * e_ori)
 
-            # 联合 bonus：仅在 pos+ori 同时达标时发放，连续衰减避免 chattering
+            # 联合到达 bonus（连续衰减，仅 pos+ori 同时达标）
             if d < pos_threshold and e_ori < ori_threshold:
-                bonus = k_bonus * np.exp(-d / pos_threshold) * np.exp(-e_ori / ori_threshold)
+                bonus = k_bonus * np.exp(-d / 0.1) * np.exp(-e_ori / 0.5)
             else:
                 bonus = 0.0
                 all_arm_success = False
@@ -646,7 +649,7 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
             r_smooth_sum += r_smooth
             r_energy_sum += r_energy
 
-        # 碰撞惩罚（阶跃）
+        # 碰撞惩罚
         r_collision = self._compute_collision_penalty()
 
         # 基座扰动惩罚

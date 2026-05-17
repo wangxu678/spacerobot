@@ -123,11 +123,11 @@ class RobotEnv(gym.GoalEnv):
             self._last_actions = np.zeros(24)
 
         info = {
+            # Stage 1: 只判侧臂 (arm0+arm1) 的位置+朝向
             "is_success": (self._is_success(obs["achieved_goal"], self.goal)
             and self._is_success(obs["achieved_goal1"], self.goal1)
-            and self._is_success(obs["achieved_goal2"], self.goal2)
-            and self._is_success(obs["achieved_goal3"], self.goal3)
-            and all(self._compute_orientation_error(i) < 0.1 for i in range(4))),
+            and self._compute_orientation_error(0) < 0.1
+            and self._compute_orientation_error(1) < 0.1),
             "base_drift": np.linalg.norm(
                 self.sim.data.get_body_xpos("chasersat") - self.initial_base_pos),
         }
@@ -296,7 +296,10 @@ class SpacerobotEnv(RobotEnv):
 
     def _set_action(self, action):
         assert action.shape == (24,)
-        self.sim.data.ctrl[:] = action * 0.2
+        # Stage 1: 顶臂 (arm2+arm3, ctrl[12:24]) 锁定到初始姿态
+        action_locked = action.copy()
+        action_locked[12:24] = 0.0
+        self.sim.data.ctrl[:] = action_locked * 0.2
         for _ in range(self.n_substeps):
             self.sim.step()
 
@@ -606,9 +609,10 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
         r_ori_sum = 0.0
         r_smooth_sum = 0.0
         r_energy_sum = 0.0
+        active_arms = [0, 1]  # Stage 1: 只训侧臂
         all_arm_success = True
 
-        for i in range(4):
+        for i in active_arms:
             # 位置误差 (m)
             d = goal_distance(achieved_goal[i*3:(i+1)*3], desired_goal[i*3:(i+1)*3])
 
@@ -653,16 +657,15 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
         r_base = -w_phi * quat_err_angle**2 - w_omega * np.sum(base_angvel**2)
 
         # 全臂成功 bonus（稀疏大信号）
+        # Stage 1: 全臂成功只判侧臂
         d0 = goal_distance(achieved_goal[0:3], desired_goal[0:3])
         d1 = goal_distance(achieved_goal[3:6], desired_goal[3:6])
-        d2 = goal_distance(achieved_goal[6:9], desired_goal[6:9])
-        d3 = goal_distance(achieved_goal[9:12], desired_goal[9:12])
-        all_success = (d0 < 0.05) and (d1 < 0.05) and (d2 < 0.05) and (d3 < 0.05)
+        all_success = (d0 < 0.05) and (d1 < 0.05)
 
         reward = {
             "sparse": float(all_success),
             "dense": total_reward + r_collision + r_base,
-            "d0": d0, "d1": d1, "d2": d2, "d3": d3,
+            "d0": d0, "d1": d1,
             "r_pos": r_pos_sum, "r_ori": r_ori_sum,
             "r_smooth": r_smooth_sum, "r_energy": r_energy_sum,
             "r_collision": r_collision, "r_base": r_base,

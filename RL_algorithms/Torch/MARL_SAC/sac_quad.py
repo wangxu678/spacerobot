@@ -329,6 +329,9 @@ def marl_sac_quad(
             next_actions = []
             next_logps = []
             for j in range(num_agents):
+                if j >= 4:
+                    next_actions.append(torch.zeros(next_obs_t_list[j].shape[0], 3, device=device))
+                    continue
                 a_j, logp_j = ac_target.actors[j](next_obs_t_list[j])
                 next_actions.append(a_j)
                 next_logps.append(logp_j)
@@ -354,7 +357,11 @@ def marl_sac_quad(
 
         actions = []
         logps = []
+        # Stage 1: 只更新 agent 0-3（侧臂），agent 4-7 输出零动作
         for j in range(num_agents):
+            if j >= 4:
+                actions.append(torch.zeros(obs_t_list[j].shape[0], 3, device=device))
+                continue
             a_j, logp_j = ac.actors[j](obs_t_list[j])
             actions.append(a_j)
             logps.append(logp_j)
@@ -476,9 +483,12 @@ def marl_sac_quad(
         goals = extract_goals(obs, task_mode)
         assigned_goals = assignment @ goals  # (4, 3)
 
-        # RL策略：8个独立Actor（position agents 0,2,4,6 + orientation agents 1,3,5,7）
+        # RL策略：8个独立Actor，Stage 1 只用 agent 0-3（侧臂），agent 4-7 输出零
         rl_actions = []
         for i in range(num_agents):
+            if i >= 4:  # Stage 1: 顶臂 agent 不参与
+                rl_actions.append(np.zeros(3))
+                continue
             obs_i = obs_list[i].copy()
             # 如果有分配，替换目标部分[25:28]
             if assignment_method != "none":
@@ -499,6 +509,8 @@ def marl_sac_quad(
             prior_action = prior.compute_prior_action_per_agent(
                 env.sim, assigned_goals, grasp_state=grasp_state
             )  # 24D = 8 × 3D
+            # Stage 1: 顶臂 prior 置零
+            prior_action[12:24] = 0.0
 
             # 按agent分别归一化prior到对应的action limit
             prior_normalized = np.zeros(24)

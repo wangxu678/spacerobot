@@ -512,13 +512,14 @@ def marl_sac_quad(
             # Stage 1: 顶臂 prior 置零
             prior_action[12:24] = 0.0
 
-            # 按agent分别归一化prior到对应的action limit
+            # 按agent分别归一化prior到对应的action limit，加衰减缩放
             prior_normalized = np.zeros(24)
+            prior_scale_factor = 0.3  # 先验缩放：只取30%，防止初始步幅过大
             for i in range(num_agents):
                 act_limit = POS_ACT_LIMIT if i % 2 == 0 else ORI_ACT_LIMIT
                 prior_i = prior_action[i * 3:(i + 1) * 3]
                 prior_scale = np.max(np.abs(prior_i)) + 1e-6
-                prior_normalized[i * 3:(i + 1) * 3] = prior_i * (act_limit / prior_scale)
+                prior_normalized[i * 3:(i + 1) * 3] = prior_i * (act_limit / prior_scale) * prior_scale_factor
 
             action = rl_weight * rl_action + (1 - rl_weight) * prior_normalized
         else:

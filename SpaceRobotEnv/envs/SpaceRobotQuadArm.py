@@ -489,6 +489,17 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
             c_coeff=0.1,
         )
         gym.utils.EzPickle.__init__(self)
+        self._d_init = None  # 在 _env_setup 后计算
+
+    def _env_setup(self, initial_qpos):
+        super()._env_setup(initial_qpos)
+        # 计算初始到目标的平均距离（用于 reward 归一化）
+        target_pos = self.sim.data.get_body_xpos("targetsat")
+        dists = []
+        for site_name in self.ARM_GOAL_SITES:
+            dists.append(np.linalg.norm(
+                self.sim.data.get_site_xpos(site_name) - target_pos))
+        self._d_init = np.mean(dists)
 
     def _reset_sim(self):
         self.sim.set_state(self.initial_state)
@@ -579,26 +590,11 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
 
     def compute_reward(self, achieved_goal, desired_goal, info):
         """
-        Reward v4: 势函数 shaping + 线性靠近奖励 + 连续到达 bonus：连续梯度 + 量纲对齐 + pos/ori 联合 bonus
-
-        设计原则：
-          1. d > 0.05m 时无正奖励（消除局部最优陷阱）
-          2. 线性项保底梯度（d→0 时不消失）
-          3. bonus 连续衰减（消除阈值边缘 chattering）
-          4. bonus 仅在 pos+ori 同时达标时发放（防止只刷位置）
-          5. r_ori 缩放到和 r_pos 同量级
+        Reward v5: SpaceOctopus Eq.9 原版 + 基座扰动 warm-up
         """
-        # ---- 参数 ----
-        # ---- 参数 ----
-        k_near = 5.0           # 靠近奖励增益
-        k_far = 2.0            # 初始距离惩罚系数
-        d_init = 0.35          # 初始平均距离（归一化基准）
-        k_bonus = 10.0         # 到达 bonus 幅值
-        pos_threshold = 0.05   # m
-        ori_threshold = 0.1    # rad
-        w_ori = 1.0            # 朝向项权重（与位置同量级）
-        w_smooth = 0.01        # 动作平滑
-        w_energy = 0.005       # 能耗
+        # Eq.9 参数（SpaceOctopus 原版）
+        w1, w2, w3, w4 = 0.001, 1.0, 0.01, 0.05
+        eps = 1e-6
 
         # Base disturbance warm-up
         epoch = getattr(self, '_current_epoch', 200)
@@ -621,33 +617,25 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
         for i in active_arms:
             # 位置误差 (m)
             d = goal_distance(achieved_goal[i*3:(i+1)*3], desired_goal[i*3:(i+1)*3])
+            e_pos_sq = d ** 2
 
             # 朝向误差 (rad)
             e_ori = self._compute_orientation_error(i)
+            e_ori_sq = e_ori ** 2
 
-            # 位置 reward: 靠近奖励 - 初始距离惩罚
-            # d=0.35 → -0.70 | d=0.20 → +1.74 | d=0.05 → +4.19
-            r_pos = k_near * (1.0 - d / d_init) - k_far * d
+            # Eq.9: r = -(w1*e^2 + log(w2*e^2 + eps))
+            r_pos = -(w1 * e_pos_sq + np.log(w2 * e_pos_sq + eps))
+            r_ori = -(w1 * e_ori_sq + np.log(w2 * e_ori_sq + eps))
 
-            # 朝向 reward: 同结构，用 π 作为归一化基准
-            r_ori = w_ori * (k_near * (1.0 - e_ori / np.pi) - k_far * e_ori)
-
-            # 联合到达 bonus（连续衰减，仅 pos+ori 同时达标）
-            if d < pos_threshold and e_ori < ori_threshold:
-                bonus = k_bonus * np.exp(-d / 0.1) * np.exp(-e_ori / 0.5)
-            else:
-                bonus = 0.0
-                all_arm_success = False
-
-            # 动作平滑项
+            # 动作平滑
             u_t = info.get('action_' + str(i), np.zeros(6))
             u_prev = info.get('last_action_' + str(i), np.zeros(6))
-            r_smooth = -w_smooth * np.sum((u_t - u_prev) ** 2)
+            r_smooth = -w3 * np.sum((u_t - u_prev) ** 2)
 
-            # 能耗项
-            r_energy = -w_energy * np.sum(u_t ** 2)
+            # 能耗
+            r_energy = -w4 * np.sum(u_t ** 2)
 
-            total_reward += r_pos + r_ori + bonus + r_smooth + r_energy
+            total_reward += r_pos + r_ori + r_smooth + r_energy
             r_pos_sum += r_pos
             r_ori_sum += r_ori
             r_smooth_sum += r_smooth
@@ -656,15 +644,14 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
         # 碰撞惩罚
         r_collision = self._compute_collision_penalty()
 
-        # 基座扰动惩罚
+        # 基座扰动惩罚（warm-up）
         base_quat = self.sim.data.get_body_xquat("chasersat").copy()
         body_id = self.sim.model.body_name2id("chasersat")
         base_angvel = self.sim.data.body_xvelr[body_id].copy()
         quat_err_angle = self._quat_error(base_quat, self.initial_base_att)
         r_base = -w_phi * quat_err_angle**2 - w_omega * np.sum(base_angvel**2)
 
-        # 全臂成功 bonus（稀疏大信号）
-        # Stage 1: 全臂成功只判侧臂
+        # Stage 1: 成功只判侧臂
         d0 = goal_distance(achieved_goal[0:3], desired_goal[0:3])
         d1 = goal_distance(achieved_goal[3:6], desired_goal[3:6])
         all_success = (d0 < 0.05) and (d1 < 0.05)

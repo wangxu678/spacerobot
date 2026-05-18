@@ -444,38 +444,36 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
     TIP_NAMES = ["tip_frame", "tip_frame1", "tip_frame2", "tip_frame3"]
 
     def __init__(self, reward_type="sparse", pro_type="MDP"):
-        # 初始位姿：远离运动学奇异，让雅可比条件数良好
-        # 侧臂(arm0/1): 肩旋30°, 肩抬-30°, 肘弯30°, 腕小偏
-        # 顶臂(arm2/3): 肩旋-30°, 肩抬30°, 肘弯30°
+        # 初始位姿：参考 demo 效果，臂预弯曲在卫星侧面，靠近目标
+        # 目标方向：dock_left/dock_right 在卫星侧面（Y方向偏移）
+        # 侧臂需要：肩向Y方向旋、肘弯折、末端朝向目标
         import math
-        a = math.radians(30)   # 30度 = 0.524 rad
-        a2 = math.radians(-30)
         initial_qpos = {
-            # Arm1 (侧臂-左)
-            "arm:shoulder_pan_joint": a,
-            "arm:shoulder_lift_joint": a2,
-            "arm:elbow_joint": a,
-            "arm:wrist_1_joint": 0.0,
-            "arm:wrist_2_joint": 0.0,
+            # Arm1 (侧臂-左): 肩旋45°朝Y+, 肩抬-40°, 肘弯50°
+            "arm:shoulder_pan_joint": math.radians(45),
+            "arm:shoulder_lift_joint": math.radians(-40),
+            "arm:elbow_joint": math.radians(50),
+            "arm:wrist_1_joint": math.radians(10),
+            "arm:wrist_2_joint": math.radians(-10),
             "arm:wrist_3_joint": 0.0,
-            # Arm2 (侧臂-右)
-            "arm:shoulder_pan_joint1": a,
-            "arm:shoulder_lift_joint1": a2,
-            "arm:elbow_joint1": a,
-            "arm:wrist_1_joint1": 0.0,
-            "arm:wrist_2_joint1": 0.0,
+            # Arm2 (侧臂-右): 肩旋45°朝Y-, 肩抬-40°, 肘弯50°
+            "arm:shoulder_pan_joint1": math.radians(45),
+            "arm:shoulder_lift_joint1": math.radians(-40),
+            "arm:elbow_joint1": math.radians(50),
+            "arm:wrist_1_joint1": math.radians(-10),
+            "arm:wrist_2_joint1": math.radians(10),
             "arm:wrist_3_joint1": 0.0,
-            # Arm3 (顶臂-左)
-            "arm:shoulder_pan_joint2": a2,
-            "arm:shoulder_lift_joint2": a,
-            "arm:elbow_joint2": a,
+            # Arm3 (顶臂-左): 肩旋-30°, 肩抬40°, 肘弯40°
+            "arm:shoulder_pan_joint2": math.radians(-30),
+            "arm:shoulder_lift_joint2": math.radians(40),
+            "arm:elbow_joint2": math.radians(40),
             "arm:wrist_1_joint2": 0.0,
             "arm:wrist_2_joint2": 0.0,
             "arm:wrist_3_joint2": 0.0,
-            # Arm4 (顶臂-右)
-            "arm:shoulder_pan_joint3": a2,
-            "arm:shoulder_lift_joint3": a,
-            "arm:elbow_joint3": a,
+            # Arm4 (顶臂-右): 肩旋30°, 肩抬40°, 肘弯40°
+            "arm:shoulder_pan_joint3": math.radians(30),
+            "arm:shoulder_lift_joint3": math.radians(40),
+            "arm:elbow_joint3": math.radians(40),
             "arm:wrist_1_joint3": 0.0,
             "arm:wrist_2_joint3": 0.0,
             "arm:wrist_3_joint3": 0.0,

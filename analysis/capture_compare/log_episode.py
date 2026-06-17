@@ -6,11 +6,12 @@ from tumbling_capture_wrapper import SIDE_TIPS, SIDE_SITES
 def _tag(method, cond, seed):
     return f"{method}__{cond[0]}__seed{seed}"
 
-def run_episode(method, cond, seed, max_ep_len=MAX_EP_LEN, out_dir=None, ctrl=None):
+def run_episode(method, cond, seed, max_ep_len=MAX_EP_LEN, out_dir=None, ctrl=None,
+                omega_deg=None):
     out_dir = out_dir or os.path.join(OUT, 'data', 'timeseries')
     os.makedirs(out_dir, exist_ok=True)
     cond_name, frac = cond
-    env = build_env()
+    env = build_env(omega_deg=omega_deg) if omega_deg is not None else build_env()
     ctrl = ctrl or make_controller(method)
     rng = np.random.RandomState(seed)
     np.random.seed(seed); env.u.seed(seed)

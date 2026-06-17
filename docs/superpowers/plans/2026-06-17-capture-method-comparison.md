@@ -832,57 +832,106 @@ git commit -m "feat(compare): radar + degradation-bar + scoreboard"
 
 ---
 
-### Task 11: SAC 方法 + 验证闸
+### Task 11: SAC 在翻滚任务上重训（off-policy 公平对照）
+
+**判定（已核实）：老 SAC checkpoint 不可用——`sac_quad.py` 用 `configure_base_constrained_env`（基座受限静态任务，obs 97 维），而本对比是 `TumblingCaptureWrapper`（8°/s 翻滚，obs 109 维）。任务与观测维度均不同 → 必须在相同翻滚任务上重训，与 PPO 同口径（GJM prior + per-arm 残差）。**
+
+本任务在核心基础设施（Task 1–6）跑通后执行，复用 `env_setup.py` / `methods.py` 的环境与 prior 残差接口。
 
 **Files:**
+- Create: `analysis/capture_compare/train_sac_tumbling.py`
 - Create: `analysis/capture_compare/sac_method.py`
 - Create: `analysis/capture_compare/gate_sac.py`
 
-- [ ] **Step 1: 探针确认 SAC actor 类签名**
+- [ ] **Step 1: 探针确认 SAC 核心 API（actor 输入维 + update 接口）**
 
-Run: `python -c "import os,sys;_WT='/workspace/backup/spacerobot/.claude/worktrees/stage1-fixed-base-reach';[sys.path.insert(0,os.path.join(_WT,p)) for p in ['RL_algorithms/Torch/MARL_SAC','utils','']];import inspect,core_quad;print([n for n in dir(core_quad) if 'Actor' in n or 'AC' in n]);"`
-Expected: 打印 core_quad 中的 AC/Actor 类名（如 `DualAgentActorCriticQuad`）。据此确定重建签名。
+Run: `python -c "import os,sys;_WT='/workspace/backup/spacerobot/.claude/worktrees/stage1-fixed-base-reach';[sys.path.insert(0,os.path.join(_WT,p)) for p in ['RL_algorithms/Torch/MARL_SAC','utils','']];import inspect,core_quad;print([n for n in dir(core_quad) if 'Actor' in n or 'AC' in n or 'Critic' in n]);import core_quad as C;cls=[getattr(C,n) for n in dir(C) if 'ActorCritic' in n][0];print(cls.__name__);print(inspect.signature(cls.__init__))"`
+Expected: 打印 AC 类名与 `__init__` 签名（per-arm actor 输入维、动作维、hidden）。据此确认 SAC 的 per-arm 残差能否直接吃 `split_obs` 的 31 维（与 PPO 一致）。同时读 `sac_quad.py` 的 `update`/`ReplayBuffer` 用法，确定最小训练循环所需调用。
 
-- [ ] **Step 2: 实现 sac_method.py（按 checkpoint 元数据重建 → load ac_state_dict）**
+- [ ] **Step 2: 实现 train_sac_tumbling.py（翻滚任务 + GJM prior + per-arm SAC 残差）**
+
+复用 ppo_quad 的残差接口（`split_obs`/`normalized_prior_action`/`max_tip_distance`/two-stage 门），把 on-policy 更新换成 sac_quad 的 SAC 更新（`core_quad` 的 AC + `memory.ReplayBuffer`）。环境用 `env_setup.build_env()`（250kg/8°/s）。训练循环骨架：
+
+```python
+# analysis/capture_compare/train_sac_tumbling.py  （SAC 残差在翻滚任务上重训）
+import os, sys, argparse, numpy as np, torch
+sys.path.insert(0, os.path.dirname(__file__))
+from env_setup import build_env, RL_SCALE, TWO_STAGE, MAX_EP_LEN, OUT
+from quad_arm_gjm_prior import QuadArmGJMPrior
+from ppo_quad import split_obs, extract_goals, normalized_prior_action, max_tip_distance
+import core_quad, memory   # Step1 确认的类/缓冲
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--epochs', type=int, default=200)
+    ap.add_argument('--steps-per-epoch', type=int, default=4000)
+    ap.add_argument('--start-steps', type=int, default=10000)
+    ap.add_argument('--w-noise-frac', type=float, default=0.0)  # clean SAC; >0 训 DR 版（可选）
+    ap.add_argument('--out', default=os.path.join(OUT, 'runs', 'sac_tumbling'))
+    a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+    env = build_env()
+    pr = QuadArmGJMPrior(gain=2.0, damping=1e-3, gjm_mode='momentum')
+    # AC + replay 按 Step1 签名构造：per-arm actor 输入 31, 动作 6 (侧臂 0,1)。
+    # 动作语义 = 残差 delta；环境施加 action = prior + RL_SCALE*delta（仅 two-stage 门内）。
+    ac = core_quad.<ACClass>(obs_dim=31, act_dim=6, ...)        # Step1 填真实签名
+    buf = memory.ReplayBuffer(obs_dim=31, act_dim=6, size=int(1e6))
+    # ... 标准 SAC: rollout 收 (split-obs, delta, r, next, done) 到 buf；start_steps 内随机探索；
+    #     之后每步 ac.act + buf.store；按 sac_quad 的 update(buf.sample_batch()) 更新；
+    #     施加到环境的真实 action = prior + RL_SCALE*delta，two-stage 门外 delta=0。
+    # 训练完保存（与 SACCtrl 加载格式对齐）：
+    torch.save({'ac_state_dict': ac.state_dict(), 'residual_act_scale': RL_SCALE,
+                'two_stage': TWO_STAGE, 'obs_dim': 31, 'act_dim': 6,
+                'epoch': a.epochs}, os.path.join(a.out, 'sac_tumbling_final.pt'))
+    print('[saved]', os.path.join(a.out, 'sac_tumbling_final.pt'))
+
+if __name__ == '__main__':
+    main()
+```
+
+> 执行说明：Step1 锁定真实 AC 类签名与 SAC update 调用后，把 `<ACClass>`/`...` 替换为实测值，并补全 SAC 更新循环（直接搬 `sac_quad.py` 中 `compute_loss_q`/`compute_loss_pi`/软更新那段，剥掉其 base-constrained 专用逻辑）。这是本计划唯一需要在执行期据探针补全的训练循环——审查时重点核对它确实在 `TumblingCaptureWrapper`、残差叠加在 prior 上、且只在 two-stage 门内施加残差。
+
+- [ ] **Step 3: 短跑冒烟（确认能学、不崩）**
+
+Run: `python analysis/capture_compare/train_sac_tumbling.py --epochs 5 --steps-per-epoch 1000 --start-steps 500 --out analysis/capture_compare/runs/sac_smoke 2>&1 | grep -vi warn | tail -10`
+Expected: 跑完 5 epoch 无异常，保存 `sac_smoke/sac_tumbling_final.pt`；打印的 episode return 不应是 NaN/爆炸。
+
+- [ ] **Step 4: 正式训练（clean SAC；时间富余再训 DR 版 `--w-noise-frac 0.4`）**
+
+Run: `python analysis/capture_compare/train_sac_tumbling.py --epochs 200 --out analysis/capture_compare/runs/sac_tumbling 2>&1 | tee analysis/capture_compare/runs/sac_tumbling.log | grep -viE 'warn|Deprecat' | tail -20`
+Expected: 训练完成，保存 `sac_tumbling/sac_tumbling_final.pt`。（后台长跑；可用 run_in_background）
+
+- [ ] **Step 5: 实现 sac_method.py（加载重训权重）**
 
 ```python
 # analysis/capture_compare/sac_method.py
 import os, numpy as np, torch
 from quad_arm_gjm_prior import QuadArmGJMPrior
 from ppo_quad import extract_goals, normalized_prior_action, split_obs, max_tip_distance
-from env_setup import RL_SCALE, TWO_STAGE
-_WT = '/workspace/backup/spacerobot/.claude/worktrees/stage1-fixed-base-reach'
-SAC_CKPT = 'runs/4agent_v200_seed42/model_epoch200.pt'
+import core_quad
+SAC_CKPT = os.path.join('/workspace/backup/spacerobot/analysis/capture_compare',
+                        'runs', 'sac_tumbling', 'sac_tumbling_final.pt')
 
 class SACCtrl:
-    """按 Step1 探针确认的 core_quad AC 类重建并加载 ac_state_dict。
-    若 actor 结构与 PPO 的 per-arm ArmActor 一致(actors.i.net.*)，直接用 ArmActor。"""
     def __init__(self, ckpt=SAC_CKPT):
-        from ppo_quad import ArmActor
-        ck = torch.load(os.path.join(_WT, ckpt), map_location='cpu')
-        sd = ck['ac_state_dict']
-        self.scale = float(ck.get('residual_act_scale', RL_SCALE))
-        self.actors = [ArmActor(31, 6) for _ in range(4)]
-        for i in range(4):
-            sub = {k.split(f'actors.{i}.',1)[1]: v for k, v in sd.items()
-                   if k.startswith(f'actors.{i}.')}
-            self.actors[i].load_state_dict(sub)   # 若键不匹配 -> Step1 据真实类改这里
+        ck = torch.load(ckpt, map_location='cpu')
+        self.scale = float(ck['residual_act_scale']); self.two = float(ck['two_stage'])
+        self.ac = core_quad.<ACClass>(obs_dim=31, act_dim=6, ...)   # 同 Step1 签名
+        self.ac.load_state_dict(ck['ac_state_dict']); 
         self.pr = QuadArmGJMPrior(gain=2.0, damping=1e-3, gjm_mode='momentum')
     def reset(self, env): pass
     def act(self, env, obs):
         cur = extract_goals(obs); pa = normalized_prior_action(self.pr, env.u.sim, cur)
         delta = np.zeros(24)
-        if max_tip_distance(obs) <= TWO_STAGE:
+        if max_tip_distance(obs) <= self.two:
             ol = split_obs(obs)
             for i in (0,1):
                 with torch.no_grad():
-                    a,_,_ = self.actors[i].get_action(
-                        torch.as_tensor(ol[i],dtype=torch.float32), deterministic=True)
-                delta[i*6:i*6+6] = a.numpy()
+                    a = self.ac.act(torch.as_tensor(ol[i], dtype=torch.float32), deterministic=True)  # Step1 确认 act 接口
+                delta[i*6:i*6+6] = np.asarray(a).reshape(-1)[:6]
         return pa + self.scale*delta
 ```
 
-- [ ] **Step 3: 实现验证闸脚本**
+- [ ] **Step 6: 实现并运行验证闸**
 
 ```python
 # analysis/capture_compare/gate_sac.py
@@ -895,27 +944,24 @@ from sac_method import SACCtrl
 def main():
     rec = run_episode('sac', COND_CLEAN, 7000, ctrl=SACCtrl())
     d = np.load(rec['npz_path'])
-    moved = float(np.linalg.norm(d['ee0_pos'][-1]-d['ee0_pos'][0]))
     final = float(np.mean(d['dist'][-1]))*100
-    print(f'[gate-sac] cap_step={rec["cap_step"]} tip_moved={moved:.3f}m final_dist={final:.1f}cm')
+    print(f'[gate-sac] cap_step={rec["cap_step"]} final_dist={final:.1f}cm')
     print('[gate-sac] VERDICT:',
           'MEANINGFUL -> include in main panels' if (rec['cap_step']>=0 or final<30)
-          else 'FLAILS -> failure figure only, keep out of main panels')
+          else 'FLAILS -> off-policy failure figure only (fair-shot, same task)')
 
 if __name__ == '__main__':
     main()
 ```
 
-- [ ] **Step 4: 过闸**
-
 Run: `python analysis/capture_compare/gate_sac.py 2>&1 | grep -vi warn`
-Expected: 打印 `[gate-sac] …` 与 VERDICT。**若 MEANINGFUL** → 在 `run_data.py` 的默认 methods 加 `'sac'`（并在 `make_controller` 里接 `SACCtrl`，或 run_data 特判）。**若 FLAILS** → 不进主面板，留作 Task 13 失败图。
+Expected: 打印 VERDICT。**MEANINGFUL** → Task 13 接入主面板；**FLAILS** → 作"off-policy 在同任务下公平一搏仍失败"的失败图（比老 checkpoint 更有说服力，因排除了任务不匹配的质疑）。
 
-- [ ] **Step 5: 提交**
+- [ ] **Step 7: 提交**
 
 ```bash
-git add analysis/capture_compare/sac_method.py analysis/capture_compare/gate_sac.py
-git commit -m "feat(compare): SAC loader + verification gate"
+git add analysis/capture_compare/train_sac_tumbling.py analysis/capture_compare/sac_method.py analysis/capture_compare/gate_sac.py
+git commit -m "feat(compare): retrain SAC on tumbling task (fair off-policy baseline) + loader + gate"
 ```
 
 ---
@@ -926,33 +972,32 @@ git commit -m "feat(compare): SAC loader + verification gate"
 - Create: `analysis/capture_compare/bc_method.py`
 - Create: `analysis/capture_compare/gate_bc.py`
 
-- [ ] **Step 1: 探针确认 BC checkpoint 结构**
+**判定：BC 用任务匹配的 `runs/tumbling_bc.pt`（`train_tumbling_bc.py` 在 `TumblingCaptureWrapper` 上训，`ResidualPolicy` + GJM prior 残差形式），不用 stage1 静态的 `residual_bc_seed42.pt`。**
 
-Run: `python -c "import torch;ck=torch.load('/workspace/backup/spacerobot/runs/residual_bc_seed42.pt',map_location='cpu');print({k:(v if not hasattr(v,'shape') else tuple(v.shape)) for k,v in ck.items() if k!='policy_state_dict'});print(list(ck['policy_state_dict'].keys())[:6])"`
-Expected: 打印 `obs_dim/action_dim/hidden_sizes/residual_scale_hint` 与策略层键名（确定 MLP 形状）。
+- [ ] **Step 1: 探针确认 tumbling_bc 结构 + ResidualPolicy 接口**
 
-- [ ] **Step 2: 实现 bc_method.py**
+Run: `python -c "import os,sys;_WT='/workspace/backup/spacerobot/.claude/worktrees/stage1-fixed-base-reach';[sys.path.insert(0,os.path.join(_WT,p)) for p in ['RL_algorithms/Torch/MARL_SAC','utils','']];import torch,inspect;import residual_policy as R;print('ACTIVE_ACTION_DIM',R.ACTIVE_ACTION_DIM);print(inspect.signature(R.ResidualPolicy.__init__));ck=torch.load('/workspace/backup/spacerobot/runs/tumbling_bc.pt',map_location='cpu');print('ckpt keys',list(ck.keys()));print('residual_scale',ck.get('residual_scale'))"`
+Expected: 打印 `ACTIVE_ACTION_DIM`(应为 12=两侧臂)、`ResidualPolicy.__init__` 签名、ckpt 键(`policy`,`residual_scale`)。据此确定如何重建并加载。
+
+- [ ] **Step 2: 实现 bc_method.py（ResidualPolicy + tumbling_bc.pt）**
 
 ```python
 # analysis/capture_compare/bc_method.py
-import os, numpy as np, torch, torch.nn as nn
+import os, numpy as np, torch
 from quad_arm_gjm_prior import QuadArmGJMPrior
-from ppo_quad import extract_goals, normalized_prior_action, max_tip_distance
+from ppo_quad import extract_goals, normalized_prior_action, max_tip_distance, split_obs
+from residual_policy import ResidualPolicy, ACTIVE_ACTION_DIM, combine_prior_residual  # Step1 确认
 from env_setup import TWO_STAGE
-BC_CKPT = '/workspace/backup/spacerobot/runs/residual_bc_seed42.pt'
-
-def _mlp(inp, hidden, out):
-    layers=[]; last=inp
-    for h in hidden: layers += [nn.Linear(last,h), nn.ReLU()]; last=h
-    layers += [nn.Linear(last,out)]; return nn.Sequential(*layers)
+BC_CKPT = '/workspace/backup/spacerobot/runs/tumbling_bc.pt'
 
 class BCCtrl:
-    """残差 BC：full-obs MLP 输出 24 维残差，叠加在 GJM prior 上（结构据 Step1 探针）。"""
+    """翻滚任务 BC 残差策略：ResidualPolicy 输出 12 维(两侧臂)残差，叠加在 GJM prior 上。
+    具体的 obs 切分/combine 调用按 Step1 探针的 ResidualPolicy 接口对齐。"""
     def __init__(self, ckpt=BC_CKPT):
         ck = torch.load(ckpt, map_location='cpu')
-        self.scale = float(ck.get('residual_scale_hint', 0.4))
-        self.net = _mlp(int(ck['obs_dim']), list(ck['hidden_sizes']), int(ck['action_dim']))
-        self.net.load_state_dict(ck['policy_state_dict']); self.net.eval()
+        self.scale = float(ck.get('residual_scale', 0.3))
+        self.policy = ResidualPolicy(...)            # Step1 填真实签名(obs_dim, act=ACTIVE_ACTION_DIM)
+        self.policy.load_state_dict(ck['policy']); self.policy.eval()
         self.pr = QuadArmGJMPrior(gain=2.0, damping=1e-3, gjm_mode='momentum')
     def reset(self, env): pass
     def act(self, env, obs):
@@ -960,10 +1005,12 @@ class BCCtrl:
         delta = np.zeros(24)
         if max_tip_distance(obs) <= TWO_STAGE:
             with torch.no_grad():
-                out = self.net(torch.as_tensor(obs, dtype=torch.float32)).numpy()
-            delta = out[:24] if out.shape[0] >= 24 else np.r_[out, np.zeros(24-out.shape[0])]
+                r = self.policy(torch.as_tensor(obs, dtype=torch.float32))   # Step1 确认前向签名
+            delta[:ACTIVE_ACTION_DIM] = np.asarray(r).reshape(-1)[:ACTIVE_ACTION_DIM]
         return pa + self.scale*delta
 ```
+
+> 执行说明：`train_tumbling_bc.py` 已有完整的"加载 ResidualPolicy + 在 TumblingCaptureWrapper rollout"代码——Step2 直接照搬其加载与前向调用方式，确保 obs 预处理一致。
 
 - [ ] **Step 3: 实现 gate_bc.py（同 gate_sac 结构）**
 

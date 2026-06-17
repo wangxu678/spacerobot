@@ -1,3 +1,6 @@
 # Generated time-series episode logs (large, regenerable via run_data.py)
 data/timeseries/
 __pycache__/
+
+# Regenerable comparison figures
+figures/

@@ -1,4 +1,4 @@
-import os, sys, numpy as np
+import os, sys
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D  # noqa

@@ -1,5 +1,5 @@
 import os, numpy as np
-from env_setup import build_env, MAX_EP_LEN, NOISE_MODE, OUT
+from env_setup import build_env, MAX_EP_LEN, OUT
 from methods import make_controller
 from tumbling_capture_wrapper import SIDE_TIPS, SIDE_SITES
 

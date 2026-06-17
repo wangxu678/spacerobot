@@ -1,4 +1,4 @@
-import os, sys, numpy as np, torch
+import sys, torch
 # residual_policy.py lives at the repo root (not in the worktree); make it importable
 # WITHOUT shadowing the worktree's `utils` package -- append (not insert) so the
 # worktree paths set up by env_setup keep priority.

@@ -8,6 +8,7 @@ from env_setup import LEAD, RL_SCALE, TWO_STAGE
 _WT = '/workspace/backup/spacerobot/.claude/worktrees/stage1-fixed-base-reach'
 PPO_CKPTS = {'rl_clean': 'runs/ppo_quad/ppo_final_epoch30.pt',
              'rl_dr':    'runs/ppo_dr_250kg_w04/ppo_final_epoch30.pt'}
+# NOTE: despite the name, this is the full set make_controller() handles (analytic + PPO-RL); sac/bc are added separately via their own controllers.
 ANALYTIC_METHODS = ['prior', 'ff', 'ff_lpf', 'rl_clean', 'rl_dr']
 
 def _site_vels(env):

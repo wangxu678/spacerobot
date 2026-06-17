@@ -11,9 +11,10 @@ FIG = os.path.join(OUT,'figures')
 def sweep(methods, values, seeds, cond=COND_NOISE):
     rows=[]
     for v in values:
+        spin_dir = os.path.join(OUT, 'data', 'sweep_npz', f'spin_{v}')
         for m in methods:
             for sd in seeds:
-                rec = run_episode(m, (cond[0], cond[1]), sd, omega_deg=v)
+                rec = run_episode(m, (cond[0], cond[1]), sd, omega_deg=v, out_dir=spin_dir)
                 d = np.load(rec['npz_path']); mr = episode_metrics(d); mr['spin']=v; rows.append(mr)
     return pd.DataFrame(rows)
 

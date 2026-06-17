@@ -1,4 +1,4 @@
-import os, sys, numpy as np, pandas as pd
+import os, sys, pandas as pd
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.dirname(__file__))
@@ -13,7 +13,8 @@ SPECS = [('contact_speed','contact speed at capture (m/s)', True),
          ('base_drift_peak','base drift peak (mm)', False),
          ('time_to_capture','time-to-capture (steps)', True),
          ('energy','control effort (sum a^2)', False),
-         ('final_dist','final tip dist (cm)', False)]
+         ('final_dist','final tip dist (cm)', False),
+         ('jerk_rms','action jerk RMS', False)]
 
 def plot_all():
     df = pd.read_csv(os.path.join(OUT,'data','aggregate.csv'))

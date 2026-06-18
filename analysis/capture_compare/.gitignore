@@ -7,3 +7,4 @@ figures/
 
 # SAC/PPO training checkpoints (large, regenerable via train_*.py)
 runs/
+data/sweep_npz/

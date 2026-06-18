@@ -57,6 +57,7 @@ energy, jerk_rms, final_dist(cm)`。
 | `plot_timeseries.py` | `ts_dist`, `ts_base_att`, `ts_vmis`, `ts_base_drift`, `ts_base_omega`, `ts_energy_cum` |
 | `plot_distributions.py` | `box_contact_speed`, `box_base_att_peak`, `box_base_att_rms`, `box_base_drift_peak`, `box_time_to_capture`, `box_energy`, `box_final_dist` |
 | `plot_comparison.py` | `radar_noise`, `degradation_bar` |
+| `plot_failure.py` | `failure_offpolicy`（SAC 公平对照失败凸显：dist vs timestep，clean/noise） |
 | `plot_3d.py` | `traj3d_clean`, `traj3d_noise` |
 | `plot_sweeps.py` | `sweep_spin_capture`, `sweep_spin_baseatt` |
 
@@ -69,14 +70,23 @@ energy, jerk_rms, final_dist(cm)`。
 | ff_lpf | 10/10 | 3/10 |
 | rl_clean | 10/10 | 10/10 |
 | rl_dr | 10/10 | 10/10 |
+| bc | 10/10 | 9/10 |
+| sac | 0/10 | 0/10 |
 
 核心论点 = **ω 噪声鲁棒性交叉**：解析先验在完美 ω 下很强，但 ω 带噪后显著退化；
 域随机化 RL 保持鲁棒 → 噪声条件下 RL > prior。
 
+- **SAC（gate=FLAILS）**：在与 PPO 方法**完全相同的任务/形式化**下重训的公平对照（fair-shot），
+  off-policy SAC 始终无法收敛（`cap_step=-1`，最终 tip→point 距离 ~33cm，从未进入 5cm 窗口），
+  clean/noise 均 **0/10**。诚实纳入对比，并配专门的失败凸显图（`failure_offpolicy`）。
+- **BC（gate=MEANINGFUL）**：作为常规方法纳入；clean **10/10** 捕获，noise 下仅退化 1 回合（**9/10**）。
+  BC 模仿前馈策略，却比 `ff`/`ff_lpf`（noise 3/10）显著更耐 ω 噪声——它对噪声 ω 的鲁棒性接近 RL。
+
 ## Gate 结论 (Gate outcomes)
 
-- **BC gate = MEANINGFUL**：行为克隆策略在 8°/s 下能实际捕获（非平凡）。
-- **SAC gate = 重训中**：经 `train_sac_tumbling.py` 重新训练，最终 gate 判定待全量训练完成（TBD）。
+- **BC gate = MEANINGFUL**：行为克隆策略在 8°/s 下能实际捕获（非平凡）；纳入对比为常规方法（clean 10/10，noise 9/10）。
+- **SAC gate = FLAILS**：经 `train_sac_tumbling.py` 在**同一翻滚任务**上重训（公平对照），off-policy SAC
+  始终不收敛（`cap_step=-1`，final dist ~33cm），clean/noise 均 0/10。诚实纳入，并配 `plot_failure.py` 失败凸显图。
 
 ## 扩展分析维度 (Adding a new analysis dimension)
 

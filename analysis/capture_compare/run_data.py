@@ -7,7 +7,7 @@ from metrics import episode_metrics
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--methods', nargs='+',
-                    default=['prior','ff','ff_lpf','rl_clean','rl_dr'])
+                    default=['prior','ff','ff_lpf','rl_clean','rl_dr','bc','sac'])
     ap.add_argument('--seeds', type=int, nargs='+', default=[7000])  # multi-seed: 7000..7009
     ap.add_argument('--repr-seed', type=int, default=7000)           # representative seed for time-series
     args = ap.parse_args()

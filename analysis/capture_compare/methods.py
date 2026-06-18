@@ -55,4 +55,8 @@ class _RLCtrl:
 def make_controller(name):
     if name in ('prior', 'ff', 'ff_lpf'): return _PriorCtrl(name)
     if name in PPO_CKPTS: return _RLCtrl(PPO_CKPTS[name])
+    if name == 'bc':
+        from bc_method import BCCtrl; return BCCtrl()
+    if name == 'sac':
+        from sac_method import SACCtrl; return SACCtrl()
     raise KeyError(name)

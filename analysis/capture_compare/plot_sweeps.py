@@ -2,13 +2,42 @@ import os, sys, argparse, numpy as np, pandas as pd
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.dirname(__file__))
 from env_setup import OUT, COND_NOISE
-from log_episode import run_episode
-from metrics import episode_metrics
 from plot_timeseries import COLORS, METHOD_ORDER
+from style_report import apply_style, color, label, save_pub
 
 FIG = os.path.join(OUT,'figures')
 
+# 两条折线图的统一规格：(数值列, y 轴中文标签, 文件名, 标题)
+_PLOTS = [('cr', '捕获率',         'sweep_spin_capture', '噪声工况下 捕获率 vs 自旋速率'),
+          ('att','基座姿态峰值 (°)','sweep_spin_baseatt',  '噪声工况下 基座姿态峰值 vs 自旋速率')]
+
+def _draw(g):
+    """从分组聚合表画两条折线图（中文期刊样式）。"""
+    apply_style()
+    os.makedirs(FIG, exist_ok=True)
+    for col, ylbl, fn, title in _PLOTS:
+        fig, ax = plt.subplots(figsize=(6.5,4))
+        for m in [x for x in METHOD_ORDER if x in set(g['method'])]:
+            s = g[g.method==m].sort_values('spin')
+            ax.plot(s['spin'], s[col], '-o', color=color(m), label=label(m))
+        ax.set_xlabel('目标自旋速率 (°/s)'); ax.set_ylabel(ylbl)
+        ax.legend(fontsize=8); ax.set_title(title)
+        save_pub(fig, os.path.join(FIG, fn))
+        plt.close(fig); print('[fig]', fn)
+
+def _group(df):
+    return df.groupby(['method','spin']).agg(cr=('captured','mean'),
+                                             att=('base_att_peak','mean')).reset_index()
+
+def plot_from_csv(csv_path=os.path.join(OUT,'data','sweep_spin.csv')):
+    """仅重新样式化：读取已存在的 sweep CSV，不重跑 MuJoCo 回合。"""
+    df = pd.read_csv(csv_path)
+    _draw(_group(df))
+
 def sweep(methods, values, seeds, cond=COND_NOISE):
+    # 重跑回合（慢）：仅在无已存 CSV 时使用
+    from log_episode import run_episode
+    from metrics import episode_metrics
     rows=[]
     for v in values:
         spin_dir = os.path.join(OUT, 'data', 'sweep_npz', f'spin_{v}')
@@ -25,17 +54,13 @@ def main():
     ap.add_argument('--seeds',type=int,nargs='+',default=[7000,7001,7002])
     a=ap.parse_args()
     df=sweep(a.methods,a.spins,a.seeds)
-    os.makedirs(FIG,exist_ok=True)
-    g=df.groupby(['method','spin']).agg(cr=('captured','mean'),att=('base_att_peak','mean')).reset_index()
-    for col,lbl,fn in [('cr','capture rate','sweep_spin_capture'),('att','base att peak (deg)','sweep_spin_baseatt')]:
-        fig,ax=plt.subplots(figsize=(6.5,4))
-        for m in [x for x in METHOD_ORDER if x in set(g['method'])]:
-            s=g[g.method==m].sort_values('spin'); ax.plot(s['spin'],s[col],'-o',color=COLORS.get(m),label=m)
-        ax.set_xlabel('target spin (deg/s)'); ax.set_ylabel(lbl); ax.legend(fontsize=8); ax.set_title(lbl+' vs spin')
-        for ext in ('png','pdf','svg'): fig.savefig(os.path.join(FIG,f'{fn}.{ext}'),bbox_inches='tight')
-        plt.close(fig); print('[fig]',fn)
+    _draw(_group(df))
     df.to_csv(os.path.join(OUT,'data','sweep_spin.csv'), index=False)
     print('[csv] sweep_spin.csv')
 
 if __name__ == '__main__':
-    main()
+    csv_path = os.path.join(OUT,'data','sweep_spin.csv')
+    if os.path.exists(csv_path):
+        plot_from_csv(csv_path)   # 仅重新样式化（快，读已存 CSV）
+    else:
+        main()                    # 无数据时才重跑回合

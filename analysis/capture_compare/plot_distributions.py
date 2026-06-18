@@ -4,19 +4,28 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.dirname(__file__))
 from env_setup import OUT
 from plot_timeseries import METHOD_ORDER, COLORS
+from style_report import apply_style, color, label, COND_LABELS, save_pub
 
 FIG = os.path.join(OUT,'figures')
-# (column, title, captured-only?)
-SPECS = [('contact_speed','contact speed at capture (m/s)', True),
-         ('base_att_peak','base attitude peak (deg)', False),
-         ('base_att_rms','base attitude RMS (deg)', False),
-         ('base_drift_peak','base drift peak (mm)', False),
-         ('time_to_capture','time-to-capture (steps)', True),
-         ('energy','control effort (sum a^2)', False),
-         ('final_dist','final tip dist (cm)', False),
-         ('jerk_rms','action jerk RMS', False)]
+# (column, 中文标题, captured-only?)
+SPECS = [('contact_speed','捕获时接触速度 (m/s)', True),
+         ('base_att_peak','基座姿态峰值 (°)', False),
+         ('base_att_rms','基座姿态 RMS (°)', False),
+         ('base_drift_peak','基座漂移峰值 (mm)', False),
+         ('time_to_capture','捕获用时 (步)', True),
+         ('energy','控制能耗 (Σa²)', False),
+         ('final_dist','最终臂尖距离 (cm)', False),
+         ('jerk_rms','动作 jerk RMS', False)]
+
+def _boxplot(ax, data, ticklabels):
+    """兼容新旧 matplotlib：labels= 已弃用改用 tick_labels=。"""
+    try:
+        return ax.boxplot(data, tick_labels=ticklabels, patch_artist=True)
+    except TypeError:
+        return ax.boxplot(data, labels=ticklabels, patch_artist=True)
 
 def plot_all():
+    apply_style()
     df = pd.read_csv(os.path.join(OUT,'data','aggregate.csv'))
     methods = [m for m in METHOD_ORDER if m in set(df['method'])]
     os.makedirs(FIG, exist_ok=True)
@@ -28,11 +37,12 @@ def plot_all():
                 sub = df[(df.method==m)&(df.cond==cond)]
                 if succ_only: sub = sub[sub.captured==1]
                 data.append(sub[col].dropna().values)
-            bp = ax.boxplot(data, labels=methods, patch_artist=True)
-            for patch, m in zip(bp['boxes'], methods): patch.set_facecolor(COLORS.get(m,'#ccc'))
-            ax.set_title(f'{title} — {cond}'); ax.tick_params(axis='x', rotation=30)
-        for ext in ('png','pdf','svg'):
-            fig.savefig(os.path.join(FIG, f'box_{col}.{ext}'), bbox_inches='tight')
+            bp = _boxplot(ax, data, [label(m) for m in methods])
+            for patch, m in zip(bp['boxes'], methods): patch.set_facecolor(color(m))
+            ax.set_title(f'{title} — ' + COND_LABELS.get(cond, cond))
+            ax.tick_params(axis='x', rotation=30)
+            for lab in ax.get_xticklabels(): lab.set_ha('right')
+        save_pub(fig, os.path.join(FIG, f'box_{col}'))
         plt.close(fig); print('[fig] box_'+col)
 
 if __name__ == '__main__':

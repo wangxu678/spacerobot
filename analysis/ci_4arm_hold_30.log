@@ -1,0 +1,16 @@
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/envs/registration.py:307: DeprecationWarning: The package name gym_robotics has been deprecated in favor of gymnasium_robotics. Please uninstall gym_robotics and install gymnasium_robotics with `pip install gymnasium_robotics`. Future releases will be maintained under the new package name gymnasium_robotics.
+  fn()
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/spaces/box.py:127: UserWarning: [33mWARN: Box bound precision lowered by casting to float32[0m
+  logger.warn(f"Box bound precision lowered by casting to {self.dtype}")
+
+=== 4-arm-active | gain=2.0 | 30 eps | criterion: ALL 4 arms d<0.1 & e<0.2, hold>=5 ===
+  4-arm docking-HOLD success rate = 30/30 = 1.00
+  max consecutive all-OK steps: mean=5.0 min=5 max=5
+
+=== 2-arm(top locked) | gain=2.0 | 30 eps | criterion: ALL 4 arms d<0.1 & e<0.2, hold>=5 ===
+  4-arm docking-HOLD success rate = 0/30 = 0.00
+  max consecutive all-OK steps: mean=0.0 min=0 max=0

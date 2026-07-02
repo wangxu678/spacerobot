@@ -1,0 +1,119 @@
+{
+  "ppo_v2_s42/ppo_epoch50": {
+    "epoch": 49,
+    "prior_only": {
+      "tag": "prior-only",
+      "n": 20,
+      "hold_SR": 1.0,
+      "inst_final_SR": 1.0,
+      "entered_rate": 1.0,
+      "mean_max_hold_steps": 5.0,
+      "median_max_hold_steps": 5.0,
+      "mean_delta_abs": 0.0,
+      "mean_d": 2.3462365488606395e-07,
+      "mean_e": 0.0,
+      "failure_breakdown": {
+        "never_entered": 0,
+        "pos_fail": 0,
+        "ori_fail": 0,
+        "hold_retention": 0
+      }
+    },
+    "prior_rl": {
+      "tag": "prior+RL",
+      "n": 20,
+      "hold_SR": 0.0,
+      "inst_final_SR": 0.0,
+      "entered_rate": 0.0,
+      "mean_max_hold_steps": 0.0,
+      "median_max_hold_steps": 0.0,
+      "mean_delta_abs": 0.12284703047009946,
+      "mean_d": 0.024572587503898975,
+      "mean_e": 0.44322762479779565,
+      "failure_breakdown": {
+        "never_entered": 20,
+        "pos_fail": 0,
+        "ori_fail": 0,
+        "hold_retention": 0
+      }
+    }
+  },
+  "ppo_v2_s42/ppo_epoch200": {
+    "epoch": 199,
+    "prior_only": {
+      "tag": "prior-only",
+      "n": 20,
+      "hold_SR": 1.0,
+      "inst_final_SR": 1.0,
+      "entered_rate": 1.0,
+      "mean_max_hold_steps": 5.0,
+      "median_max_hold_steps": 5.0,
+      "mean_delta_abs": 0.0,
+      "mean_d": 2.3462365488606395e-07,
+      "mean_e": 0.0,
+      "failure_breakdown": {
+        "never_entered": 0,
+        "pos_fail": 0,
+        "ori_fail": 0,
+        "hold_retention": 0
+      }
+    },
+    "prior_rl": {
+      "tag": "prior+RL",
+      "n": 20,
+      "hold_SR": 1.0,
+      "inst_final_SR": 1.0,
+      "entered_rate": 1.0,
+      "mean_max_hold_steps": 5.0,
+      "median_max_hold_steps": 5.0,
+      "mean_delta_abs": 0.2099231539124792,
+      "mean_d": 0.03274492984734022,
+      "mean_e": 0.12354091095107025,
+      "failure_breakdown": {
+        "never_entered": 0,
+        "pos_fail": 0,
+        "ori_fail": 0,
+        "hold_retention": 0
+      }
+    }
+  },
+  "ppo_v2_s42/ppo_epoch500": {
+    "epoch": 499,
+    "prior_only": {
+      "tag": "prior-only",
+      "n": 20,
+      "hold_SR": 1.0,
+      "inst_final_SR": 1.0,
+      "entered_rate": 1.0,
+      "mean_max_hold_steps": 5.0,
+      "median_max_hold_steps": 5.0,
+      "mean_delta_abs": 0.0,
+      "mean_d": 2.3462365488606395e-07,
+      "mean_e": 0.0,
+      "failure_breakdown": {
+        "never_entered": 0,
+        "pos_fail": 0,
+        "ori_fail": 0,
+        "hold_retention": 0
+      }
+    },
+    "prior_rl": {
+      "tag": "prior+RL",
+      "n": 20,
+      "hold_SR": 1.0,
+      "inst_final_SR": 1.0,
+      "entered_rate": 1.0,
+      "mean_max_hold_steps": 5.0,
+      "median_max_hold_steps": 5.0,
+      "mean_delta_abs": 0.3209716093540191,
+      "mean_d": 0.00950678973812288,
+      "mean_e": 0.15330505591639015,
+      "failure_breakdown": {
+        "never_entered": 0,
+        "pos_fail": 0,
+        "ori_fail": 0,
+        "hold_retention": 0
+      }
+    }
+  }
+}

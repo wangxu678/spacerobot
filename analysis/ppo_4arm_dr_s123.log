@@ -1,0 +1,169 @@
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/envs/registration.py:307: DeprecationWarning: The package name gym_robotics has been deprecated in favor of gymnasium_robotics. Please uninstall gym_robotics and install gymnasium_robotics with `pip install gymnasium_robotics`. Future releases will be maintained under the new package name gymnasium_robotics.
+  fn()
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/spaces/box.py:127: UserWarning: [33mWARN: Box bound precision lowered by casting to float32[0m
+  logger.warn(f"Box bound precision lowered by casting to {self.dtype}")
+[PPO-Quad] Device: cuda
+[PPO-Quad] Log dir: runs/ppo_4arm_dr_s123
+[PPO-Quad] Action mode: residual, prior_w=0.92→0.9, gain=2.0→2.0, max_rl_scale=0.08 (max RL contrib: ±0.2 rad/joint)
+[PPO-Quad] target_kl=0.100, ppo_epochs=5, entropy_coef=0.0005, log_std LR=10×
+[PPO-Quad] Action penalty λ=1.0, domain_rand=ON, two_stage=0.15m, rollout=2envs×1000steps
+[Epoch 1/140] ret=2666.2 len=192.1 pi_loss=-0.900 vf_loss=6.810 ent=-0.486 kl=0.2727 actFrac=0.29 gain=2.00 time=79s
+[Epoch 2/140] ret=2931.2 len=168.9 pi_loss=-0.682 vf_loss=0.546 ent=-0.493 kl=0.0486 actFrac=0.63 gain=2.00 time=154s
+[Epoch 3/140] ret=2707.7 len=172.9 pi_loss=-0.771 vf_loss=0.449 ent=-0.538 kl=0.0385 actFrac=0.48 gain=2.00 time=233s
+[Epoch 4/140] ret=2716.2 len=182.6 pi_loss=-0.480 vf_loss=0.284 ent=-0.523 kl=0.0652 actFrac=0.25 gain=2.00 time=317s
+[Epoch 5/140] ret=3094.9 len=186.9 pi_loss=-0.367 vf_loss=2.064 ent=-0.543 kl=0.0240 actFrac=0.52 gain=2.00 time=402s
+[Epoch 6/140] ret=3144.6 len=185.2 pi_loss=-0.428 vf_loss=0.420 ent=-0.550 kl=0.0486 actFrac=0.55 gain=2.00 time=475s
+[Epoch 7/140] ret=2447.6 len=167.9 pi_loss=-0.077 vf_loss=3.200 ent=-0.577 kl=0.0497 actFrac=0.41 gain=2.00 time=548s
+[Epoch 8/140] ret=3874.5 len=196.0 pi_loss=-0.246 vf_loss=1.528 ent=-0.561 kl=0.0498 actFrac=0.59 gain=2.00 time=626s
+[Epoch 9/140] ret=3204.5 len=152.8 pi_loss=-0.214 vf_loss=3.789 ent=-0.567 kl=0.0338 actFrac=0.67 gain=2.00 time=706s
+[Epoch 10/140] ret=3015.3 len=165.3 pi_loss=0.343 vf_loss=7.187 ent=-0.532 kl=0.0994 actFrac=0.49 gain=2.00 time=789s
+  [Eval] epoch=10 holdSR=0.0% (instSR=0.0%, n=10)
+[Epoch 11/140] ret=2296.7 len=162.9 pi_loss=0.558 vf_loss=5.493 ent=-0.516 kl=0.0813 actFrac=0.41 gain=2.00 time=935s
+[Epoch 12/140] ret=3617.6 len=192.3 pi_loss=-0.276 vf_loss=1.249 ent=-0.486 kl=0.0367 actFrac=0.65 gain=2.00 time=1031s
+[Epoch 13/140] ret=3375.3 len=182.8 pi_loss=-0.182 vf_loss=0.653 ent=-0.484 kl=0.0710 actFrac=0.61 gain=2.00 time=1118s
+[Epoch 14/140] ret=2916.4 len=200.0 pi_loss=-0.411 vf_loss=0.931 ent=-0.467 kl=0.1021 actFrac=0.38 gain=2.00 time=1203s
+[Epoch 15/140] ret=3037.9 len=173.4 pi_loss=0.097 vf_loss=2.750 ent=-0.471 kl=0.0472 actFrac=0.43 gain=2.00 time=1283s
+[Epoch 16/140] ret=3659.5 len=192.1 pi_loss=0.051 vf_loss=2.646 ent=-0.487 kl=0.0424 actFrac=0.63 gain=2.00 time=1357s
+[Epoch 17/140] ret=2745.8 len=132.1 pi_loss=0.281 vf_loss=13.263 ent=-0.541 kl=0.0429 actFrac=0.71 gain=2.00 time=1433s
+[Epoch 18/140] ret=3089.1 len=160.0 pi_loss=-0.087 vf_loss=1.329 ent=-0.480 kl=0.0495 actFrac=0.59 gain=2.00 time=1514s
+[Epoch 19/140] ret=2585.3 len=162.4 pi_loss=-0.226 vf_loss=2.842 ent=-0.488 kl=0.0557 actFrac=0.43 gain=2.00 time=1599s
+[Epoch 20/140] ret=3489.0 len=170.7 pi_loss=-0.264 vf_loss=4.498 ent=-0.486 kl=0.0247 actFrac=0.64 gain=2.00 time=1676s
+  [Eval] epoch=20 holdSR=0.0% (instSR=0.0%, n=10)
+[Epoch 21/140] ret=2554.4 len=175.1 pi_loss=0.076 vf_loss=2.381 ent=-0.463 kl=0.0537 actFrac=0.41 gain=2.00 time=1824s
+[Epoch 22/140] ret=3947.1 len=200.0 pi_loss=-0.147 vf_loss=0.721 ent=-0.473 kl=0.0260 actFrac=0.70 gain=2.00 time=1901s
+[Epoch 23/140] ret=2115.8 len=167.3 pi_loss=0.575 vf_loss=4.013 ent=-0.474 kl=0.1752 actFrac=0.22 gain=2.00 time=1981s
+[Epoch 24/140] ret=3925.9 len=200.0 pi_loss=0.244 vf_loss=5.941 ent=-0.431 kl=0.0377 actFrac=0.65 gain=2.00 time=2056s
+[Epoch 25/140] ret=2740.1 len=166.7 pi_loss=-0.100 vf_loss=5.407 ent=-0.414 kl=0.0386 actFrac=0.53 gain=2.00 time=2133s
+[Epoch 26/140] ret=3214.2 len=183.4 pi_loss=-0.315 vf_loss=0.860 ent=-0.391 kl=0.0296 actFrac=0.53 gain=2.00 time=2210s
+[Epoch 27/140] ret=2791.9 len=200.0 pi_loss=0.044 vf_loss=5.103 ent=-0.380 kl=0.1108 actFrac=0.37 gain=2.00 time=2308s
+[Epoch 28/140] ret=3186.6 len=178.5 pi_loss=0.088 vf_loss=2.083 ent=-0.327 kl=0.0771 actFrac=0.58 gain=2.00 time=2386s
+[Epoch 29/140] ret=3117.2 len=184.8 pi_loss=0.102 vf_loss=1.359 ent=-0.293 kl=0.0695 actFrac=0.64 gain=2.00 time=2480s
+[Epoch 30/140] ret=3461.7 len=200.0 pi_loss=-0.167 vf_loss=1.215 ent=-0.297 kl=0.0411 actFrac=0.55 gain=2.00 time=2561s
+  [Eval] epoch=30 holdSR=0.0% (instSR=0.0%, n=10)
+[Epoch 31/140] ret=3633.6 len=200.0 pi_loss=-0.159 vf_loss=0.602 ent=-0.295 kl=0.0386 actFrac=0.46 gain=2.00 time=2711s
+[Epoch 32/140] ret=3937.9 len=195.7 pi_loss=0.293 vf_loss=5.331 ent=-0.281 kl=0.0533 actFrac=0.64 gain=2.00 time=2783s
+[Epoch 33/140] ret=3686.4 len=200.0 pi_loss=0.054 vf_loss=0.828 ent=-0.257 kl=0.0459 actFrac=0.60 gain=2.00 time=2860s
+[Epoch 34/140] ret=2967.7 len=176.8 pi_loss=0.103 vf_loss=1.639 ent=-0.209 kl=0.0468 actFrac=0.46 gain=2.00 time=2942s
+[Epoch 35/140] ret=3291.3 len=191.6 pi_loss=-0.302 vf_loss=2.208 ent=-0.208 kl=0.0188 actFrac=0.56 gain=2.00 time=3022s
+[Epoch 36/140] ret=3203.7 len=184.1 pi_loss=0.131 vf_loss=4.408 ent=-0.181 kl=0.0368 actFrac=0.53 gain=2.00 time=3101s
+[Epoch 37/140] ret=2782.5 len=165.5 pi_loss=0.094 vf_loss=4.199 ent=-0.213 kl=0.0303 actFrac=0.55 gain=2.00 time=3185s
+[Epoch 38/140] ret=3579.6 len=186.5 pi_loss=-0.041 vf_loss=0.675 ent=-0.174 kl=0.0346 actFrac=0.62 gain=2.00 time=3257s
+[Epoch 39/140] ret=3839.0 len=200.0 pi_loss=0.091 vf_loss=3.050 ent=-0.163 kl=0.0442 actFrac=0.67 gain=2.00 time=3334s
+[Epoch 40/140] ret=3197.8 len=183.2 pi_loss=0.006 vf_loss=1.952 ent=-0.162 kl=0.0723 actFrac=0.49 gain=2.00 time=3423s
+  [Eval] epoch=40 holdSR=0.0% (instSR=0.0%, n=10)
+[Epoch 41/140] ret=3390.8 len=185.6 pi_loss=0.321 vf_loss=6.955 ent=-0.141 kl=0.0346 actFrac=0.56 gain=2.00 time=3572s
+[Epoch 42/140] ret=3401.8 len=192.4 pi_loss=-0.244 vf_loss=2.012 ent=-0.139 kl=0.0288 actFrac=0.52 gain=2.00 time=3662s
+[Epoch 43/140] ret=2156.6 len=146.6 pi_loss=0.111 vf_loss=4.293 ent=-0.133 kl=0.0452 actFrac=0.39 gain=2.00 time=3745s
+[Epoch 44/140] ret=3058.0 len=181.6 pi_loss=-0.437 vf_loss=1.427 ent=-0.195 kl=0.0341 actFrac=0.47 gain=2.00 time=3824s
+[Epoch 45/140] ret=3163.0 len=153.5 pi_loss=-0.184 vf_loss=2.775 ent=-0.160 kl=0.0280 actFrac=0.62 gain=2.00 time=3902s
+[Epoch 46/140] ret=3069.6 len=154.1 pi_loss=-0.011 vf_loss=3.276 ent=-0.173 kl=0.0369 actFrac=0.69 gain=2.00 time=3978s
+[Epoch 47/140] ret=3449.0 len=167.4 pi_loss=-0.017 vf_loss=2.637 ent=-0.169 kl=0.0454 actFrac=0.63 gain=2.00 time=4064s
+[Epoch 48/140] ret=3049.8 len=185.9 pi_loss=0.193 vf_loss=2.269 ent=-0.126 kl=0.1098 actFrac=0.52 gain=2.00 time=4148s
+[Epoch 49/140] ret=3741.7 len=200.0 pi_loss=-0.116 vf_loss=2.277 ent=-0.129 kl=0.0390 actFrac=0.65 gain=2.00 time=4235s
+[Epoch 50/140] ret=2862.0 len=161.6 pi_loss=0.171 vf_loss=5.560 ent=-0.145 kl=0.0608 actFrac=0.42 gain=2.00 time=4315s
+  [Eval] epoch=50 holdSR=0.0% (instSR=0.0%, n=10)
+[Epoch 51/140] ret=3215.6 len=183.3 pi_loss=-0.134 vf_loss=1.270 ent=-0.165 kl=0.0492 actFrac=0.52 gain=2.00 time=4476s
+[Epoch 52/140] ret=3434.5 len=200.0 pi_loss=-0.048 vf_loss=2.128 ent=-0.167 kl=0.0414 actFrac=0.65 gain=2.00 time=4562s
+[Epoch 53/140] ret=3130.2 len=181.5 pi_loss=-0.227 vf_loss=1.830 ent=-0.158 kl=0.0494 actFrac=0.59 gain=2.00 time=4645s
+[Epoch 54/140] ret=3371.5 len=160.3 pi_loss=-0.083 vf_loss=2.837 ent=-0.085 kl=0.0392 actFrac=0.70 gain=2.00 time=4726s
+[Epoch 55/140] ret=3800.2 len=200.0 pi_loss=0.114 vf_loss=4.482 ent=-0.070 kl=0.0491 actFrac=0.67 gain=2.00 time=4804s
+[Epoch 56/140] ret=2404.7 len=184.0 pi_loss=0.355 vf_loss=8.247 ent=-0.058 kl=0.0594 actFrac=0.45 gain=2.00 time=4886s
+[Epoch 57/140] ret=3729.4 len=193.5 pi_loss=-0.134 vf_loss=2.037 ent=-0.054 kl=0.2117 actFrac=0.57 gain=2.00 time=4958s
+[Epoch 58/140] ret=3273.9 len=175.4 pi_loss=-0.164 vf_loss=1.836 ent=-0.019 kl=0.0517 actFrac=0.61 gain=2.00 time=5036s
+[Epoch 59/140] ret=2924.5 len=183.2 pi_loss=-0.213 vf_loss=1.676 ent=-0.017 kl=0.0156 actFrac=0.49 gain=2.00 time=5121s
+[Epoch 60/140] ret=2907.1 len=182.3 pi_loss=-0.069 vf_loss=0.800 ent=-0.013 kl=0.0514 actFrac=0.59 gain=2.00 time=5208s
+  [Eval] epoch=60 holdSR=0.0% (instSR=0.0%, n=10)
+[Epoch 61/140] ret=2805.7 len=148.3 pi_loss=0.042 vf_loss=9.281 ent=-0.028 kl=0.0473 actFrac=0.58 gain=2.00 time=5358s
+[Epoch 62/140] ret=3083.7 len=200.0 pi_loss=-0.151 vf_loss=0.608 ent=-0.059 kl=0.0291 actFrac=0.53 gain=2.00 time=5433s
+[Epoch 63/140] ret=2836.2 len=144.9 pi_loss=-0.188 vf_loss=2.358 ent=-0.071 kl=0.0700 actFrac=0.58 gain=2.00 time=5510s
+[Epoch 64/140] ret=2761.4 len=152.7 pi_loss=-0.175 vf_loss=6.581 ent=-0.046 kl=0.0513 actFrac=0.54 gain=2.00 time=5593s
+[Epoch 65/140] ret=3144.2 len=167.6 pi_loss=-0.266 vf_loss=3.320 ent=-0.072 kl=0.0355 actFrac=0.54 gain=2.00 time=5666s
+[Epoch 66/140] ret=3044.2 len=169.5 pi_loss=0.024 vf_loss=6.547 ent=-0.065 kl=0.0329 actFrac=0.61 gain=2.00 time=5739s
+[Epoch 67/140] ret=3394.9 len=193.3 pi_loss=-0.178 vf_loss=1.128 ent=-0.055 kl=0.0325 actFrac=0.56 gain=2.00 time=5822s
+[Epoch 68/140] ret=3525.5 len=176.3 pi_loss=0.029 vf_loss=6.568 ent=-0.036 kl=0.0309 actFrac=0.62 gain=2.00 time=5904s
+[Epoch 69/140] ret=2460.3 len=152.0 pi_loss=-0.118 vf_loss=2.905 ent=-0.020 kl=0.0539 actFrac=0.52 gain=2.00 time=5991s
+[Epoch 70/140] ret=2352.3 len=139.9 pi_loss=0.112 vf_loss=4.331 ent=0.014 kl=0.0674 actFrac=0.49 gain=2.00 time=6075s
+  [Eval] epoch=70 holdSR=0.0% (instSR=0.0%, n=10)
+[Epoch 71/140] ret=3325.3 len=200.0 pi_loss=-0.361 vf_loss=1.174 ent=0.025 kl=0.0282 actFrac=0.45 gain=2.00 time=6228s
+[Epoch 72/140] ret=3828.9 len=181.7 pi_loss=-0.046 vf_loss=2.558 ent=0.030 kl=0.0303 actFrac=0.70 gain=2.00 time=6302s
+[Epoch 73/140] ret=2570.1 len=149.8 pi_loss=-0.235 vf_loss=3.699 ent=0.016 kl=0.0306 actFrac=0.66 gain=2.00 time=6396s
+[Epoch 74/140] ret=3117.7 len=199.0 pi_loss=-0.380 vf_loss=0.763 ent=0.051 kl=0.0496 actFrac=0.38 gain=2.00 time=6484s
+[Epoch 75/140] ret=3718.9 len=200.0 pi_loss=-0.244 vf_loss=0.552 ent=0.040 kl=0.0263 actFrac=0.53 gain=2.00 time=6569s
+[Epoch 76/140] ret=3688.6 len=179.9 pi_loss=-0.021 vf_loss=6.423 ent=0.055 kl=0.0626 actFrac=0.72 gain=2.00 time=6645s
+[Epoch 77/140] ret=3068.6 len=155.8 pi_loss=0.403 vf_loss=4.407 ent=0.046 kl=0.1415 actFrac=0.68 gain=2.00 time=6730s
+[Epoch 78/140] ret=2808.0 len=200.0 pi_loss=0.086 vf_loss=1.092 ent=0.083 kl=0.0516 actFrac=0.33 gain=2.00 time=6809s
+[Epoch 79/140] ret=3246.6 len=167.9 pi_loss=-0.064 vf_loss=4.204 ent=0.097 kl=0.1051 actFrac=0.71 gain=2.00 time=6890s
+[Epoch 80/140] ret=3149.8 len=183.2 pi_loss=0.047 vf_loss=0.737 ent=0.117 kl=0.0771 actFrac=0.50 gain=2.00 time=6980s
+  [Eval] epoch=80 holdSR=0.0% (instSR=0.0%, n=10)
+[Epoch 81/140] ret=2887.9 len=155.6 pi_loss=0.284 vf_loss=6.472 ent=0.145 kl=0.0306 actFrac=0.61 gain=2.00 time=7134s
+[Epoch 82/140] ret=3126.9 len=185.5 pi_loss=-0.454 vf_loss=0.702 ent=0.155 kl=0.0212 actFrac=0.48 gain=2.00 time=7210s
+[Epoch 83/140] ret=2033.5 len=154.2 pi_loss=-0.519 vf_loss=0.966 ent=0.170 kl=0.0457 actFrac=0.36 gain=2.00 time=7297s
+[Epoch 84/140] ret=2769.9 len=167.6 pi_loss=0.080 vf_loss=3.404 ent=0.184 kl=0.0458 actFrac=0.36 gain=2.00 time=7382s
+[Epoch 85/140] ret=2839.6 len=166.6 pi_loss=-0.074 vf_loss=1.312 ent=0.183 kl=0.0415 actFrac=0.53 gain=2.00 time=7473s
+[Epoch 86/140] ret=3183.9 len=165.5 pi_loss=-0.205 vf_loss=0.602 ent=0.225 kl=0.0338 actFrac=0.72 gain=2.00 time=7554s
+[Epoch 87/140] ret=4106.9 len=185.8 pi_loss=-0.074 vf_loss=3.166 ent=0.222 kl=0.1834 actFrac=0.79 gain=2.00 time=7627s
+[Epoch 88/140] ret=2183.5 len=153.2 pi_loss=-0.145 vf_loss=3.628 ent=0.263 kl=0.0615 actFrac=0.44 gain=2.00 time=7733s
+[Epoch 89/140] ret=3386.5 len=181.1 pi_loss=-0.056 vf_loss=1.673 ent=0.285 kl=0.0461 actFrac=0.42 gain=2.00 time=7815s
+[Epoch 90/140] ret=3634.4 len=200.0 pi_loss=-0.252 vf_loss=0.788 ent=0.249 kl=0.0264 actFrac=0.56 gain=2.00 time=7886s
+  [Eval] epoch=90 holdSR=0.0% (instSR=0.0%, n=10)
+[Epoch 91/140] ret=3464.1 len=181.6 pi_loss=-0.164 vf_loss=3.709 ent=0.259 kl=0.0327 actFrac=0.54 gain=2.00 time=8046s
+[Epoch 92/140] ret=2691.8 len=183.6 pi_loss=-0.231 vf_loss=3.368 ent=0.224 kl=0.0283 actFrac=0.45 gain=2.00 time=8125s
+[Epoch 93/140] ret=3185.4 len=182.1 pi_loss=-0.052 vf_loss=3.968 ent=0.229 kl=0.0463 actFrac=0.53 gain=2.00 time=8197s
+[Epoch 94/140] ret=2676.6 len=181.7 pi_loss=-0.488 vf_loss=1.364 ent=0.199 kl=0.0481 actFrac=0.40 gain=2.00 time=8277s
+[Epoch 95/140] ret=2808.0 len=158.6 pi_loss=0.093 vf_loss=6.325 ent=0.229 kl=0.0845 actFrac=0.55 gain=2.00 time=8357s
+[Epoch 96/140] ret=3590.9 len=200.0 pi_loss=-0.250 vf_loss=0.800 ent=0.249 kl=0.0326 actFrac=0.50 gain=2.00 time=8435s
+[Epoch 97/140] ret=2640.8 len=181.5 pi_loss=0.037 vf_loss=4.091 ent=0.255 kl=0.1362 actFrac=0.43 gain=2.00 time=8514s
+[Epoch 98/140] ret=2301.8 len=145.8 pi_loss=-0.003 vf_loss=6.200 ent=0.268 kl=0.1025 actFrac=0.49 gain=2.00 time=8585s
+[Epoch 99/140] ret=3003.2 len=184.1 pi_loss=0.058 vf_loss=2.300 ent=0.260 kl=0.0292 actFrac=0.48 gain=2.00 time=8665s
+[Epoch 100/140] ret=2802.4 len=188.5 pi_loss=-0.394 vf_loss=1.381 ent=0.234 kl=0.0331 actFrac=0.54 gain=2.00 time=8758s
+  [Eval] epoch=100 holdSR=0.0% (instSR=0.0%, n=10)
+[Epoch 101/140] ret=3275.2 len=186.6 pi_loss=-0.013 vf_loss=1.380 ent=0.221 kl=0.0684 actFrac=0.50 gain=2.00 time=8928s
+[Epoch 102/140] ret=2438.8 len=167.3 pi_loss=-0.044 vf_loss=2.076 ent=0.220 kl=0.0539 actFrac=0.35 gain=2.00 time=9010s
+[Epoch 103/140] ret=2324.6 len=182.4 pi_loss=-0.621 vf_loss=0.468 ent=0.180 kl=0.0645 actFrac=0.34 gain=2.00 time=9084s
+[Epoch 104/140] ret=3773.5 len=200.0 pi_loss=-0.164 vf_loss=0.970 ent=0.165 kl=0.0337 actFrac=0.59 gain=2.00 time=9166s
+[Epoch 105/140] ret=3514.7 len=200.0 pi_loss=-0.345 vf_loss=0.981 ent=0.145 kl=0.0415 actFrac=0.42 gain=2.00 time=9239s
+[Epoch 106/140] ret=1963.6 len=121.1 pi_loss=0.038 vf_loss=8.130 ent=0.195 kl=0.0482 actFrac=0.53 gain=2.00 time=9323s
+[Epoch 107/140] ret=2367.1 len=165.7 pi_loss=-0.329 vf_loss=0.794 ent=0.194 kl=0.0477 actFrac=0.45 gain=2.00 time=9406s
+[Epoch 108/140] ret=3934.9 len=186.4 pi_loss=-0.105 vf_loss=1.252 ent=0.184 kl=0.0365 actFrac=0.66 gain=2.00 time=9482s
+[Epoch 109/140] ret=3349.9 len=200.0 pi_loss=0.208 vf_loss=1.033 ent=0.196 kl=0.0469 actFrac=0.36 gain=2.00 time=9559s
+[Epoch 110/140] ret=3590.2 len=200.0 pi_loss=0.105 vf_loss=4.136 ent=0.211 kl=0.0621 actFrac=0.51 gain=2.00 time=9637s
+  [Eval] epoch=110 holdSR=0.0% (instSR=0.0%, n=10)
+[Epoch 111/140] ret=2782.2 len=163.1 pi_loss=0.067 vf_loss=2.594 ent=0.242 kl=0.0536 actFrac=0.48 gain=2.00 time=9787s
+[Epoch 112/140] ret=3069.5 len=187.5 pi_loss=-0.266 vf_loss=1.077 ent=0.246 kl=0.0175 actFrac=0.43 gain=2.00 time=9866s
+[Epoch 113/140] ret=2909.6 len=181.6 pi_loss=-0.145 vf_loss=1.392 ent=0.226 kl=0.0363 actFrac=0.50 gain=2.00 time=9943s
+[Epoch 114/140] ret=2879.1 len=166.2 pi_loss=0.681 vf_loss=5.397 ent=0.199 kl=0.1581 actFrac=0.47 gain=2.00 time=10018s
+[Epoch 115/140] ret=3466.7 len=192.1 pi_loss=0.061 vf_loss=3.086 ent=0.188 kl=0.0418 actFrac=0.64 gain=2.00 time=10094s
+[Epoch 116/140] ret=2872.0 len=189.3 pi_loss=0.003 vf_loss=1.208 ent=0.184 kl=0.0372 actFrac=0.55 gain=2.00 time=10171s
+[Epoch 117/140] ret=3306.3 len=165.8 pi_loss=-0.013 vf_loss=4.944 ent=0.174 kl=0.1268 actFrac=0.62 gain=2.00 time=10243s
+[Epoch 118/140] ret=3655.2 len=200.0 pi_loss=0.142 vf_loss=1.466 ent=0.225 kl=0.0930 actFrac=0.56 gain=2.00 time=10329s
+[Epoch 119/140] ret=3454.0 len=182.8 pi_loss=0.028 vf_loss=4.137 ent=0.243 kl=0.0313 actFrac=0.58 gain=2.00 time=10410s
+[Epoch 120/140] ret=3185.0 len=200.0 pi_loss=-0.094 vf_loss=4.300 ent=0.243 kl=0.0259 actFrac=0.55 gain=2.00 time=10493s
+  [Eval] epoch=120 holdSR=0.0% (instSR=0.0%, n=10)
+[Epoch 121/140] ret=2528.8 len=167.9 pi_loss=-0.030 vf_loss=0.963 ent=0.238 kl=0.1012 actFrac=0.39 gain=2.00 time=10650s
+[Epoch 122/140] ret=3978.5 len=190.1 pi_loss=-0.310 vf_loss=0.508 ent=0.211 kl=0.0162 actFrac=0.69 gain=2.00 time=10729s
+[Epoch 123/140] ret=3256.3 len=200.0 pi_loss=-0.489 vf_loss=0.684 ent=0.182 kl=0.0253 actFrac=0.44 gain=2.00 time=10817s
+[Epoch 124/140] ret=2527.5 len=131.8 pi_loss=-0.100 vf_loss=4.500 ent=0.191 kl=0.0751 actFrac=0.65 gain=2.00 time=10898s
+[Epoch 125/140] ret=3742.7 len=183.5 pi_loss=0.129 vf_loss=1.955 ent=0.203 kl=0.1550 actFrac=0.69 gain=2.00 time=10970s
+[Epoch 126/140] ret=2938.6 len=155.5 pi_loss=-0.101 vf_loss=2.467 ent=0.182 kl=0.0316 actFrac=0.66 gain=2.00 time=11045s
+[Epoch 127/140] ret=3026.3 len=164.7 pi_loss=0.377 vf_loss=11.680 ent=0.233 kl=0.0367 actFrac=0.60 gain=2.00 time=11119s
+[Epoch 128/140] ret=3039.6 len=142.0 pi_loss=0.020 vf_loss=4.691 ent=0.248 kl=0.1111 actFrac=0.76 gain=2.00 time=11194s
+[Epoch 129/140] ret=3453.0 len=171.6 pi_loss=-0.032 vf_loss=6.275 ent=0.258 kl=0.0243 actFrac=0.67 gain=2.00 time=11276s
+[Epoch 130/140] ret=3887.9 len=186.4 pi_loss=0.015 vf_loss=2.160 ent=0.245 kl=0.0222 actFrac=0.67 gain=2.00 time=11353s
+  [Eval] epoch=130 holdSR=0.0% (instSR=0.0%, n=10)
+[Epoch 131/140] ret=3800.6 len=200.0 pi_loss=-0.288 vf_loss=0.455 ent=0.214 kl=0.0634 actFrac=0.62 gain=2.00 time=11503s
+[Epoch 132/140] ret=3468.1 len=182.4 pi_loss=-0.167 vf_loss=2.112 ent=0.204 kl=0.0289 actFrac=0.66 gain=2.00 time=11579s
+[Epoch 133/140] ret=2615.8 len=159.2 pi_loss=0.018 vf_loss=3.289 ent=0.242 kl=0.1188 actFrac=0.48 gain=2.00 time=11655s
+[Epoch 134/140] ret=3117.1 len=189.9 pi_loss=0.279 vf_loss=9.236 ent=0.267 kl=0.0291 actFrac=0.50 gain=2.00 time=11742s
+[Epoch 135/140] ret=2961.1 len=166.6 pi_loss=0.080 vf_loss=3.268 ent=0.242 kl=0.0505 actFrac=0.61 gain=2.00 time=11816s
+[Epoch 136/140] ret=2336.5 len=155.9 pi_loss=0.359 vf_loss=3.979 ent=0.240 kl=0.1308 actFrac=0.33 gain=2.00 time=11894s
+[Epoch 137/140] ret=2502.3 len=186.1 pi_loss=-0.323 vf_loss=0.528 ent=0.264 kl=0.0395 actFrac=0.40 gain=2.00 time=11967s
+[Epoch 138/140] ret=3106.1 len=173.5 pi_loss=-0.289 vf_loss=2.257 ent=0.283 kl=0.0275 actFrac=0.53 gain=2.00 time=12041s
+[Epoch 139/140] ret=2992.2 len=173.3 pi_loss=-0.364 vf_loss=2.204 ent=0.292 kl=0.0336 actFrac=0.58 gain=2.00 time=12120s
+[Epoch 140/140] ret=2642.3 len=169.6 pi_loss=-0.183 vf_loss=2.606 ent=0.276 kl=0.0181 actFrac=0.51 gain=2.00 time=12202s
+  [Eval] epoch=140 holdSR=0.0% (instSR=0.0%, n=10)
+  Saved final checkpoint
+[PPO-Quad] Training complete! Total time: 12274s

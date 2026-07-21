@@ -1,57 +1,24 @@
-# SpaceRobotEnv
+# SpaceRobot Stage-1 双侧臂对接主线
 
-> Note: our repo can be found in the OpenAI Gym Documentation now. Please see [SpaceRobotEnv](https://www.gymlibrary.dev/environments/third_party_environments/#spacerobotenv).    
+本仓库当前收束为一条论文主线：**面向自由漂浮空间机器人双侧臂协同对接的 GJM 先验引导多智能体强化学习方法**。目标期刊为《宇航学报》。
 
-**SpaceRobotEnv** is an open-sourced environments for trajectory planning of free-floating space robots.
-Different from the traditional robot, the free-floating space robot is a dynamic coupling system because of the non-actuated base, as shown in the figure below. 
-Therefore, model-based trajectory planning methods encounter many dif- ficulties in modeling and computing. 
+> 原始 `SpaceRobotEnv` 是自由漂浮空间机器人 Gym/MuJoCo 环境。本项目在其基础上扩展了四臂平台、双侧臂对接任务、GJM 物理先验和 MARL-SAC 训练框架。
 
+## 当前论文主线
 
-Accordingly, the researches focus on how to utilize the model-free methods, like reinforcement learning algorithms, to obtain the trajectory directly. 
-However, reaching high-level planning accuracy, bimanual coordination and end-to-end control remains an open challenge for space robotics researchers.
-To better help the community study this problem, SpaceRobotEnv are developed with the following key features:
-* **Real Space Environment**: we construct environments similar to the space. The free-floating space robot is located in a low-gravity condition.
-* **Dynamic coupling control**: Compared with robots on the ground, the torques of joints have a significant impact on the posture of the base. The movement of the base makes a disturbance on the positions of end-effectors, thus leading to a more complex trajectory planning task. 
-* **Image input**: We provide the ability to use images as observations. And we also demonstrates our environment is effective, please see [our paper](https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=9550509).   
+- **任务对象**：四臂平台上的双侧臂对接阶段任务。
+- **工作臂**：arm0 和 arm1 两条侧臂。
+- **锁定臂**：arm2 和 arm3 顶部两臂保留在 MuJoCo XML 中，但在 Stage 1 训练中锁定。
+- **核心问题**：自由漂浮基座-机械臂耦合条件下，GJM prior 能否提升 MARL 的学习效率、姿态对准稳定性和对接成功率。
+- **论文方案**：见 `docs/stage1_mainline_plan.md`。
 
-- **Quick Demos**
+## 为什么 XML 仍保留四臂
 
-[Paper link](https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=9636681)
-<div align=center>
-<img src="SpaceRobotEnv/images/ral.gif" align="center" width="600"/>
-</div> 
-
-[Paper link](https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=9636681)
-<div align=center>
-<img src="SpaceRobotEnv/images/iros.gif" align="center" width="600"/>
-</div>
-
-[Paper link](https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=9550509)
-<div align=center>
-<img src="SpaceRobotEnv/images/ccc.png" align="center" width="600"/>
-</div>  
-
-Environments of this repo are as follows:
-* **SpaceRobotState-v0**
-    * State vector contains the angular positions and velocities of joints, the positions and velocities of end-effectors and the positions of goals. The core goal is to make the end-effector reach the goal randomly selected within a large space. 
-* **SpaceRobotCost-v0**
-    * The task is to make the end-effector reach a random goal while avoiding obvious movement of the base, especially for its orientation. Because the rotation of the base will cause the interruption of communication with the earth. 
-* **SpaceRobotImage-v0**
-    * State vector only contains images information. The core goal is the same as that of the `SpaceRobotState-v0` environment.
-* **SpaceRobotDualArm-v0**
-    * The free floating space robot owns two robotic arms which are attached with the base. That means two end-effectors are corresponding to two goal positions. 
-    When two end-effectors reach the goals together, the task is finished. 
-* **SpaceRobotReorientation-v0**
-    * The free floating space robot owns two robotic arms which are attached with the base. The inital orientation of the base is sampled randomly in each episode. 
-    When two arms help the base to reach the target orientation, the task is finished.     
-* **SpaceRobotPointCloud-v0**
-    * State vector contains the point colouds information. The core goal is the same as that of the `SpaceRobotState-v0` environment.
+训练模型仍使用 `SpaceRobotEnv/assets/spacerobot/spacerobot_quadarm.xml`。顶部两臂不从训练 XML 删除，因为删除会改变整星惯量和自由漂浮耦合背景。当前代码在动作、prior 和 reward 中锁定顶臂，只评价双侧臂对接表现。论文中应表述为“四臂平台上的双侧臂对接 Stage 1”。
 
 ## 环境配置
 
 本项目使用定制虚拟环境，基于 Isaac Sim 自带的 Python 3.11 + MuJoCo 2.1。
-
-### 环境位置
 
 | 组件 | 路径 |
 |------|------|
@@ -60,177 +27,69 @@ Environments of this repo are as follows:
 | 一键激活脚本 | `/workspace/backup/activate_spacerobot.sh` |
 | 项目源码 | `/workspace/backup/spacerobot` |
 
-### 激活环境
+激活环境：
 
 ```bash
 source /workspace/backup/activate_spacerobot.sh
 ```
 
-该脚本会自动设置：
-- `LD_LIBRARY_PATH`：包含 Isaac Sim Python 库和 MuJoCo 动态库
-- `MUJOCO_PY_MUJOCO_PATH`：指向 MuJoCo 安装目录
-- `MUJOCO_GL=osmesa`：使用 OSMesa 渲染后端（无显示器）
-- 激活虚拟环境
-
-⚠️ **重要**：请务必使用 `source` 而非 `cd` 进入，否则环境变量不会正确设置。
-
-### 验证环境
+安装项目：
 
 ```bash
-source /workspace/backup/activate_spacerobot.sh
-python3 -c "import torch; print(torch.__version__)"    # 2.6.0+cu124
-python3 -c "import gym; print(gym.__version__)"          # 0.21.0
-python3 -c "import mujoco_py; print('mujoco_py OK')"    # OK
-```
-
-### 安装 SpaceRobotEnv
-
-```bash
-source /workspace/backup/activate_spacerobot.sh
 cd /workspace/backup/spacerobot
 pip install -e .
 ```
 
-### 运行实验
+## 主训练入口
+
+主入口：
 
 ```bash
-# M1: 纯RL基线
-bash run_experiments.sh
-
-# 或手动启动
-source /workspace/backup/activate_spacerobot.sh
-cd /workspace/backup/spacerobot
-python RL_algorithms/Torch/MARL_SAC/sac_quad.py --env SpaceRobotCaptureRepair-v0 --task-mode capture_repair --no-prior --assignment none --epochs 50 --log-dir runs/M1_baseline
+RL_algorithms/Torch/MARL_SAC/sac_quad.py
 ```
 
-### TensorBoard 可视化
+核心文件：
+
+- `SpaceRobotEnv/envs/SpaceRobotQuadArm.py`：Stage 1 双侧臂对接环境与 reward。
+- `RL_algorithms/Torch/MARL_SAC/core_quad.py`：8-agent actor + shared critic 网络。
+- `RL_algorithms/Torch/MARL_SAC/sac_quad.py`：MARL-SAC 训练入口。
+- `utils/quad_arm_gjm_prior.py`：GJM 物理先验。
+- `utils/training_logger.py`：实验日志记录。
+
+## 推荐运行方式
+
+先跑静态回归测试：
 
 ```bash
-source /workspace/backup/activate_spacerobot.sh
-tensorboard --logdir runs/ --port 6006
+python -m pytest test_stage1_mainline_static.py -q
 ```
 
----
-
-## Installation
-
-Our environment is built on the [Mujoco Simulation](https://github.com/deepmind/mujoco). So before using our repo, please make sure you install the [Mujoco](https://github.com/deepmind/mujoco) platform.
-Additionally, our framework is based on the [Gym](https://github.com/openai/gym).
-Details regarding installation of Gym can be found [here](https://github.com/openai/gym).
-
-After you finish the installation of the Mujoco and Gym and test some toy examples using them, you can install this repo from the source code:
+Smoke test：
 
 ```bash
-pip install -e .
+bash run_stage1_smoke.sh
 ```
 
-## Quick Start
+纯 MARL 基线：
 
-We provide a Gym-Like API that allows us to get interacting information. `test_env.py` shows a toy example to verify the environments.
-As you can see, A Gym-Like API makes some popular RL-based algorithm repos, like [Stable Baselines3](https://github.com/DLR-RM/stable-baselines3), easily implemented in our environments.
-```python
-import gym
-
-import SpaceRobotEnv
-import numpy as np
-
-env = gym.make("SpaceRobotState-v0")
-
-dim_u = env.action_space.shape[0]
-print(dim_u)
-dim_o = env.observation_space["observation"].shape[0]
-print(dim_o)
-
-
-observation = env.reset()
-max_action = env.action_space.high
-print("max_action:", max_action)
-print("mmin_action", env.action_space.low)
-for e_step in range(20):
-    observation = env.reset()
-    for i_step in range(50):
-        env.render()
-        action = np.random.uniform(low=-1.0, high=1.0, size=(dim_u,))
-        observation, reward, done, info = env.step(max_action * action)
-
-env.close()
+```bash
+bash run_stage1_baseline.sh
 ```
 
-## Introduction of free-floating space robot
+GJM prior + MARL：
 
-The free-floating space robot contains two parts, a robotic arm and a base satellite. The robot arm is rigidly connected with the base, and the whole space robot remains in a low-gravity condition.
-The 6-DoF UR5 model is chosen as the robot arm, and to simplify, we considered the base as a cubic structure. The specific structure is shown as follows.
-
-<div align=center>
-<img src="SpaceRobotEnv/images/robot.png" align="center" width="600"/>
-</div> 
-
-
-## Future plan
-
-
-### Tasks under development:  
-  - [x] Point cloud inputs
-  - [ ] Add new torque controllers, like impedance controller.
-  - [ ] Bulid new environments
-
-### Algorithms:
-  - [x] PPO
-  - [ ] TRPO
-  - [x] DDPG
-  - [ ] TD3
-  - [x] SAC
-  - [ ] HER
-  - [ ] [HDO](https://ieeexplore.ieee.org/abstract/document/9718193)
-
-## Citing SpaceRobotEnv
-
-If you find SpaceRobotEnv useful, please cite our recent work in your publications. 
-
+```bash
+bash run_stage1_prior.sh
 ```
-@article{wang2022collision,
-  title={Collision-Free Trajectory Planning for a 6-DoF Free-Floating Space Robot via Hierarchical Decoupling Optimization},
-  author={Wang, Shengjie and Cao, Yuxue and Zheng, Xiang and Zhang, Tao},
-  journal={IEEE Robotics and Automation Letters},
-  volume={7},
-  number={2},
-  pages={4953--4960},
-  year={2022},
-  publisher={IEEE}
-}
 
-@inproceedings{wang2021multi,
-  title={A Multi-Target Trajectory Planning of a 6-DoF Free-Floating Space Robot via Reinforcement Learning},
-  author={Wang, Shengjie and Zheng, Xiang and Cao, Yuxue and Zhang, Tao},
-  booktitle={2021 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
-  pages={3724--3730},
-  organization={IEEE}
-}
+## 实验原则
 
-@inproceedings{wang2021end,
-  title={An End-to-End Trajectory Planning Strategy for Free-floating Space Robots},
-  author={Wang, Shengjie and Cao, Yuxue and Zheng, Xiang and Zhang, Tao},
-  booktitle={2021 40th Chinese Control Conference (CCC)},
-  pages={4236--4241},
-  year={2021},
-  organization={IEEE}
-}
+1. 在并行采样逻辑彻底统一前，默认使用 `--n-envs 1`。
+2. 当前主线使用固定混合权重：`--rl-weight-growth 1.0`。
+3. 不再把 `SpaceRobotCaptureRepair-v0` 作为当前论文主结果。
+4. reward、d0/d1、e0/e1、success rate 必须同时报告，不能只看 return。
+5. 单 seed 只用于调试，正式结论至少 3 seed。
 
-@article{cao2022reinforcement,
-  title={Reinforcement Learning with Prior Policy Guidance for Motion Planning of Dual-Arm Free-Floating Space Robot},
-  author={Cao, Yuxue and Wang, Shengjie and Zheng, Xiang and Ma, Wenke and Xie, Xinru and Liu, Lei},
-  journal={arXiv preprint arXiv:2209.01434},
-  year={2022}
-}
+## 历史资料
 
-```  
-  
-## The Team
-
-SpaceRobotEnv is a project maintained by 
-[Shengjie Wang](https://github.com/Shengjie-bob), [Xiang Zheng](https://github.com/x-zheng16), [Yuxue Cao](https://github.com/ShenGe123000) , [Fengbo Lan](https://github.com/lanrobot) at Tsinghua University. Also thanks a lot for the great contribution from [Tosin](https://github.com/tohsin)  .
-
-
-## License
-
-SpaceRobotEnv has an Apache license, as found in the [LICENSE](LICENSE) file.
+原始 `SpaceRobotEnv` 说明、四臂完整维修任务、旧实验脚本和外部 Agent 工具将逐步归档。当前 README 只服务 Stage 1 论文主线。

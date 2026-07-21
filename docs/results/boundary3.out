@@ -1,0 +1,16 @@
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/envs/registration.py:307: DeprecationWarning: The package name gym_robotics has been deprecated in favor of gymnasium_robotics. Please uninstall gym_robotics and install gymnasium_robotics with `pip install gymnasium_robotics`. Future releases will be maintained under the new package name gymnasium_robotics.
+  fn()
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/spaces/box.py:127: UserWarning: [33mWARN: Box bound precision lowered by casting to float32[0m
+  logger.warn(f"Box bound precision lowered by casting to {self.dtype}")
+[loaded] /workspace/backup/spacerobot/.claude/worktrees/stage1-fixed-base-reach/runs/ppo_quad/ppo_final_epoch30.pt
+  omega  deg/s       prior          ff          rl
+   0.05    2.9        0/10       10/10        0/10
+   0.10    5.7        0/10       10/10        0/10
+   0.14    8.0        0/10       10/10       10/10
+   0.16    9.2        0/10        0/10       10/10
+   0.18   10.3        0/10        0/10       10/10
+   0.20   11.5        0/10        0/10       10/10

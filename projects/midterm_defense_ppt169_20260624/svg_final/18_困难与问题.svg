@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#00529B"/>
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="42" font-weight="bold" fill="#16263F">困难与问题：主动框定为研究边界</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">04 · 困难与问题</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#00529B" stroke-width="2"/>
+  </g>
+
+  <g id="col-headers">
+    <rect x="64" y="124" width="566" height="40" fill="#FBEEEC"/>
+    <text x="88" y="151" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="20" font-weight="bold" fill="#C0392B">技术难点 / 不确定性</text>
+    <rect x="650" y="124" width="566" height="40" fill="#EAF6F2"/>
+    <text x="674" y="151" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="20" font-weight="bold" fill="#2E9E8F">应对方向</text>
+  </g>
+
+  <g id="rows">
+    <text x="88" y="210" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">① 稀疏捕获探索难 + 残差训练稳定性</text>
+    <text x="674" y="210" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">BC + 稳定化 PPO 已解，扩难工况需重调</text>
+    <line x1="64" y1="232" x2="1216" y2="232" stroke="#E3E8EF" stroke-width="1"/>
+    <text x="88" y="270" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">② 策略工况特化（250 kg 专项）</text>
+    <text x="674" y="270" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">基座质量 = 研究边界，非自变量</text>
+    <line x1="64" y1="292" x2="1216" y2="292" stroke="#E3E8EF" stroke-width="1"/>
+    <text x="88" y="330" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">③ sim-to-real 差距</text>
+    <text x="674" y="330" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">运动学代理；未建接触 / 摩擦 / 间隙 / 延迟</text>
+    <line x1="64" y1="352" x2="1216" y2="352" stroke="#E3E8EF" stroke-width="1"/>
+    <text x="88" y="390" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">④ ω 噪声模型真实性</text>
+    <text x="674" y="390" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">当前两类极端；真实为有色 / 相关 / 随几何变</text>
+    <line x1="64" y1="412" x2="1216" y2="412" stroke="#E3E8EF" stroke-width="1"/>
+    <text x="88" y="450" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">⑤ 算力受限（单核）</text>
+    <text x="674" y="450" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">蒙特卡洛 / 多种子规模受限，分阶段安排</text>
+    <line x1="64" y1="472" x2="1216" y2="472" stroke="#E3E8EF" stroke-width="1"/>
+    <text x="88" y="510" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">⑥ 半物理保真度 + 多臂工程风险</text>
+    <text x="674" y="510" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">分级验证；后段受限不动摇核心贡献</text>
+  </g>
+
+  <g id="core-message">
+    <rect x="64" y="556" width="1152" height="80" fill="#16263F"/>
+    <rect x="64" y="556" width="6" height="80" fill="#E8920C"/>
+    <text x="92" y="604" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="22" fill="#FFFFFF">每条都说成<tspan fill="#FFC061" font-weight="bold">研究的边界</tspan>而非「缺陷」—— 主动框定，免被动挨问。</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="700" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="700" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">18 / 20</text>
+  </g>
+</svg>

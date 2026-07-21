@@ -101,6 +101,26 @@ environment:
     orientation_agents: "±3.14 rad (joints 4-6)"
 
 # ============================================================================
+# Reward v8: Dense reward (Li & Chen IFAC 2025 + D'Ambrosio Aerospace 2024)
+# ============================================================================
+reward:
+  version: "v8"
+  description: "Dense per-timestep feedback replacing penalty-dominant v7"
+  weights:
+    w_dist: 5.0        # exp(-alpha_d * d), per arm, max 5.0
+    w_align: 3.0       # (1.0 - e_ori), per arm, max 3.0
+    w_vel: 0.5         # tip velocity penalty per arm
+    w_smooth: 0.05     # action smoothness
+    w_energy: 0.05     # action energy
+  alpha_d: 5.0         # distance decay coefficient
+  event_bonuses:       # halved from v7
+    enter_pos_10cm: 10      # was 20
+    enter_docking: 25        # was 50
+    hold_per_step_pos: 1     # was 2
+    hold_per_step_docking: 2.5  # was 5
+    success_hold: 50         # was 100
+
+# ============================================================================
 # 稳定性保护
 # ============================================================================
 stability:
@@ -131,6 +151,29 @@ experiments:
     prior: true
     log_dir: "runs/reach_M2_prior"
     seed: 0
+
+# ============================================================================
+# Curriculum Learning (Lagos Suarez 2025 + Li & Chen IFAC 2025)
+# ============================================================================
+curriculum:
+  enabled: true
+  description: "3-stage curriculum: fixed_base → base_constrained → docking_hold"
+  stages:
+    stage1:
+      name: "stage1_fixed_base"
+      success_mode: "fixed_base_reach"
+      epochs: 200
+      description: "Base frozen, learn position + orientation reach"
+    stage2:
+      name: "stage2_base_constrained"
+      success_mode: "base_constrained_reach"
+      epochs: 500
+      description: "Free-floating with soft base constraints"
+    stage3:
+      name: "stage3_docking_hold"
+      success_mode: "docking_hold"
+      epochs: 1000
+      description: "Full free-floating docking with hold requirement"
 
 # ============================================================================
 # 与文献对比

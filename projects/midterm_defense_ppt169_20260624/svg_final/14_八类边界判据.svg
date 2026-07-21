@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header">
+    <rect x="64" y="44" width="8" height="38" fill="#00529B"/>
+    <text x="88" y="78" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="38" font-weight="bold" fill="#16263F">判据的预测力与能力边界（八类 + E9 留出）</text>
+    <text x="1216" y="74" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#E8920C">2.4.5 · 不确定性隔离边界</text>
+    <line x1="64" y1="94" x2="1216" y2="94" stroke="#00529B" stroke-width="2"/>
+  </g>
+
+  <g id="class-table">
+    <rect x="64" y="104" width="660" height="34" fill="#16263F"/>
+    <text x="80" y="127" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">扰动类（严格同基准）</text>
+    <text x="500" y="127" text-anchor="middle" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">ff</text>
+    <text x="588" y="127" text-anchor="middle" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">rl_dr</text>
+    <text x="700" y="127" text-anchor="end" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">增益</text>
+
+    <rect x="64" y="138" width="660" height="24" fill="#EAF6F2"/>
+    <text x="80" y="156" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" font-weight="bold" fill="#2E9E8F">原则成立 · 幅值类（可被末端反馈观测）</text>
+    <g id="rows-valid">
+      <text x="80" y="186" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">自旋噪声 frac0.4</text>
+      <text x="500" y="186" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#C0392B">0</text>
+      <text x="588" y="186" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#103D73">98</text>
+      <text x="700" y="186" text-anchor="end" font-family="Consolas, monospace" font-size="18" font-weight="bold" fill="#2E9E8F">+98</text>
+      <text x="80" y="214" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">目标位姿 E3</text>
+      <text x="500" y="214" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#C0392B">13</text>
+      <text x="588" y="214" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#103D73">87</text>
+      <text x="700" y="214" text-anchor="end" font-family="Consolas, monospace" font-size="18" font-weight="bold" fill="#2E9E8F">+74pp</text>
+      <text x="80" y="242" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">目标半径 +20% E8</text>
+      <text x="500" y="242" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#C0392B">0</text>
+      <text x="588" y="242" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#103D73">100</text>
+      <text x="700" y="242" text-anchor="end" font-family="Consolas, monospace" font-size="18" font-weight="bold" fill="#2E9E8F">+100pp</text>
+      <text x="80" y="270" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">丢帧 20% E6</text>
+      <text x="500" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#C0392B">90</text>
+      <text x="588" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#103D73">100</text>
+      <text x="700" y="270" text-anchor="end" font-family="Consolas, monospace" font-size="18" fill="#7A8694">+10pp</text>
+    </g>
+
+    <rect x="64" y="284" width="660" height="24" fill="#FBEEEC"/>
+    <text x="80" y="302" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" font-weight="bold" fill="#C0392B">原则边界 · 失效 / 无增益</text>
+    <g id="rows-boundary">
+      <text x="80" y="332" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">基座惯量 ±30% E2</text>
+      <text x="500" y="332" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#7A8694">80</text>
+      <text x="588" y="332" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#7A8694">67</text>
+      <text x="700" y="332" text-anchor="end" font-family="Consolas, monospace" font-size="15" fill="#9AA6B2">≈0 (CI交叠·不显著)</text>
+      <text x="80" y="360" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">执行器 15% E5</text>
+      <text x="500" y="360" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#7A8694">100</text>
+      <text x="588" y="360" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#7A8694">80</text>
+      <text x="700" y="360" text-anchor="end" font-family="Consolas, monospace" font-size="18" font-weight="bold" fill="#C0392B">−20pp</text>
+      <text x="80" y="388" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">控制时延 E4</text>
+      <text x="500" y="388" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#7A8694">0</text>
+      <text x="588" y="388" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#7A8694">0</text>
+      <text x="700" y="388" text-anchor="end" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#9AA6B2">共享失效</text>
+      <text x="80" y="416" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">轻基座 50kg E7</text>
+      <text x="500" y="416" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#7A8694">90</text>
+      <text x="588" y="416" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#7A8694">0</text>
+      <text x="700" y="416" text-anchor="end" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#9AA6B2">250kg OOD</text>
+    </g>
+
+    <rect x="64" y="430" width="660" height="34" fill="#FBF1E0"/>
+    <rect x="64" y="430" width="6" height="34" fill="#E8920C"/>
+    <text x="80" y="453" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">🎯 感知时延 E9（留出）</text>
+    <text x="500" y="453" text-anchor="middle" font-family="Consolas, monospace" font-size="18" font-weight="bold" fill="#2E9E8F">100</text>
+    <text x="588" y="453" text-anchor="middle" font-family="Consolas, monospace" font-size="18" font-weight="bold" fill="#C0392B">0</text>
+    <text x="700" y="453" text-anchor="end" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" font-weight="bold" fill="#C0392B">反转</text>
+  </g>
+
+  <g id="three-questions">
+    <rect x="740" y="104" width="476" height="150" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <text x="764" y="138" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#16263F">判据三问（先于数据）</text>
+    <text x="764" y="172" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">① 估计量进开环前馈 vs 闭环观测？</text>
+    <text x="764" y="200" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">② 末端可观测？</text>
+    <text x="764" y="228" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">③ 主干 · 执行 · OOD？</text>
+  </g>
+
+  <g id="e9-box">
+    <rect x="740" y="266" width="476" height="198" fill="#16263F"/>
+    <rect x="740" y="266" width="6" height="198" fill="#E8920C"/>
+    <text x="768" y="302" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#FFC061">E9 留出预测（预注册 · 新数据）</text>
+    <text x="768" y="344" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#FFFFFF">感知时延 1 步 → ff <tspan font-weight="bold" fill="#9FE0C9">100</tspan> / rl_dr <tspan font-weight="bold" fill="#FF8A7A">0</tspan></text>
+    <text x="768" y="376" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#C9D8EC">CI 不交叠，n=15</text>
+    <text x="768" y="418" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#FFFFFF">推翻原预测、<tspan font-weight="bold" fill="#FFC061">收紧判据</tspan>：</text>
+    <text x="768" y="446" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#FFFFFF">残差对<tspan font-weight="bold" fill="#FF8A7A">延迟</tspan>比 ff 更脆</text>
+  </g>
+
+  <g id="authority-axis">
+    <text x="64" y="500" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#16263F">能力边界轴：不确定性隔离对什么有效</text>
+    <rect x="64" y="514" width="576" height="92" fill="#EAF6F2" stroke="#2E9E8F" stroke-width="1"/>
+    <text x="88" y="548" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="20" font-weight="bold" fill="#2E9E8F">数值同步误差 → 有效</text>
+    <text x="88" y="576" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">数值错 · 时间对：ω / 位姿 / 几何 / 丢帧</text>
+    <text x="88" y="600" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#7A8694">反馈能压住同步的数值误差</text>
+    <rect x="652" y="514" width="564" height="92" fill="#FBEEEC" stroke="#C0392B" stroke-width="1"/>
+    <text x="676" y="548" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="20" font-weight="bold" fill="#C0392B">信息延迟 → 失效</text>
+    <text x="676" y="576" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">数值对 · 时间错：控制时延 / 感知时延</text>
+    <text x="676" y="600" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#7A8694">反馈压不住延迟（dead-time，需预测器显式补）</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="638" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">判据先于数据将八类扰动二分为有效/失效并全部命中，且预测了 E9 留出工况 —— <tspan font-weight="bold" fill="#E8920C">对未见扰动具备先验预测能力</tspan>。</text>
+    <text x="1216" y="700" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">14 / 20</text>
+    <text x="64" y="700" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+  </g>
+</svg>

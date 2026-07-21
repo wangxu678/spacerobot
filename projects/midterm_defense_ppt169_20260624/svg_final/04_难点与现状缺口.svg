@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF" />
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#00529B" />
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="42" font-weight="bold" fill="#16263F">难在哪 · 别人差什么</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">01 · 三重难点 + 研究现状</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#00529B" stroke-width="2" />
+  </g>
+
+  <g id="card-d1">
+    <rect x="64" y="122" width="368" height="208" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1" />
+    <text x="88" y="160" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#00529B" font-weight="bold">难点 ①　自由漂浮</text>
+    <text x="88" y="196" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="24" font-weight="bold" fill="#16263F">基座反作用退行</text>
+    <image href="data:image/png;base64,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" x="89.4" y="212" width="277.2" height="44" />
+    <text x="88" y="300" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#C0392B">→ 固定基座 IK 失效</text>
+  </g>
+
+  <g id="card-d2">
+    <rect x="456" y="122" width="368" height="208" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1" />
+    <text x="480" y="160" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#00529B" font-weight="bold">难点 ②　目标翻滚</text>
+    <text x="480" y="196" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="24" font-weight="bold" fill="#16263F">抓取点带线速度</text>
+    <image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANcAAAAZCAYAAACin7txAAAFT0lEQVR42u1cTW6jSBT+bPkAOCMN6yHSsLd7P0jt3IAcYewbGPUJLHyDuE8wHW7gjMR+2uxZhF7XJuEGmUVeKRVS4CqnCojDk1ArNBT18773vvfqlUdPT08YZBDT4vrBEkAM4CvL08xguzGAJYA5y9Oiz3MwHtSgl4rpuH6wdv3AsdD22vWDe9cPHklRbYlD18H1g5lBYK2p3d7L6Pc//zoA8BSfL1iezhsGf09tlTWTfc3yNBngc1SJ+DxuWZ5GBtu9BRBWbhv9Rg0YQJ4mM9TWFcvTO8N99cjTcl29EP4FALA8nQrPLwBEAL7QcwWABMCG5Wkpei5H8dK1Wqe8+9mBFQvG7h+D7S4kwAIAKx6SlDECsKU/T/ZgtoFF4tH8hAAWAGZ0743+un6wBrCn5x7ImXjUx18EVIwBXAO4pGtb8+EV/f/XIx28okscfET35oPXUrKeXIl2JmMVWuc6+WJrTO8FWEvAAnmeLYAdgKyJVpOHSwBMSbedimPZA8BITGiQBXuUtHnH8vRKY0IOhHxrlONMwcWtYSlSEENt31AiQGo8WZ7uLI9N/L4SSFoEluzbjxXQlADmAO7J8K2ExM2NpInLScXKlK4f7CSLsHD9wFPJzpBl4tZpY9HCHzqkmwV54tLgmGYELAD420Kf4wZwWReWpyvXD0B92Lt+0AiWLoFF8iDRr5jyDiuVBiaSe1HNIkRED1UWkdOa0uLAf2okYmyAy4byA0Bmgz6zPC1cP5iTUWpjPCcDrAfAqssjhBIM/KC1cypMrxjJ9rlqskoAMG0CDHmUe+4W+74P0bNYi8+b1Ywqech/K8rQ6lo1UcS+AEvI2B7FAIVT3+j5/1iebt/EXDWLLUpjDCWAMmF5ej3ARjto14q1aJ34ekSqTMH1gxDAreBRRh2M+Q3A+uSxasBVsDy9VG1jXEch8Drjx6U2bUv3Q5ux1hkLnzfdpMKBFHQJ4LsGPUvapoQyiiiMd0+GuW9UsCpafWqq0KjzUHVB8TchZsgGvGh5H+19LUoJi4Zuoflp7uU62x6pACzsObBQw+b0wUUAyRpAVPVa6yOgHEQui8qcq8pKkuTRDdAB2pMZREkKI+BqAIpDuX2ZNyt6bHX6KrycTBlYZMy8UymLuH4dxzVi3HUnUMTZOSzs+IjbvqtZ9LjGmw1eS19O2U6QVVTcaLwfnRJDWATWnIoUOEU8ULnWh5aJwjMbCJklwXuFLE8TsoIOea2kpYVxqE+d7XPpVKwogst7ByALVUpJSu3VGMm2gBVXgJXxGExno/nDg4sAVEgWlNdXRR0s1AVeqpG7kAvXDxxDm+QXgsHyFPebnCNMoikJ0imFP1Ypf04Amyg+F0toh0fpUw/P+zO7tjpNCjjFeUiBl3KxWyEGa/LaK914S1JbGPUNWOcGsLGiMu8gP6M17GuZAReXmesHtw17iUsAvyQsoumdkIpQlxUamfQRWCLA8Hof7MPFYBONZzcN9GM3YMQIuLjBCl0/EJNJYlGvTGZ4Pkf0A897Mb8deeeqz8A6Fw820vkNDdcPZA8Px0rep3gzyItpbUmrp8FNnEY+5biKgX7Lyp+05k4XXOJEcZlarH7/LADbQ7/CIhNitbMFVpsA4yeIORWVgCvC64qWhybd1/2BmmpslQzAMiI6nr+kpMe17jstA2tpClg1MZhnuL8LotT8krUfV575/u6EhjDAUlCEAnYO9X06IcVTAcuO5emU5WlGGVOV2GkL4I+O6j1LE8CqAGwLeXLNdL+PXWZp4SDWrT0/QrLAy69o/SQKuJGxBMoSxpV3+KmGzcAsupP/AT5QvJhyF5Q0AAAAAElFTkSuQmCC" x="480" y="214.53" width="180" height="20.93" />
+    <text x="480" y="270" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">站点走圆弧</text>
+    <text x="480" y="300" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#C0392B">→ 纯反馈系统性滞后</text>
+  </g>
+
+  <g id="card-d3">
+    <rect x="848" y="122" width="368" height="208" fill="#16263F" />
+    <rect x="848" y="122" width="6" height="208" fill="#E8920C" />
+    <text x="880" y="160" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#E8920C" font-weight="bold">难点 ③　切入口</text>
+    
+  <g transform="translate(1150, 138) scale(1.66667)" fill="none" stroke="#E8920C" stroke-width="2">
+    <path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" />
+  </g>
+    <text x="880" y="196" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="24" font-weight="bold" fill="#FFFFFF">ω 测不准</text>
+    <text x="880" y="240" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#C9D8EC">在轨靠视觉 / 激光在线估计</text>
+    <text x="880" y="300" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#FFC061">→ 必带噪声 · 偏置 · 丢帧</text>
+  </g>
+
+  <g id="table-t1">
+    <text x="64" y="368" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#16263F">研究现状对比（T1）</text>
+    <rect x="64" y="384" width="1152" height="40" fill="#F5F7FA" />
+    <line x1="64" y1="424" x2="1216" y2="424" stroke="#00529B" stroke-width="2" />
+    <text x="80" y="411" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">工作</text>
+    <text x="300" y="411" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">先验类型</text>
+    <text x="600" y="411" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">预判目标运动</text>
+    <text x="800" y="411" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">考虑 ω 噪声</text>
+    <text x="980" y="411" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">成功判据</text>
+
+    <text x="80" y="450" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">Cao 2022</text>
+    <text x="300" y="450" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">固定基座 IK 类</text>
+    <text x="640" y="450" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#9AA6B2">✗ 否</text>
+    <text x="854" y="450" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#9AA6B2">✗ 完美</text>
+    <text x="980" y="450" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">瞬时接触</text>
+    <line x1="64" y1="466" x2="1216" y2="466" stroke="#E3E8EF" stroke-width="1" />
+
+    <text x="80" y="492" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">Wei 2025</text>
+    <text x="300" y="492" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">自由漂浮协调</text>
+    <text x="640" y="492" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#9AA6B2">△ 部分</text>
+    <text x="854" y="492" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#9AA6B2">✗ 否</text>
+    <text x="980" y="492" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">接触/夹持</text>
+    <line x1="64" y1="508" x2="1216" y2="508" stroke="#E3E8EF" stroke-width="1" />
+
+    <text x="80" y="534" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">MASR-LAPP</text>
+    <text x="300" y="534" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">多臂 PPO+PD</text>
+    <text x="640" y="534" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#9AA6B2">✗ 否</text>
+    <text x="854" y="534" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#9AA6B2">✗ 否</text>
+    <text x="980" y="534" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">激光指向</text>
+    <line x1="64" y1="550" x2="1216" y2="550" stroke="#E3E8EF" stroke-width="1" />
+
+    <rect x="64" y="550" width="1152" height="40" fill="#F5F7FA" />
+    <rect x="64" y="550" width="6" height="40" fill="#E8920C" />
+    <text x="80" y="576" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#00529B">本文</text>
+    <text x="300" y="576" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">真 GJM + 残差 RL</text>
+    <text x="640" y="576" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#2E9E8F" font-weight="bold">✓ 是 · 前馈</text>
+    <text x="854" y="576" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#2E9E8F" font-weight="bold">✓ 是 · 同噪</text>
+    <text x="980" y="576" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">持续交会</text>
+  </g>
+
+  <g id="gap-callout">
+    <rect x="64" y="606" width="1152" height="56" fill="#FBEEEC" />
+    <rect x="64" y="606" width="6" height="56" fill="#C0392B" />
+    <text x="92" y="640" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="21" fill="#16263F">研究缺口：现有研究多假设目标信息完美，鲜有将「ω 只能<tspan font-weight="bold" fill="#C0392B">带噪估计</tspan>」作为<tspan font-weight="bold" fill="#C0392B">一等评价维度</tspan>——本文据此重构鲁棒性评价并划定其边界</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="698" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="698" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">04 / 20</text>
+  </g>
+</svg>

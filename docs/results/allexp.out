@@ -1,0 +1,22 @@
+########## EXP3: 无基座扰动奖励 (w_base=0), 复用 momentum BC ##########
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/envs/registration.py:307: DeprecationWarning: The package name gym_robotics has been deprecated in favor of gymnasium_robotics. Please uninstall gym_robotics and install gymnasium_robotics with `pip install gymnasium_robotics`. Future releases will be maintained under the new package name gymnasium_robotics.
+  fn()
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[launch] ppo_quad on tumbling band omega=0.1-0.18, max_rl_scale=0.4, prior_weight=0.6
+[PPO-Quad] Device: cuda
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/spaces/box.py:127: UserWarning: [33mWARN: Box bound precision lowered by casting to float32[0m
+  logger.warn(f"Box bound precision lowered by casting to {self.dtype}")
+[PPO-Quad] BC warm-started actors from /workspace/backup/spacerobot/runs/bc_armactor.pt
+[PPO-Quad] Log dir: runs/exp3_nobase
+[PPO-Quad] Action mode: residual, prior_w=0.60→0.6, gain=2.0→None, max_rl_scale=0.40 (max RL contrib: ±0.8 rad/joint)
+[PPO-Quad] target_kl=0.100, ppo_epochs=5, entropy_coef=0.0005, log_std LR=10×
+[PPO-Quad] Action penalty λ=0.0, domain_rand=OFF, two_stage=0.2m, rollout=4envs×1000steps
+[Epoch 1/20] ret=-55.0 len=132.3 pi_loss=-1.655 vf_loss=0.038 ent=-0.515 kl=0.0580 actFrac=0.21 gain=2.00 time=149s
+[Epoch 2/20] ret=-47.2 len=120.7 pi_loss=-0.335 vf_loss=0.019 ent=-0.514 kl=0.1069 actFrac=0.19 gain=2.00 time=297s
+[Epoch 3/20] ret=-46.4 len=118.9 pi_loss=-0.286 vf_loss=0.045 ent=-0.507 kl=0.1115 actFrac=0.20 gain=2.00 time=444s
+[Epoch 4/20] ret=-50.4 len=120.9 pi_loss=-0.120 vf_loss=0.041 ent=-0.504 kl=0.0964 actFrac=0.21 gain=2.00 time=594s
+[Epoch 5/20] ret=-52.3 len=127.9 pi_loss=0.144 vf_loss=0.038 ent=-0.496 kl=0.0866 actFrac=0.21 gain=2.00 time=741s
+[Epoch 6/20] ret=-41.8 len=109.6 pi_loss=-0.281 vf_loss=0.058 ent=-0.496 kl=0.2006 actFrac=0.17 gain=2.00 time=886s

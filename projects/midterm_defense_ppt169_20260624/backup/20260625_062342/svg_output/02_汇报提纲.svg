@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header">
+    <rect x="64" y="56" width="8" height="40" fill="#00529B"/>
+    <text x="88" y="92" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="42" font-weight="bold" fill="#16263F">汇报提纲</text>
+    <text x="1216" y="84" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">CONTENTS</text>
+    <line x1="64" y1="112" x2="1216" y2="112" stroke="#00529B" stroke-width="2"/>
+    <text x="64" y="158" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="24" fill="#44515F">按学位中期报告<tspan fill="#00529B" font-weight="bold">五章</tspan>展开，核心在第二部分的<tspan fill="#E8920C" font-weight="bold">鲁棒性交叉</tspan>与<tspan fill="#E8920C" font-weight="bold">八类扰动边界</tspan></text>
+  </g>
+
+  <g id="toc-row-1">
+    <text x="96" y="258" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="56" font-weight="bold" fill="#00529B">01</text>
+    <text x="230" y="240" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="32" font-weight="bold" fill="#16263F">研究背景、问题与研究内容</text>
+    <text x="232" y="272" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="20" fill="#7A8694">报告 第一章 · 为什么做 / 难在哪 / 做什么</text>
+    <line x1="96" y1="292" x2="1216" y2="292" stroke="#E3E8EF" stroke-width="1"/>
+  </g>
+
+  <g id="toc-row-2">
+    <rect x="64" y="296" width="1152" height="90" fill="#F5F7FA"/>
+    <rect x="64" y="296" width="6" height="90" fill="#E8920C"/>
+    <text x="96" y="354" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="56" font-weight="bold" fill="#E8920C">02</text>
+    <text x="230" y="336" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="32" font-weight="bold" fill="#16263F">已完成的研究工作及结果</text>
+    <text x="232" y="368" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="20" fill="#44515F">报告 第二章 2.1–2.5 · 含三大创新与<tspan fill="#E8920C" font-weight="bold">头条结果</tspan></text>
+  </g>
+
+  <g id="toc-row-3">
+    <text x="96" y="442" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="56" font-weight="bold" fill="#00529B">03</text>
+    <text x="230" y="424" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="32" font-weight="bold" fill="#16263F">后期拟完成的工作与进度</text>
+    <text x="232" y="456" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="20" fill="#7A8694">报告 第三章 · 论文 / 补充实验 / 半物理 / 扩展</text>
+    <line x1="96" y1="476" x2="1216" y2="476" stroke="#E3E8EF" stroke-width="1"/>
+  </g>
+
+  <g id="toc-row-4">
+    <text x="96" y="534" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="56" font-weight="bold" fill="#00529B">04</text>
+    <text x="230" y="516" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="32" font-weight="bold" fill="#16263F">存在的困难与问题</text>
+    <text x="232" y="548" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="20" fill="#7A8694">报告 第四章 · 主动框定为研究边界</text>
+    <line x1="96" y1="568" x2="1216" y2="568" stroke="#E3E8EF" stroke-width="1"/>
+  </g>
+
+  <g id="toc-row-5">
+    <text x="96" y="626" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="56" font-weight="bold" fill="#00529B">05</text>
+    <text x="230" y="608" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="32" font-weight="bold" fill="#16263F">如期完成全部论文工作的可能性</text>
+    <text x="232" y="640" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="20" fill="#7A8694">报告 第五章 · 有利条件 + 风险应对 + 结论</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="698" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="698" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">02 / 20</text>
+  </g>
+</svg>

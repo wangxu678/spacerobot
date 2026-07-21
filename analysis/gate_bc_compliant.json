@@ -1,0 +1,62 @@
+[
+  {
+    "omega0": 0.5,
+    "latch_phase": 25.0,
+    "stop_time": 8.0,
+    "stop_sweep_deg": 21.575162026660024,
+    "residual_omega": 0.04464849903956648,
+    "peak_base_spin": 0.06810919515871092,
+    "peak_latch_force_N": 623.8605879353956,
+    "peak_latch_torque_Nm": 812.883626538651,
+    "settle_latch_force_N": 0.17815203172275787,
+    "solref_tc": 0.01
+  },
+  {
+    "omega0": 0.5,
+    "latch_phase": 25.0,
+    "stop_time": 8.0,
+    "stop_sweep_deg": 21.579785899802772,
+    "residual_omega": 0.04465402504837046,
+    "peak_base_spin": 0.06891306289951468,
+    "peak_latch_force_N": 321.625685186705,
+    "peak_latch_torque_Nm": 463.54101500943995,
+    "settle_latch_force_N": 0.17816801597046805,
+    "solref_tc": 0.02
+  },
+  {
+    "omega0": 0.5,
+    "latch_phase": 25.0,
+    "stop_time": 0.1,
+    "stop_sweep_deg": 0.9509546608371693,
+    "residual_omega": 0.009622014805404517,
+    "peak_base_spin": 0.06886503807875721,
+    "peak_latch_force_N": 162.86094058910294,
+    "peak_latch_torque_Nm": 246.92333092311463,
+    "settle_latch_force_N": 36.32124602820424,
+    "solref_tc": 0.04
+  },
+  {
+    "omega0": 0.5,
+    "latch_phase": 25.0,
+    "stop_time": 0.164,
+    "stop_sweep_deg": 1.7244428605998223,
+    "residual_omega": 0.009704407601778545,
+    "peak_base_spin": 0.06652216191268731,
+    "peak_latch_force_N": 80.78378778760468,
+    "peak_latch_torque_Nm": 127.92370922386648,
+    "settle_latch_force_N": 25.944196961468414,
+    "solref_tc": 0.08
+  },
+  {
+    "omega0": 0.5,
+    "latch_phase": 25.0,
+    "stop_time": 0.28,
+    "stop_sweep_deg": 3.0307127490845005,
+    "residual_omega": 0.009990290436594112,
+    "peak_base_spin": 0.06432947155673881,
+    "peak_latch_force_N": 41.86489483027451,
+    "peak_latch_torque_Nm": 71.57205693074904,
+    "settle_latch_force_N": 16.20849892242233,
+    "solref_tc": 0.15
+  }
+]

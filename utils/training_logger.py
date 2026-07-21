@@ -17,24 +17,17 @@ class EpisodeCSVLogger:
     def __init__(self, log_dir: str):
         self.path = os.path.join(log_dir, "episodes.csv")
         os.makedirs(log_dir, exist_ok=True)
-        file_exists = os.path.exists(self.path)
-        self._file = open(self.path, "a", newline="")
+        self._file = open(self.path, "w", newline="")
         self._writer = csv.writer(self._file)
-        if not file_exists:
-            self._writer.writerow(["epoch", "episode", "reward", "success",
-                                   "grasp_count", "ep_len", "grasp_timing"])
+        self._header_written = False
 
     def log(self, data: Dict) -> None:
-        """Append a row using csv.writer."""
-        self._writer.writerow([
-            data.get("epoch", ""),
-            data.get("episode", ""),
-            data.get("reward", ""),
-            data.get("success", ""),
-            data.get("grasp_count", ""),
-            data.get("ep_len", ""),
-            data.get("grasp_timing", ""),
-        ])
+        """Append a row using csv.writer; writes header row first time if needed."""
+        if not self._header_written:
+            self._writer.writerow(list(data.keys()))
+            self._file.flush()
+            self._header_written = True
+        self._writer.writerow([data.get(k, "") for k in data.keys()])
         self._file.flush()
         os.fsync(self._file.fileno())
 

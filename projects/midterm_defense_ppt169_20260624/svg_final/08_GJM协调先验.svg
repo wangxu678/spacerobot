@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF" />
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#00529B" />
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="42" font-weight="bold" fill="#16263F">物理正确的动量 GJM 协调先验</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">2.1.3 · 创新三 · 地基</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#00529B" stroke-width="2" />
+  </g>
+
+  <g id="gjm-true">
+    <text x="64" y="152" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#16263F">真 GJM：动量守恒消元（式 2-7）</text>
+    <rect x="64" y="168" width="560" height="78" fill="#FFFFFF" stroke="#00529B" stroke-width="2" />
+    <image href="data:image/png;base64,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" x="106.39" y="188" width="331.23" height="40" />
+    <text x="488" y="214" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#E8920C">不含 ω</text>
+  </g>
+
+  <g id="gjm-projection">
+    <text x="64" y="288" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#7A8694">投影式：基座冻结近似（降为消融）</text>
+    <rect x="64" y="304" width="560" height="74" fill="#F5F7FA" />
+    <image href="data:image/png;base64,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" x="101.26" y="322" width="201.48" height="40" />
+    <text x="340" y="347" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#C0392B">基座越轻越发散（重基座一阶近似）</text>
+  </g>
+
+  <g id="gjm-dls">
+    <rect x="64" y="404" width="8" height="8" fill="#00529B" />
+    <text x="88" y="414" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">DLS 阻尼伪逆 + 条件自适应增益（CAG）解病态臂不同步</text>
+  </g>
+
+  <g id="core-message">
+    <rect x="64" y="452" width="560" height="86" fill="#16263F" />
+    <rect x="64" y="452" width="6" height="86" fill="#E8920C" />
+    <text font-size="20" font-family="&quot;Microsoft YaHei&quot;, sans-serif" fill="#FFFFFF" x="92" y="488"><tspan>真 GJM <tspan fill="#FFC061" font-weight="bold">根本不含 ω</tspan> —— 结构性鲁棒</tspan>
+      </text><text font-size="20" font-family="&quot;Microsoft YaHei&quot;, sans-serif" fill="#FFFFFF" x="92" y="520">最深的数学根（机理详见 S13）。</text></g>
+
+  <g id="verify-table">
+    <text x="664" y="152" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#16263F">三重独立校验（表 2-2）</text>
+    <rect x="664" y="170" width="552" height="40" fill="#F5F7FA" />
+    <line x1="664" y1="210" x2="1216" y2="210" stroke="#00529B" stroke-width="2" />
+    <text x="688" y="197" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">校验方式</text>
+    <text x="1192" y="197" text-anchor="end" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">残差量级</text>
+
+    <text x="688" y="248" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">代数闭合</text>
+    <text x="1192" y="248" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="20" fill="#2E9E8F" font-weight="bold">~1e-18</text>
+    <line x1="664" y1="266" x2="1216" y2="266" stroke="#E3E8EF" stroke-width="1" />
+    <text x="688" y="294" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">动量守恒</text>
+    <text x="1192" y="294" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="20" fill="#2E9E8F" font-weight="bold">~1e-5</text>
+    <line x1="664" y1="312" x2="1216" y2="312" stroke="#E3E8EF" stroke-width="1" />
+    <text x="688" y="340" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">MuJoCo 实测</text>
+    <text x="1192" y="340" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="20" fill="#2E9E8F" font-weight="bold">~1e-16</text>
+  </g>
+
+  <g id="proj-error">
+    <rect x="664" y="386" width="552" height="152" fill="#FBEEEC" />
+    <rect x="664" y="386" width="6" height="152" fill="#C0392B" />
+    <text x="692" y="428" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#16263F">投影式开环误差对照</text>
+    <text x="692" y="486" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="56" font-weight="bold" fill="#C0392B">9%–29%</text>
+    <text x="692" y="520" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">各臂开环跟踪误差，远大于真 GJM 的数值残差</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="698" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="698" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">08 / 20</text>
+  </g>
+</svg>

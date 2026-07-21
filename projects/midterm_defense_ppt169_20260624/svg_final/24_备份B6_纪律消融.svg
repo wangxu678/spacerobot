@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#7A8694"/>
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="38" font-weight="bold" fill="#16263F">备份 B6 · 评测纪律与架构消融</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">表 2-7</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#7A8694" stroke-width="2"/>
+  </g>
+
+  <g id="discipline">
+    <text x="64" y="156" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#16263F">两段门控评测纪律</text>
+    <text x="64" y="194" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#44515F">门控须严格复现，否则强策略被<tspan font-weight="bold" fill="#C0392B">假性判负</tspan>。</text>
+    <rect x="64" y="216" width="270" height="150" fill="#FBEEEC" stroke="#C0392B" stroke-width="1"/>
+    <text x="199" y="252" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">复现前</text>
+    <text x="199" y="312" text-anchor="middle" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="32" font-weight="bold" fill="#C0392B">假性判负</text>
+    <text x="199" y="346" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">强策略被误判失败</text>
+    <text x="354" y="300" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="32" fill="#7A8694">→</text>
+    <rect x="396" y="216" width="228" height="150" fill="#EAF6F2" stroke="#2E9E8F" stroke-width="1"/>
+    <text x="510" y="252" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">复现后</text>
+    <text x="510" y="316" text-anchor="middle" font-family="Consolas, monospace" font-size="40" font-weight="bold" fill="#2E9E8F">50/50</text>
+    <text x="510" y="346" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">恢复满分</text>
+    <text x="64" y="412" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">方法学教训：评测协议本身必须可复现，否则结论被工具误差污染。</text>
+  </g>
+
+  <g id="ablation-table">
+    <text x="664" y="156" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#16263F">架构消融（表 2-7）</text>
+    <rect x="664" y="174" width="552" height="40" fill="#16263F"/>
+    <text x="688" y="200" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">架构变体</text>
+    <text x="1040" y="200" text-anchor="middle" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">干净</text>
+    <text x="1180" y="200" text-anchor="end" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">强噪</text>
+    <rect x="664" y="214" width="552" height="44" fill="#EAF6F2"/>
+    <text x="688" y="242" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">纯 RL 残差（标准）</text>
+    <text x="1040" y="242" text-anchor="middle" font-family="Consolas, monospace" font-size="18" font-weight="bold" fill="#2E9E8F">100%</text>
+    <text x="1180" y="242" text-anchor="end" font-family="Consolas, monospace" font-size="18" font-weight="bold" fill="#2E9E8F">100%</text>
+    <text x="688" y="288" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">前馈 + 残差叠加（OOD）</text>
+    <text x="1040" y="288" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#C0392B">0%</text>
+    <text x="1180" y="288" text-anchor="end" font-family="Consolas, monospace" font-size="18" fill="#C0392B">20%</text>
+    <line x1="664" y1="306" x2="1216" y2="306" stroke="#E3E8EF" stroke-width="1"/>
+    <text x="688" y="334" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">纯前馈 ff（无残差）</text>
+    <text x="1040" y="334" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#7A8694">100%</text>
+    <text x="1180" y="334" text-anchor="end" font-family="Consolas, monospace" font-size="18" fill="#C0392B">0%</text>
+    <line x1="664" y1="352" x2="1216" y2="352" stroke="#E3E8EF" stroke-width="1"/>
+    <text x="688" y="380" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">纯先验 GJM（无前馈/残差）</text>
+    <text x="1040" y="380" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#9AA6B2">0%</text>
+    <text x="1180" y="380" text-anchor="end" font-family="Consolas, monospace" font-size="18" fill="#9AA6B2">0%</text>
+    <text x="664" y="424" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">残差是前馈的替代而非叠加；叠加 = 分布外组合反而劣化。</text>
+  </g>
+
+  <g id="core-message">
+    <rect x="64" y="556" width="1152" height="80" fill="#16263F"/>
+    <rect x="64" y="556" width="6" height="80" fill="#E8920C"/>
+    <text x="92" y="604" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="22" fill="#FFFFFF">门控严格复现前后，强策略从<tspan fill="#FF8A7A" font-weight="bold">假性判负</tspan>到<tspan fill="#9FE0C9" font-weight="bold">满分</tspan>；消融证明残差架构的必要性。</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="700" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制 · 备份</text>
+    <text x="1216" y="700" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">B6</text>
+  </g>
+</svg>

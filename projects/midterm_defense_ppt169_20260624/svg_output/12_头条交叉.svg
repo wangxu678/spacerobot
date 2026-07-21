@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header">
+    <rect x="64" y="50" width="8" height="40" fill="#E8920C"/>
+    <text x="88" y="86" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="40" font-weight="bold" fill="#16263F">头条结果 · ω 噪声鲁棒性交叉</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#E8920C">2.4.1 · HEADLINE</text>
+    <line x1="64" y1="102" x2="1216" y2="102" stroke="#E8920C" stroke-width="2"/>
+  </g>
+
+  <g id="protocol">
+    <rect x="64" y="110" width="1152" height="44" fill="#F5F7FA"/>
+    <rect x="64" y="110" width="6" height="44" fill="#00529B"/>
+    <text x="92" y="139" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#16263F">公平同噪协议：ff 与 RL 残差消费<tspan font-weight="bold" fill="#00529B">同一份带噪 ω̂</tspan>，纯先验结构上不依赖；250 kg / 8°/s，eps=50 + Wilson 95%CI</text>
+  </g>
+
+  <g id="hero-figure">
+    <image href="../images/fig_crossover_gauss.png" x="64" y="166" width="724" height="476" preserveAspectRatio="xMidYMid meet"/>
+    <text x="64" y="664" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">图10　ω 高斯噪声下五方法捕获成功率（横轴 = 噪声强度 frac，纵轴 = 成功率）</text>
+  </g>
+
+  <g id="result-summary">
+    <text x="812" y="196" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="24" font-weight="bold" fill="#16263F">结果摘要</text>
+    <rect x="812" y="218" width="14" height="14" fill="#9AA6B2"/>
+    <text x="836" y="230" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#44515F">纯先验 prior：全程 0%</text>
+    <rect x="812" y="252" width="14" height="14" fill="#C0392B"/>
+    <text x="836" y="264" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#44515F">ff：单调崩溃，frac0.3 归零</text>
+    <rect x="812" y="286" width="14" height="14" fill="#E08A3C"/>
+    <text x="836" y="298" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#44515F">ff+LPF：仅 ~42% 平台</text>
+    <rect x="812" y="320" width="14" height="14" fill="#2E6FB0"/>
+    <text x="836" y="332" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#44515F">RL-clean：frac0.4 仍 64%</text>
+    <rect x="812" y="354" width="14" height="14" fill="#103D73"/>
+    <text x="836" y="366" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#16263F">RL-DR：全程 <tspan font-weight="bold" fill="#103D73">~98–100%</tspan></text>
+
+    <rect x="812" y="392" width="404" height="118" fill="#16263F"/>
+    <text x="836" y="426" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="20" font-weight="bold" fill="#FFC061">统计显著（frac = 0.4）</text>
+    <text x="836" y="458" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#FFFFFF">ff+LPF　CI [29%, 56%]</text>
+    <text x="836" y="486" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#FFFFFF">RL-DR 　CI [89.5%, 99.6%]　<tspan fill="#9FE0C9" font-weight="bold">不重叠</tspan></text>
+
+    <rect x="812" y="528" width="404" height="114" fill="#FBF1E0"/>
+    <rect x="812" y="528" width="6" height="114" fill="#E8920C"/>
+    <text x="836" y="566" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">
+      <tspan x="836" dy="0">噪声升高时模型前馈单调下降、</tspan>
+      <tspan x="836" dy="32">学习残差保持高成功率；零噪持平，</tspan>
+      <tspan x="836" dy="32">鲁棒为<tspan font-weight="bold" fill="#00529B">额外获得</tspan>、不以精度换取。</tspan>
+    </text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="700" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="700" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">12 / 20</text>
+  </g>
+</svg>

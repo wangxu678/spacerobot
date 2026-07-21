@@ -1,0 +1,15 @@
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/envs/registration.py:307: DeprecationWarning: The package name gym_robotics has been deprecated in favor of gymnasium_robotics. Please uninstall gym_robotics and install gymnasium_robotics with `pip install gymnasium_robotics`. Future releases will be maintained under the new package name gymnasium_robotics.
+  fn()
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/spaces/box.py:127: UserWarning: [33mWARN: Box bound precision lowered by casting to float32[0m
+  logger.warn(f"Box bound precision lowered by casting to {self.dtype}")
+== Dual-arm tumbling capture: clean-window & closest-d vs tumble rate ==
+  omega  deg/s  GJM clean  GJM cl-d  +FF clean  +FF cl-d
+   0.00    0.0      4/4     0.000      4/4     0.000
+   0.03    1.7      4/4     0.029      4/4     0.017
+   0.05    2.9      4/4     0.019      4/4     0.016
+   0.10    5.7      0/4     0.039      4/4     0.030
+   0.20   11.5      0/4     0.058      0/4     0.034

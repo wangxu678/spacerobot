@@ -1,0 +1,139 @@
+<?xml version="1.0"?>
+<mujoco model="ur5">
+    <compiler angle="radian" coordinate="local" eulerseq="xyz" />
+    <option cone="elliptic" gravity="0 0 0" impratio="5" timestep="0.001" tolerance="1e-10" />
+    <default class="main">
+        <joint damping="0" armature="1" />
+        <geom condim="4" solimp="0.99 0.99 0.01" solref="0.01 1" />
+        <default class="arm1">
+            <joint damping="0" />
+        </default>
+        <default class="arm2">
+            <joint damping="0" />
+        </default>
+    </default>
+
+    <include file="../common/visual.xml" />
+    <include file="../common/skybox.xml" />
+    <include file="../common/materials.xml" />
+    <include file="asset.xml" />
+
+    <worldbody>
+        <!-- Floor hidden: set rgba alpha to 0 -->
+        <geom name="floor" size="5 5 .2" type="plane" material="grid" contype="0" conaffinity="0" group="1" rgba="0 0 0 0" />
+
+        <camera mode="targetbody" name="cam_side_y" pos="0 6 4" target="chasersat" />
+        <camera mode="targetbody" name="cam_side_x" pos="3 0 4" target="chasersat" />
+        <camera mode="targetbody" name="cam_top_view" pos="0 0 8" target="chasersat" />
+        <camera mode="targetbody" name="cam_oblique" pos="2 3 5.5" target="chasersat" />
+        <camera mode="targetbody" name="cam_to_dockingring" pos="4 2 7" target="chasersat" />
+        <light dir="0 0 -1" directional="true" name="light1" pos="0 -1 6" />
+        <light dir="0 0 -1" directional="true" name="light2" pos="0 1 6" />
+
+        <site name="target0" pos="0 0 4.5" size="0.04 0.04 0.04" rgba="1 0 0 0.4" type="box"></site>
+        <site name="target1" pos="0 0 4.5" size="0.04 0.04 0.04" rgba="0 0 1 0.4" type="box"></site>
+        <site name="target2" pos="0 0 4.5" size="0.04 0.04 0.04" rgba="0 1 0 0.4" type="box"></site>
+        <site name="target3" pos="0 0 4.5" size="0.04 0.04 0.04" rgba="1 1 0 0.4" type="box"></site>
+
+
+        <site name="body" pos="0 0 4" size="0.4726 0.4726 0.4726" rgba="1 0 0 0.4" type="box"></site>
+        <body name="chasersat" pos="0 0 4">
+            <freejoint name="chasersat:joint" />
+            <!-- Main body: dark metallic gray -->
+            <geom name="chasersat" mass="400" pos="0 0 0" size="0.4726 0.4726 0.4726" type="box" rgba="0.25 0.25 0.28 1" />
+            <site name="chasersat" pos="0 0 0" euler="0 0 0" size="0.01 0.01 0.01" type="box" />
+
+            <!-- Arm1: left side -->
+            <body name="chasersat_base1" pos="0.3 0.5526 0.08" euler="-1.5707963 0 0">
+                <geom name="chasersat_base1" mass="10" pos="0 0 -0.04" size="0.1 0.1 0.04" type="box" rgba="0.25 0.25 0.28 1" />
+                <include file="arm_v3.xml" />
+            </body>
+            <!-- Arm2: right side -->
+            <body name="chasersat_base2" pos="0.3 -0.5526 0.08" euler="1.5707963 0 0">
+                <geom name="chasersat_base2" mass="10" pos="0 0 -0.04" size="0.1 0.1 0.04" type="box" rgba="0.25 0.25 0.28 1" />
+                <include file="arm_v31.xml" />
+            </body>
+            <!-- Arm3: top, base flat on satellite top surface -->
+            <body name="chasersat_base3" pos="0.3 0 0.4726" euler="0 0 0">
+                <geom name="chasersat_base3" mass="10" pos="0 0 0.04" size="0.1 0.1 0.04" type="box" rgba="0.25 0.25 0.28 1" />
+                <include file="arm_v3_2.xml" />
+            </body>
+
+            <body name="chasersat_frame" pos="0.07 0.07 0.5526">
+                <site name="chasersat_frame:x" pos="0.0618 0 0" size="0.01 0.0618" type="cylinder" rgba="1 0 0 1" euler="0 1.5707963 0" />
+                <site name="chasersat_frame:y" pos="0 0.0618 0" size="0.01 0.0618" type="cylinder" rgba="0 1 0 1" euler="-1.5707963 0 0" />
+                <site name="chasersat_frame:z" pos="0 0 0.0618" size="0.01 0.0618" type="cylinder" rgba="0 0 1 1" />
+            </body>
+        </body>
+
+        <!-- Target satellite: free-floating, 0.8m in front of chaser -->
+        <body name="targetsat" pos="1.2 0 4">
+            <freejoint name="targetsat:joint" />
+            <geom name="targetsat_body" mass="400" pos="0 0 0" size="0.3 0.3 0.3" type="box" rgba="0.8 0.2 0.2 1" contype="0" conaffinity="0" />
+            <site name="targetsat_site" pos="0 0 0" size="0.01 0.01 0.01" type="box" />
+            <!-- Docking points (sides) for arm1/arm2 -->
+            <site name="dock_left"  pos="0 0.31 0"  size="0.02 0.02 0.02" type="sphere" rgba="1 0 0 0.8" />
+            <site name="dock_right" pos="0 -0.31 0" size="0.02 0.02 0.02" type="sphere" rgba="1 0 0 0.8" />
+            <!-- Repair points (top) for arm3/arm4 -->
+            <site name="repair_point1" pos="0 0.15 0.31"  size="0.02 0.02 0.02" type="sphere" rgba="0 1 0 0.8" />
+            <site name="repair_point2" pos="0 -0.15 0.31" size="0.02 0.02 0.02" type="sphere" rgba="0 1 0 0.8" />
+        </body>
+
+        <geom name="cube" type="mesh" group="1" mesh="cube" rgba="0 1 0 0.3" contype="0" conaffinity="0" euler="0 1.5707963 0" />
+
+        <include file="subgoal.xml" />
+    </worldbody>
+
+    <!-- scalar_force = gain_term * (act or ctrl) + bias_term -->
+    <actuator>
+        <!-- Arm1 actuators -->
+        <general biasprm="0 0 -100" biastype="affine" ctrllimited="true" ctrlrange="-2.0942 2.0942" forcelimited="true" forcerange="-150 150" gainprm="100 0 0" joint="arm:shoulder_pan_joint" name="arm:shoulder_pan_T" />
+        <general biasprm="0 0 -100" biastype="affine" ctrllimited="true" ctrlrange="-2.0942 2.0942" forcelimited="true" forcerange="-150 150" gainprm="100 0 0" joint="arm:shoulder_lift_joint" name="arm:shoulder_lift_T" />
+        <general biasprm="0 0 -100" biastype="affine" ctrllimited="true" ctrlrange="-2.0942 2.0942" forcelimited="true" forcerange="-150 150" gainprm="100 0 0" joint="arm:elbow_joint" name="arm:elbow_T" />
+        <general biasprm="0 0 -50" biastype="affine" ctrllimited="true" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-28 28" gainprm="50 0 0" joint="arm:wrist_1_joint" name="arm:wrist_1_T" />
+        <general biasprm="0 0 -50" biastype="affine" ctrllimited="true" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-28 28" gainprm="50 0 0" joint="arm:wrist_2_joint" name="arm:wrist_2_T" />
+        <general biasprm="0 0 -50" biastype="affine" ctrllimited="true" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-28 28" gainprm="50 0 0" joint="arm:wrist_3_joint" name="arm:wrist_3_T" />
+
+        <!-- Arm2 actuators -->
+        <general biasprm="0 0 -100" biastype="affine" ctrllimited="true" ctrlrange="-2.0942 2.0942" forcelimited="true" forcerange="-150 150" gainprm="100 0 0" joint="arm:shoulder_pan_joint1" name="arm:shoulder_pan_T1" />
+        <general biasprm="0 0 -100" biastype="affine" ctrllimited="true" ctrlrange="-2.0942 2.0942" forcelimited="true" forcerange="-150 150" gainprm="100 0 0" joint="arm:shoulder_lift_joint1" name="arm:shoulder_lift_T1" />
+        <general biasprm="0 0 -100" biastype="affine" ctrllimited="true" ctrlrange="-2.0942 2.0942" forcelimited="true" forcerange="-150 150" gainprm="100 0 0" joint="arm:elbow_joint1" name="arm:elbow_T1" />
+        <general biasprm="0 0 -50" biastype="affine" ctrllimited="true" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-28 28" gainprm="50 0 0" joint="arm:wrist_1_joint1" name="arm:wrist_1_T1" />
+        <general biasprm="0 0 -50" biastype="affine" ctrllimited="true" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-28 28" gainprm="50 0 0" joint="arm:wrist_2_joint1" name="arm:wrist_2_T1" />
+        <general biasprm="0 0 -50" biastype="affine" ctrllimited="true" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-28 28" gainprm="50 0 0" joint="arm:wrist_3_joint1" name="arm:wrist_3_T1" />
+
+        <!-- Arm3 actuators -->
+        <general biasprm="0 0 -100" biastype="affine" ctrllimited="true" ctrlrange="-2.0942 2.0942" forcelimited="true" forcerange="-150 150" gainprm="100 0 0" joint="arm:shoulder_pan_joint2" name="arm:shoulder_pan_T2" />
+        <general biasprm="0 0 -100" biastype="affine" ctrllimited="true" ctrlrange="-2.0942 2.0942" forcelimited="true" forcerange="-150 150" gainprm="100 0 0" joint="arm:shoulder_lift_joint2" name="arm:shoulder_lift_T2" />
+        <general biasprm="0 0 -100" biastype="affine" ctrllimited="true" ctrlrange="-2.0942 2.0942" forcelimited="true" forcerange="-150 150" gainprm="100 0 0" joint="arm:elbow_joint2" name="arm:elbow_T2" />
+        <general biasprm="0 0 -50" biastype="affine" ctrllimited="true" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-28 28" gainprm="50 0 0" joint="arm:wrist_1_joint2" name="arm:wrist_1_T2" />
+        <general biasprm="0 0 -50" biastype="affine" ctrllimited="true" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-28 28" gainprm="50 0 0" joint="arm:wrist_2_joint2" name="arm:wrist_2_T2" />
+        <general biasprm="0 0 -50" biastype="affine" ctrllimited="true" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-28 28" gainprm="50 0 0" joint="arm:wrist_3_joint2" name="arm:wrist_3_T2" />
+    </actuator>
+
+    <sensor>
+        <!-- Arm1 sensors -->
+        <torque name="shoulder_sensor" site="shoulder_site" />
+        <torque name="upper_arm_sensor" site="upperarm_site" />
+        <torque name="forearm_sensor" site="forearm_site" />
+        <torque name="wrist1_sensor" site="wrist1_site" />
+        <torque name="wrist2_sensor" site="wrist2_site" />
+        <torque name="wrist3_sensor" site="wrist3_site" />
+
+        <!-- Arm2 sensors -->
+        <torque name="shoulder_sensor1" site="shoulder_site1" />
+        <torque name="upper_arm_sensor1" site="upperarm_site1" />
+        <torque name="forearm_sensor1" site="forearm_site1" />
+        <torque name="wrist1_sensor1" site="wrist1_site1" />
+        <torque name="wrist2_sensor1" site="wrist2_site1" />
+        <torque name="wrist3_sensor1" site="wrist3_site1" />
+
+        <!-- Arm3 sensors -->
+        <torque name="shoulder_sensor2" site="shoulder_site2" />
+        <torque name="upper_arm_sensor2" site="upperarm_site2" />
+        <torque name="forearm_sensor2" site="forearm_site2" />
+        <torque name="wrist1_sensor2" site="wrist1_site2" />
+        <torque name="wrist2_sensor2" site="wrist2_site2" />
+        <torque name="wrist3_sensor2" site="wrist3_site2" />
+    </sensor>
+</mujoco>

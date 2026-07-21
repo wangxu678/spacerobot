@@ -19,9 +19,13 @@
     <include file="asset.xml" />
 
     <worldbody>
-        <!-- Floor hidden in rendering (group=1 is toggled off by default) -->
-        <geom name="floor" size="5 5 .2" type="plane" material="grid" contype="0" conaffinity="0" group="1" />
+        <!-- Floor hidden: set rgba alpha to 0 -->
+        <geom name="floor" size="5 5 .2" type="plane" material="grid" contype="0" conaffinity="0" group="1" rgba="0 0 0 0" />
 
+        <camera mode="targetbody" name="cam_side_y" pos="0 6 4" target="chasersat" />
+        <camera mode="targetbody" name="cam_side_x" pos="3 0 4" target="chasersat" />
+        <camera mode="targetbody" name="cam_top_view" pos="0 0 8" target="chasersat" />
+        <camera mode="targetbody" name="cam_oblique" pos="2 3 5.5" target="chasersat" />
         <camera mode="targetbody" name="cam_to_dockingring" pos="4 2 7" target="chasersat" />
         <light dir="0 0 -1" directional="true" name="light1" pos="0 -1 6" />
         <light dir="0 0 -1" directional="true" name="light2" pos="0 1 6" />
@@ -55,7 +59,7 @@
                 <include file="arm_v3_2.xml" />
             </body>
             <!-- Arm4: top, base flat on satellite top surface -->
-            <body name="chasersat_base4" pos="0.3 -0.35 0.4726" euler="0 0 0">
+            <body name="chasersat_base4" pos="0.3 -0.35 0.4726" euler="1.5708 0 0">
                 <geom name="chasersat_base4" mass="10" pos="0 0 0.04" size="0.1 0.1 0.04" type="box" rgba="0.25 0.25 0.28 1" />
                 <include file="arm_v3_3.xml" />
             </body>

@@ -1,0 +1,24 @@
+No,Filename,Width,Height,AspectRatio,PixelAspectRatio,RatioSource,UsageCount,DisplayRatioVariants,AssetKind,SvgRenderable,PptxNativeSupported,SizeKB,Category,ImageArea_SxS,TextArea_SxS
+1,cover_frame.png,640,480,1.33,1.33,pixel,1,,bitmap,True,True,156.4,Standard landscape,800x600,340x600
+2,f_aim.png,500,50,10.00,10.00,pixel,1,,bitmap,True,True,4.1,Ultra-wide,1160x116,1160x464
+3,f_amplify.png,417,50,8.34,8.34,pixel,1,,bitmap,True,True,4.1,Ultra-wide,1160x139,1160x441
+4,f_base_reaction.png,378,60,6.30,6.30,pixel,1,,bitmap,True,True,2.7,Ultra-wide,1160x184,1160x396
+5,f_criterion.png,631,52,12.13,12.13,pixel,1,,bitmap,True,True,4.3,Ultra-wide,1160x96,1160x484
+6,f_deploy.png,510,50,10.20,10.20,pixel,1,,bitmap,True,True,5.0,Ultra-wide,1160x114,1160x466
+7,f_projection.png,272,54,5.04,5.04,pixel,1,,bitmap,True,True,2.1,Ultra-wide,1160x230,1160x350
+8,f_residual_path.png,507,50,10.14,10.14,pixel,1,,bitmap,True,True,5.1,Ultra-wide,1160x114,1160x466
+9,f_true_gjm.png,472,57,8.28,8.28,pixel,1,,bitmap,True,True,2.4,Ultra-wide,1160x140,1160x440
+10,f_vel.png,215,25,8.60,8.60,pixel,1,,bitmap,True,True,1.5,Ultra-wide,1160x135,1160x445
+11,failure_offpolicy.png,5204,2449,2.12,2.12,pixel,1,,bitmap,True,True,563.5,Ultra-wide,812x382,328x600
+12,fig1_system_schematic.png,1260,644,1.96,1.96,pixel,1,,bitmap,True,True,77.1,Wide landscape,812x415,328x600
+13,fig2_architecture.png,1330,756,1.76,1.76,pixel,1,,bitmap,True,True,92.0,Wide landscape,812x462,328x600
+14,fig_authority_boundary.png,1851,818,2.26,2.26,pixel,1,,bitmap,True,True,111.7,Ultra-wide,812x359,328x600
+15,fig_crossover_bias.png,3144,2068,1.52,1.52,pixel,1,,bitmap,True,True,372.2,Wide landscape,812x534,328x600
+16,fig_crossover_gauss.png,3144,2070,1.52,1.52,pixel,1,,bitmap,True,True,370.5,Wide landscape,812x535,328x600
+17,fig_perturbation_robustness.png,2013,1284,1.57,1.57,pixel,1,,bitmap,True,True,131.9,Wide landscape,812x518,328x600
+18,fig_robustness_speed.png,2584,2017,1.28,1.28,pixel,1,,bitmap,True,True,146.3,Standard landscape,769x600,371x600
+19,fig_seed_reproducibility.png,2715,1939,1.40,1.40,pixel,1,,bitmap,True,True,168.8,Standard landscape,840x600,300x600
+20,fig_training_curve.png,2733,1937,1.41,1.41,pixel,1,,bitmap,True,True,335.5,Standard landscape,847x600,293x600
+21,traj3d_noise.png,2973,3036,0.98,0.98,pixel,1,,bitmap,True,True,797.6,Near square,588x600,552x600
+22,ts_dist.png,5204,2322,2.24,2.24,pixel,1,,bitmap,True,True,697.4,Ultra-wide,812x362,328x600
+23,ts_vmis.png,5262,2322,2.27,2.27,pixel,1,,bitmap,True,True,1240.8,Ultra-wide,812x358,328x600

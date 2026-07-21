@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arrStep" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#00529B"/>
+    </marker>
+  </defs>
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#00529B"/>
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="40" font-weight="bold" fill="#16263F">持续交会判据与三阶段可训练化训练范式</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">2.3.3 · 创新二</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#00529B" stroke-width="2"/>
+  </g>
+
+  <g id="criterion">
+    <text x="64" y="150" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#16263F">持续交会判据（式 2-21）</text>
+    <rect x="64" y="166" width="560" height="80" fill="#FFFFFF" stroke="#00529B" stroke-width="2"/>
+    <image href="../images/f_criterion.png" x="88" y="184" width="420" height="34" preserveAspectRatio="xMidYMid meet"/>
+    <text x="88" y="236" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#00529B" font-weight="bold">两侧臂 · 连续 5 步同时达标</text>
+    <text x="64" y="282" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">远严于「瞬时碰一下」 → 逼出前馈的 <tspan font-weight="bold" fill="#C0392B">fly-through 原形</tspan></text>
+  </g>
+
+  <g id="faults">
+    <text x="64" y="328" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#16263F">稳定化 PPO：修三类训练故障</text>
+    <rect x="64" y="346" width="12" height="12" fill="#C0392B"/>
+    <text x="88" y="358" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">① 门控破坏重要性比 → 仅激活步算损失 / KL</text>
+    <rect x="64" y="386" width="12" height="12" fill="#C0392B"/>
+    <text x="88" y="398" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">② 价值尺度失配 → reward_scale 压回量级</text>
+    <rect x="64" y="426" width="12" height="12" fill="#C0392B"/>
+    <text x="88" y="438" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">③ 熵塌缩 → log_std 单独高学习率</text>
+    <rect x="64" y="462" width="560" height="40" fill="#F5F7FA"/>
+    <text x="80" y="488" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="18" fill="#16263F">pi_lr=2e-5　·　reward_scale=0.05　·　KL 早停</text>
+  </g>
+
+  <g id="core-message">
+    <rect x="64" y="516" width="560" height="80" fill="#16263F"/>
+    <rect x="64" y="516" width="6" height="80" fill="#E8920C"/>
+    <text x="92" y="550" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#FFFFFF">
+      <tspan x="92" dy="0">从零训学不动、不稳定化会 KL 爆炸毁掉 BC —— 三类</tspan>
+      <tspan x="92" dy="30">故障的统一修复是<tspan fill="#FFC061" font-weight="bold">方法学贡献</tspan>，非调参琐事。</tspan>
+    </text>
+  </g>
+
+  <g id="pipeline">
+    <text x="664" y="150" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#16263F">三阶段范式</text>
+    <rect x="664" y="166" width="164" height="72" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <text x="746" y="198" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" font-weight="bold" fill="#16263F">BC 暖启动</text>
+    <text x="746" y="222" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#7A8694">克隆前馈 ~8°/s</text>
+    <line x1="830" y1="202" x2="846" y2="202" stroke="#00529B" stroke-width="2" marker-end="url(#arrStep)"/>
+    <rect x="848" y="166" width="164" height="72" fill="#00529B"/>
+    <text x="930" y="198" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" font-weight="bold" fill="#FFFFFF">稳定化 PPO</text>
+    <text x="930" y="222" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#C9D8EC">修三类故障</text>
+    <line x1="1014" y1="202" x2="1030" y2="202" stroke="#00529B" stroke-width="2" marker-end="url(#arrStep)"/>
+    <rect x="1032" y="166" width="164" height="72" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <text x="1114" y="198" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" font-weight="bold" fill="#16263F">ω 域随机化</text>
+    <text x="1114" y="222" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#7A8694">抬高噪声尾部</text>
+  </g>
+
+  <g id="training-curve">
+    <rect x="664" y="262" width="552" height="312" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <image href="../images/fig_training_curve.png" x="676" y="272" width="528" height="292" preserveAspectRatio="xMidYMid meet"/>
+    <text x="664" y="596" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">图9　训练收敛曲线（BC 暖启动 → 稳定化 PPO → ω 域随机化）</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="700" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="700" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">11 / 20</text>
+  </g>
+</svg>

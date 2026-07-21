@@ -1,0 +1,227 @@
+{
+  "providers": [
+    "codecogs",
+    "quicklatex",
+    "mathpad",
+    "wikimedia"
+  ],
+  "items": [
+    {
+      "id": "f_base_reaction",
+      "latex": "\\mathbf{v}_b = -\\,\\mathbf{H}_b^{-1}\\mathbf{H}_{bm}\\,\\dot{\\boldsymbol{\\theta}}",
+      "display": "block",
+      "color": "#16263F",
+      "background": "#FFFFFF",
+      "transparent": true,
+      "dpi": 400,
+      "filename": "f_base_reaction.png",
+      "file": "images/f_base_reaction.png",
+      "providers": [
+        "codecogs",
+        "quicklatex",
+        "mathpad",
+        "wikimedia"
+      ],
+      "transparent_tolerance": 12,
+      "provider": "codecogs",
+      "pixel_width": 378,
+      "pixel_height": 60,
+      "ratio": 6.3,
+      "status": "Rendered"
+    },
+    {
+      "id": "f_true_gjm",
+      "latex": "\\mathbf{J}_g = \\mathbf{J}_m - \\mathbf{J}_b\\,\\mathbf{H}_b^{-1}\\mathbf{H}_{bm}",
+      "display": "block",
+      "color": "#16263F",
+      "background": "#FFFFFF",
+      "transparent": true,
+      "dpi": 400,
+      "filename": "f_true_gjm.png",
+      "file": "images/f_true_gjm.png",
+      "providers": [
+        "codecogs",
+        "quicklatex",
+        "mathpad",
+        "wikimedia"
+      ],
+      "transparent_tolerance": 12,
+      "provider": "codecogs",
+      "pixel_width": 472,
+      "pixel_height": 57,
+      "ratio": 8.2807,
+      "status": "Rendered"
+    },
+    {
+      "id": "f_projection",
+      "latex": "\\mathbf{J}_t\\,(\\mathbf{I}-\\mathbf{J}_b^{+}\\mathbf{J}_b)",
+      "display": "block",
+      "color": "#7A8694",
+      "background": "#FFFFFF",
+      "transparent": true,
+      "dpi": 400,
+      "filename": "f_projection.png",
+      "file": "images/f_projection.png",
+      "providers": [
+        "codecogs",
+        "quicklatex",
+        "mathpad",
+        "wikimedia"
+      ],
+      "transparent_tolerance": 12,
+      "provider": "codecogs",
+      "pixel_width": 272,
+      "pixel_height": 54,
+      "ratio": 5.037,
+      "status": "Rendered"
+    },
+    {
+      "id": "f_vel",
+      "latex": "\\mathbf{v} = \\boldsymbol{\\omega}\\times\\mathbf{r}",
+      "display": "block",
+      "color": "#16263F",
+      "background": "#FFFFFF",
+      "transparent": true,
+      "dpi": 400,
+      "filename": "f_vel.png",
+      "file": "images/f_vel.png",
+      "providers": [
+        "codecogs",
+        "quicklatex",
+        "mathpad",
+        "wikimedia"
+      ],
+      "transparent_tolerance": 12,
+      "provider": "codecogs",
+      "pixel_width": 215,
+      "pixel_height": 25,
+      "ratio": 8.6,
+      "status": "Rendered"
+    },
+    {
+      "id": "f_aim",
+      "latex": "\\mathbf{p}_{\\mathrm{aim}} = \\mathbf{p}_{\\mathrm{site}} + T\\,(\\hat{\\boldsymbol{\\omega}}\\times\\mathbf{r})",
+      "display": "block",
+      "color": "#16263F",
+      "background": "#FFFFFF",
+      "transparent": true,
+      "dpi": 400,
+      "filename": "f_aim.png",
+      "file": "images/f_aim.png",
+      "providers": [
+        "codecogs",
+        "quicklatex",
+        "mathpad",
+        "wikimedia"
+      ],
+      "transparent_tolerance": 12,
+      "provider": "codecogs",
+      "pixel_width": 500,
+      "pixel_height": 50,
+      "ratio": 10.0,
+      "status": "Rendered"
+    },
+    {
+      "id": "f_deploy",
+      "latex": "\\mathbf{a} = \\mathbf{a}_{\\mathrm{GJM}}(\\mathbf{p}_{\\mathrm{aim}}) + \\rho\\,\\boldsymbol{\\delta}(\\mathbf{o})",
+      "display": "block",
+      "color": "#16263F",
+      "background": "#FFFFFF",
+      "transparent": true,
+      "dpi": 400,
+      "filename": "f_deploy.png",
+      "file": "images/f_deploy.png",
+      "providers": [
+        "codecogs",
+        "quicklatex",
+        "mathpad",
+        "wikimedia"
+      ],
+      "transparent_tolerance": 12,
+      "provider": "codecogs",
+      "pixel_width": 510,
+      "pixel_height": 50,
+      "ratio": 10.2,
+      "status": "Rendered"
+    },
+    {
+      "id": "f_residual_path",
+      "latex": "\\mathbf{a} = \\mathbf{a}_{\\mathrm{GJM}}(\\mathbf{p}_{\\mathrm{site}}) + \\rho\\,\\boldsymbol{\\delta}(\\mathbf{o})",
+      "display": "block",
+      "color": "#16263F",
+      "background": "#FFFFFF",
+      "transparent": true,
+      "dpi": 400,
+      "filename": "f_residual_path.png",
+      "file": "images/f_residual_path.png",
+      "providers": [
+        "codecogs",
+        "quicklatex",
+        "mathpad",
+        "wikimedia"
+      ],
+      "transparent_tolerance": 12,
+      "provider": "codecogs",
+      "pixel_width": 507,
+      "pixel_height": 50,
+      "ratio": 10.14,
+      "status": "Rendered"
+    },
+    {
+      "id": "f_amplify",
+      "latex": "\\Delta\\mathbf{p}_{\\mathrm{aim}} = T\\,(\\delta\\boldsymbol{\\omega}\\times\\mathbf{r})",
+      "display": "block",
+      "color": "#C0392B",
+      "background": "#FFFFFF",
+      "transparent": true,
+      "dpi": 400,
+      "filename": "f_amplify.png",
+      "file": "images/f_amplify.png",
+      "providers": [
+        "codecogs",
+        "quicklatex",
+        "mathpad",
+        "wikimedia"
+      ],
+      "transparent_tolerance": 12,
+      "provider": "codecogs",
+      "pixel_width": 417,
+      "pixel_height": 50,
+      "ratio": 8.34,
+      "status": "Rendered"
+    },
+    {
+      "id": "f_criterion",
+      "latex": "\\lVert e_p\\rVert<5\\,\\mathrm{cm}\\ \\wedge\\ \\lVert e_v\\rVert<5\\,\\mathrm{cm/s}",
+      "display": "block",
+      "color": "#16263F",
+      "background": "#FFFFFF",
+      "transparent": true,
+      "dpi": 400,
+      "filename": "f_criterion.png",
+      "file": "images/f_criterion.png",
+      "providers": [
+        "codecogs",
+        "quicklatex",
+        "mathpad",
+        "wikimedia"
+      ],
+      "transparent_tolerance": 12,
+      "provider": "codecogs",
+      "pixel_width": 631,
+      "pixel_height": 52,
+      "ratio": 12.1346,
+      "status": "Rendered"
+    }
+  ],
+  "renderer": {
+    "providers": [
+      "codecogs",
+      "quicklatex",
+      "mathpad",
+      "wikimedia"
+    ],
+    "default_dpi": 300,
+    "output_dir": "images"
+  }
+}

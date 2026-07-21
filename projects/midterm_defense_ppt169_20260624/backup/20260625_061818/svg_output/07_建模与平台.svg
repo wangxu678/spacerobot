@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#00529B"/>
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="42" font-weight="bold" fill="#16263F">2.1 动力学建模与四臂仿真平台</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">02 · 基础 · 创新三地基</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#00529B" stroke-width="2"/>
+  </g>
+
+  <g id="left-modeling">
+    <text x="64" y="150" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="28" font-weight="bold" fill="#16263F">动量守恒 → 基座反作用（式 2-4）</text>
+    <rect x="64" y="166" width="560" height="64" fill="#F5F7FA"/>
+    <image href="../images/f_base_reaction.png" x="88" y="178" width="300" height="40" preserveAspectRatio="xMidYMid meet"/>
+    <text x="408" y="204" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">基座越轻退行越剧烈</text>
+
+    <g id="model-bullets">
+      <rect x="64" y="266" width="8" height="8" fill="#00529B"/>
+      <text x="88" y="276" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">自由漂浮 freejoint 基座：无推进器 / 反作用轮，初始零动量</text>
+      <rect x="64" y="312" width="8" height="8" fill="#00529B"/>
+      <text x="88" y="322" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">动量守恒 → 臂动则基座反向退行，固定基座 IK 失效</text>
+      <rect x="64" y="358" width="8" height="8" fill="#00529B"/>
+      <text x="88" y="368" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">MuJoCo 四臂平台：锁顶部、双侧臂 12 关节，周期 0.02 s</text>
+      <rect x="64" y="404" width="8" height="8" fill="#E8920C"/>
+      <text x="88" y="414" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">基座固定 <tspan font-weight="bold" fill="#00529B">250 kg</tspan>：真实卫星量级 + 气浮台模拟器客观质量</text>
+    </g>
+
+    <rect x="64" y="452" width="560" height="86" fill="#F5F7FA"/>
+    <rect x="64" y="452" width="6" height="86" fill="#00529B"/>
+    <text x="88" y="488" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#16263F">观测 109 维</text>
+    <text x="88" y="520" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">关键增广 = <tspan font-weight="bold" fill="#00529B">四站点线速度</tspan></text>
+  </g>
+
+  <g id="right-platform">
+    <rect x="664" y="150" width="552" height="290" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <image href="../images/fig1_system_schematic.png" x="676" y="160" width="528" height="270" preserveAspectRatio="xMidYMid meet"/>
+    <text x="664" y="468" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">图3　四臂自由漂浮空间机器人系统构型（锁顶部 + 双侧臂捕获）</text>
+  </g>
+
+  <g id="core-message">
+    <rect x="664" y="500" width="552" height="80" fill="#16263F"/>
+    <rect x="664" y="500" width="6" height="80" fill="#E8920C"/>
+    <text x="692" y="536" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#FFFFFF">
+      <tspan x="692" dy="0">站点线速度增广，是后面<tspan fill="#FFC061" font-weight="bold">速度匹配</tspan>与</tspan>
+      <tspan x="692" dy="32"><tspan fill="#FFC061" font-weight="bold">ω 噪声进入路径</tspan>两件事的共同根。</tspan>
+    </text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="698" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="698" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">07 / 20</text>
+  </g>
+</svg>

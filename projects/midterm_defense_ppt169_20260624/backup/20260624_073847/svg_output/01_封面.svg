@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#16263F"/>
+
+  <g id="cover-bg">
+    <image href="../images/cover_frame.png" x="0" y="0" width="1280" height="720" preserveAspectRatio="xMidYMid slice"/>
+    <defs>
+      <linearGradient id="coverScrim" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#0E1B2E" stop-opacity="0.94"/>
+        <stop offset="52%" stop-color="#11223A" stop-opacity="0.62"/>
+        <stop offset="100%" stop-color="#11223A" stop-opacity="0.18"/>
+      </linearGradient>
+      <linearGradient id="coverBottom" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0E1B2E" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#0E1B2E" stop-opacity="0.85"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="1280" height="720" fill="url(#coverScrim)"/>
+    <rect x="0" y="430" width="1280" height="290" fill="url(#coverBottom)"/>
+  </g>
+
+  <g id="cover-kicker">
+    <rect x="80" y="150" width="46" height="6" fill="#E8920C"/>
+    <text x="80" y="200" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="24" fill="#9FC2E8" letter-spacing="2">哈尔滨工业大学 · 硕士学位论文中期答辩</text>
+  </g>
+
+  <g id="cover-title">
+    <text x="80" y="296" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="60" font-weight="bold" fill="#FFFFFF">
+      <tspan x="80" dy="0">自由漂浮多臂空间机器人</tspan>
+      <tspan x="80" dy="78">翻滚非合作目标捕获的</tspan>
+      <tspan x="80" dy="78">先验引导<tspan fill="#FFC061">强化学习鲁棒控制</tspan>研究</tspan>
+    </text>
+  </g>
+
+  <g id="cover-subtitle">
+    <text x="82" y="540" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="30" fill="#C9D8EC">
+      <tspan x="82" dy="0">翻滚非合作目标捕获中，先验引导残差强化学习</tspan>
+      <tspan x="82" dy="42">对目标自旋估计噪声的鲁棒性</tspan>
+    </text>
+  </g>
+
+  <g id="cover-info">
+    <rect x="80" y="640" width="1120" height="2" fill="#E8920C" fill-opacity="0.85"/>
+    <text x="80" y="684" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="22" fill="#E6EEF8">
+      研究生 王旭（24S118204）　·　航天学院 / 机械　·　导师 齐乃明 教授
+    </text>
+    <text x="1200" y="684" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="22" fill="#9FC2E8">2026.06.30</text>
+  </g>
+</svg>

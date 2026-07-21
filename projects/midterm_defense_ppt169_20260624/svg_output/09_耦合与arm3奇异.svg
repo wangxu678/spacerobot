@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arrEnd" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#00529B"/>
+    </marker>
+    <marker id="arrStart" markerWidth="9" markerHeight="9" refX="1" refY="4.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M9,0 L0,4.5 L9,9 Z" fill="#00529B"/>
+    </marker>
+  </defs>
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#00529B"/>
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="42" font-weight="bold" fill="#16263F">基座耦合扰动机理与 arm3 动态奇异</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">2.2 · 创新三 · 续</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#00529B" stroke-width="2"/>
+  </g>
+
+  <g id="coupling-schematic">
+    <text x="64" y="150" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#16263F">多臂耦合分离</text>
+    <path d="M135 250 Q324 196 513 250" fill="none" stroke="#9AA6B2" stroke-width="1.5" stroke-dasharray="6,4"/>
+    <text x="324" y="200" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#7A8694">臂间耦合 · Critic</text>
+    <rect x="80" y="252" width="110" height="56" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <text x="135" y="286" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">臂 i</text>
+    <rect x="264" y="252" width="120" height="56" fill="#00529B"/>
+    <text x="324" y="286" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#FFFFFF">基座</text>
+    <rect x="458" y="252" width="110" height="56" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <text x="513" y="286" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">臂 j</text>
+    <line x1="198" y1="280" x2="256" y2="280" stroke="#00529B" stroke-width="2" marker-start="url(#arrStart)" marker-end="url(#arrEnd)"/>
+    <line x1="392" y1="280" x2="450" y2="280" stroke="#00529B" stroke-width="2" marker-start="url(#arrStart)" marker-end="url(#arrEnd)"/>
+    <text x="324" y="332" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#7A8694">自耦合 · 各臂 GJM 精确补</text>
+  </g>
+
+  <g id="coupling-text">
+    <rect x="64" y="368" width="8" height="8" fill="#00529B"/>
+    <text x="88" y="378" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">自耦合 → 各臂 GJM <tspan font-weight="bold" fill="#00529B">精确补偿</tspan></text>
+    <rect x="64" y="412" width="8" height="8" fill="#00529B"/>
+    <text x="88" y="422" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">臂间耦合 → CTDE 全局 Critic <tspan font-weight="bold" fill="#00529B">隐式消化</tspan></text>
+    <rect x="64" y="456" width="8" height="8" fill="#E8920C"/>
+    <text x="88" y="466" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">⇒「分臂 GJM + 集中价值」的数学依据</text>
+  </g>
+
+  <g id="arm3-cond">
+    <rect x="664" y="142" width="552" height="150" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <text x="688" y="180" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#16263F">arm3 6D 条件数（真 GJM 暴露奇异）</text>
+    <text x="740" y="252" text-anchor="middle" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="52" font-weight="bold" fill="#C0392B">940</text>
+    <text x="900" y="244" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="28" fill="#7A8694">→</text>
+    <text x="1060" y="252" text-anchor="middle" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="52" font-weight="bold" fill="#2E9E8F">120</text>
+    <text x="900" y="280" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#7A8694">绕 x 轴重装 90°</text>
+  </g>
+
+  <g id="arm3-success">
+    <rect x="664" y="312" width="552" height="150" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <text x="688" y="350" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#16263F">四臂静态对接保持</text>
+    <text x="800" y="424" text-anchor="middle" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="52" font-weight="bold" fill="#2E9E8F">12/12</text>
+    <text x="800" y="450" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#7A8694">重装后（真 GJM）</text>
+    <text x="1060" y="424" text-anchor="middle" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="52" font-weight="bold" fill="#9AA6B2">0/12</text>
+    <text x="1060" y="450" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#7A8694">锁顶 / 奇异未消</text>
+  </g>
+
+  <g id="honest-note">
+    <rect x="64" y="558" width="1152" height="80" fill="#16263F"/>
+    <rect x="64" y="558" width="6" height="80" fill="#E8920C"/>
+    <text x="92" y="592" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="20" font-weight="bold" fill="#FFC061">诚实定位</text>
+    <text x="92" y="622" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#FFFFFF">四臂优势目前在<tspan font-weight="bold">静态对接</tspan>上验证；翻滚捕获核心结果由<tspan font-weight="bold">两条侧臂</tspan>完成。</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="698" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="698" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">09 / 20</text>
+  </g>
+</svg>

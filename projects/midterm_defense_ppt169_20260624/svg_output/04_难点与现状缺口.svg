@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#00529B"/>
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="42" font-weight="bold" fill="#16263F">难在哪 · 别人差什么</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">01 · 三重难点 + 研究现状</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#00529B" stroke-width="2"/>
+  </g>
+
+  <g id="card-d1">
+    <rect x="64" y="122" width="368" height="208" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <text x="88" y="160" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#00529B" font-weight="bold">难点 ①　自由漂浮</text>
+    <text x="88" y="196" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="24" font-weight="bold" fill="#16263F">基座反作用退行</text>
+    <image href="../images/f_base_reaction.png" x="88" y="212" width="280" height="44" preserveAspectRatio="xMidYMid meet"/>
+    <text x="88" y="300" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#C0392B">→ 固定基座 IK 失效</text>
+  </g>
+
+  <g id="card-d2">
+    <rect x="456" y="122" width="368" height="208" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <text x="480" y="160" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#00529B" font-weight="bold">难点 ②　目标翻滚</text>
+    <text x="480" y="196" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="24" font-weight="bold" fill="#16263F">抓取点带线速度</text>
+    <image href="../images/f_vel.png" x="480" y="214" width="180" height="22" preserveAspectRatio="xMidYMid meet"/>
+    <text x="480" y="270" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">站点走圆弧</text>
+    <text x="480" y="300" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#C0392B">→ 纯反馈系统性滞后</text>
+  </g>
+
+  <g id="card-d3">
+    <rect x="848" y="122" width="368" height="208" fill="#16263F"/>
+    <rect x="848" y="122" width="6" height="208" fill="#E8920C"/>
+    <text x="880" y="160" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#E8920C" font-weight="bold">难点 ③　切入口</text>
+    <use data-icon="tabler-outline/bolt" x="1150" y="138" width="40" height="40" fill="#E8920C" stroke-width="2"/>
+    <text x="880" y="196" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="24" font-weight="bold" fill="#FFFFFF">ω 测不准</text>
+    <text x="880" y="240" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#C9D8EC">在轨靠视觉 / 激光在线估计</text>
+    <text x="880" y="300" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#FFC061">→ 必带噪声 · 偏置 · 丢帧</text>
+  </g>
+
+  <g id="table-t1">
+    <text x="64" y="368" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#16263F">研究现状对比（T1）</text>
+    <rect x="64" y="384" width="1152" height="40" fill="#F5F7FA"/>
+    <line x1="64" y1="424" x2="1216" y2="424" stroke="#00529B" stroke-width="2"/>
+    <text x="80" y="411" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">工作</text>
+    <text x="300" y="411" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">先验类型</text>
+    <text x="600" y="411" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">预判目标运动</text>
+    <text x="800" y="411" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">考虑 ω 噪声</text>
+    <text x="980" y="411" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">成功判据</text>
+
+    <text x="80" y="450" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">Cao 2022</text>
+    <text x="300" y="450" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">固定基座 IK 类</text>
+    <text x="640" y="450" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#9AA6B2">✗ 否</text>
+    <text x="854" y="450" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#9AA6B2">✗ 完美</text>
+    <text x="980" y="450" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">瞬时接触</text>
+    <line x1="64" y1="466" x2="1216" y2="466" stroke="#E3E8EF" stroke-width="1"/>
+
+    <text x="80" y="492" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">Wei 2025</text>
+    <text x="300" y="492" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">自由漂浮协调</text>
+    <text x="640" y="492" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#9AA6B2">△ 部分</text>
+    <text x="854" y="492" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#9AA6B2">✗ 否</text>
+    <text x="980" y="492" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">接触/夹持</text>
+    <line x1="64" y1="508" x2="1216" y2="508" stroke="#E3E8EF" stroke-width="1"/>
+
+    <text x="80" y="534" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">MASR-LAPP</text>
+    <text x="300" y="534" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">多臂 PPO+PD</text>
+    <text x="640" y="534" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#9AA6B2">✗ 否</text>
+    <text x="854" y="534" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#9AA6B2">✗ 否</text>
+    <text x="980" y="534" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">激光指向</text>
+    <line x1="64" y1="550" x2="1216" y2="550" stroke="#E3E8EF" stroke-width="1"/>
+
+    <rect x="64" y="550" width="1152" height="40" fill="#F5F7FA"/>
+    <rect x="64" y="550" width="6" height="40" fill="#E8920C"/>
+    <text x="80" y="576" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#00529B">本文</text>
+    <text x="300" y="576" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">真 GJM + 残差 RL</text>
+    <text x="640" y="576" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#2E9E8F" font-weight="bold">✓ 是 · 前馈</text>
+    <text x="854" y="576" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#2E9E8F" font-weight="bold">✓ 是 · 同噪</text>
+    <text x="980" y="576" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#16263F">持续交会</text>
+  </g>
+
+  <g id="gap-callout">
+    <rect x="64" y="606" width="1152" height="56" fill="#FBEEEC"/>
+    <rect x="64" y="606" width="6" height="56" fill="#C0392B"/>
+    <text x="92" y="640" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="21" fill="#16263F">研究缺口：现有研究多假设目标信息完美，鲜有将「ω 只能<tspan font-weight="bold" fill="#C0392B">带噪估计</tspan>」作为<tspan font-weight="bold" fill="#C0392B">一等评价维度</tspan>——本文据此重构鲁棒性评价并划定其边界</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="698" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="698" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">04 / 20</text>
+  </g>
+</svg>

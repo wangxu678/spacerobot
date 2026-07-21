@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#16263F"/>
+
+  <g id="bg-decor">
+    <rect x="0" y="0" width="1280" height="6" fill="#E8920C"/>
+    <rect x="96" y="120" width="56" height="6" fill="#E8920C"/>
+  </g>
+
+  <g id="thesis-line">
+    <text x="96" y="172" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="24" fill="#9FC2E8" letter-spacing="2">一句话结论</text>
+    <text x="96" y="262" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="52" font-weight="bold" fill="#FFFFFF">
+      <tspan x="96" dy="0">目标自旋测不准时，把不确定性隔离于闭环通道</tspan>
+      <tspan x="96" dy="76">——不牺牲完美信息性能，鲁棒由<tspan fill="#FFC061">结构</tspan>而来。</tspan>
+    </text>
+  </g>
+
+  <g id="qa">
+    <text x="96" y="468" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="96" font-weight="bold" fill="#FFFFFF">Q &amp; A</text>
+    <text x="96" y="512" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="22" fill="#C9D8EC">恳请各位老师批评指正</text>
+  </g>
+
+  <g id="acknowledge">
+    <rect x="96" y="560" width="1088" height="2" fill="#E8920C" fill-opacity="0.7"/>
+    <text x="96" y="606" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="22" fill="#E6EEF8">致谢 ｜ 衷心感谢导师 <tspan font-weight="bold" fill="#FFFFFF">齐乃明 教授</tspan> 与课题组的悉心指导与支持。</text>
+  </g>
+
+  <g id="footer">
+    <text x="96" y="676" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="18" fill="#9FC2E8">王旭 24S118204 · 航天学院 / 机械 · 哈尔滨工业大学</text>
+    <text x="1184" y="676" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="18" fill="#9FC2E8">2026.06.30</text>
+  </g>
+</svg>

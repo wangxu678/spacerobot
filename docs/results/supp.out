@@ -1,0 +1,25 @@
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/envs/registration.py:307: DeprecationWarning: The package name gym_robotics has been deprecated in favor of gymnasium_robotics. Please uninstall gym_robotics and install gymnasium_robotics with `pip install gymnasium_robotics`. Future releases will be maintained under the new package name gymnasium_robotics.
+  fn()
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/spaces/box.py:127: UserWarning: [33mWARN: Box bound precision lowered by casting to float32[0m
+  logger.warn(f"Box bound precision lowered by casting to {self.dtype}")
+======================================================================
+A) 降基座扰动对比 (prior vs RL), z轴翻滚, 峰值基座姿态/漂移
+======================================================================
+  omega  deg/s    mode   capture  base_att°  drift_mm
+   0.14    8.0   prior      0/8        1.71       7.7
+   0.14    8.0      rl      8/8        1.85       6.8
+   0.16    9.2   prior      0/8        1.75       7.4
+   0.16    9.2      rl      8/8        1.80       7.1
+
+======================================================================
+B) 多轴翻滚泛化 (RL 在 z 轴训练, 测斜轴), omega=0.16(9.2°/s)
+======================================================================
+          axis   capture
+     z [0,0,1]      8/8 
+  tilt [1,0,1]      0/8 
+  tilt [0,1,1]      0/8 
+  diag [1,1,1]      0/8 

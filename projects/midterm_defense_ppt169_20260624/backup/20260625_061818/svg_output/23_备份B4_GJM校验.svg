@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#7A8694"/>
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="38" font-weight="bold" fill="#16263F">备份 B4 · GJM 三重校验与投影误差</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">表 2-2</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#7A8694" stroke-width="2"/>
+  </g>
+
+  <g id="verify-table">
+    <text x="64" y="156" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#16263F">真 GJM 三重独立校验</text>
+    <rect x="64" y="174" width="560" height="40" fill="#16263F"/>
+    <text x="88" y="200" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">校验方式</text>
+    <text x="380" y="200" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">残差量级</text>
+    <text x="560" y="200" text-anchor="end" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">判定</text>
+    <text x="88" y="252" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">代数闭合</text>
+    <text x="380" y="252" font-family="Consolas, monospace" font-size="20" fill="#2E9E8F" font-weight="bold">~1e-18</text>
+    <text x="600" y="252" text-anchor="end" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#2E9E8F">✓</text>
+    <line x1="64" y1="270" x2="624" y2="270" stroke="#E3E8EF" stroke-width="1"/>
+    <text x="88" y="306" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">动量守恒</text>
+    <text x="380" y="306" font-family="Consolas, monospace" font-size="20" fill="#2E9E8F" font-weight="bold">~1e-5</text>
+    <text x="600" y="306" text-anchor="end" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#2E9E8F">✓</text>
+    <line x1="64" y1="324" x2="624" y2="324" stroke="#E3E8EF" stroke-width="1"/>
+    <text x="88" y="360" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">MuJoCo 实测</text>
+    <text x="380" y="360" font-family="Consolas, monospace" font-size="20" fill="#2E9E8F" font-weight="bold">~1e-16</text>
+    <text x="600" y="360" text-anchor="end" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#2E9E8F">✓</text>
+  </g>
+
+  <g id="projection-error">
+    <text x="664" y="156" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#16263F">投影式开环误差（对照）</text>
+    <rect x="664" y="174" width="552" height="186" fill="#FBEEEC"/>
+    <rect x="664" y="174" width="6" height="186" fill="#C0392B"/>
+    <text x="940" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="72" font-weight="bold" fill="#C0392B">9% – 29%</text>
+    <text x="940" y="312" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">各臂开环跟踪误差（基座冻结近似）</text>
+    <text x="940" y="342" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">基座越轻越发散；250 kg 处仍显著</text>
+  </g>
+
+  <g id="contrast-bar">
+    <text x="64" y="430" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#16263F">量级对比</text>
+    <text x="88" y="478" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">真 GJM 数值残差</text>
+    <rect x="360" y="462" width="20" height="22" fill="#2E9E8F"/>
+    <text x="392" y="479" font-family="Consolas, monospace" font-size="20" fill="#2E9E8F" font-weight="bold">~1e-16</text>
+    <text x="88" y="522" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">投影式开环误差</text>
+    <rect x="360" y="506" width="560" height="22" fill="#C0392B"/>
+    <text x="932" y="523" font-family="Consolas, monospace" font-size="20" fill="#C0392B" font-weight="bold">9% – 29%</text>
+  </g>
+
+  <g id="core-message">
+    <rect x="64" y="556" width="1152" height="80" fill="#16263F"/>
+    <rect x="64" y="556" width="6" height="80" fill="#E8920C"/>
+    <text x="92" y="604" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="22" fill="#FFFFFF">回应「GJM 真有用」：三重校验 ~1e-16 vs 投影 9–29%；且它让我们<tspan fill="#FFC061" font-weight="bold">发现并修了 arm3 动态奇异</tspan>。</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="700" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制 · 备份</text>
+    <text x="1216" y="700" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">B4</text>
+  </g>
+</svg>

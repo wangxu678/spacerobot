@@ -1,0 +1,3160 @@
+{
+  "params": {
+    "TARGET_CENTER": [
+      0.95,
+      0.0,
+      4.0
+    ],
+    "N_PHASE": 72,
+    "IK_POS_TOL": 0.02,
+    "FOLLOW_DTHETA_DEG": 90.0
+  },
+  "stage1": [
+    {
+      "errA": 0.00046371967382433554,
+      "errB": 0.0049823765782068515,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.22290063826174608,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.035110781816102055
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.011347879343002631
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.04985098058449999
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.015784201894336825
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 0.0
+    },
+    {
+      "errA": 0.0007369740837911147,
+      "errB": 0.003880599086697034,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.22649109197714312,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.041977949986198304
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.014574176142325255
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.03964184386296754
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.011953927041242984
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 5.0
+    },
+    {
+      "errA": 0.0014016216498267333,
+      "errB": 0.003354910730585775,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.23184042744585748,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.04831073024107013
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.017522427613858582
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.02914564613989423
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.007751460919100061
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 10.0
+    },
+    {
+      "errA": 0.010239811984531347,
+      "errB": 0.009009704537966725,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.2400835104268104,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635663
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635663
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.041373308203418446
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.008919472132709492
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.013288061530870365
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 15.0
+    },
+    {
+      "errA": 0.000679082939126486,
+      "errB": 0.009537481499995833,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.2476956604231511,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463089
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463089
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.05410881885725871
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.020259781490813644
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.003355993671259938
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 20.0
+    },
+    {
+      "errA": 0.0012644899396711273,
+      "errB": 0.008024471964170705,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.2560137608555837,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.0541704195109399
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.0541704195109399
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link",
+          -0.013581607253018402
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link",
+          -0.01528409414663836
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.05848947054597443
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.02223525160482609
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 25.0
+    },
+    {
+      "errA": 0.0021855461814769507,
+      "errB": 0.01016100922345617,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.26466486729564803,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377556
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377556
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link",
+          -0.020352071375973873
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link",
+          -0.020352071375973873
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link",
+          -0.01907197898517653
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link",
+          -0.01907197898517653
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.06257209682837049
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.024012648386990243
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 30.0
+    },
+    {
+      "errA": 0.013606017609064876,
+      "errB": 0.00041791317559529916,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.2778600056509302,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601529
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601529
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.04856982529076692
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.010364548737353376
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 35.0
+    },
+    {
+      "errA": 0.002301123449772866,
+      "errB": 0.001136530311266303,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.29074191701474306,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.0861328211222071
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.0861328211222071
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.05839485747638485
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.022188590080361337
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 40.0
+    },
+    {
+      "errA": 0.0006018351537318348,
+      "errB": 0.0013748580475373988,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.2906255063164796,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08828542494923813
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08828542494923813
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.052366293758389304
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.019493691429614657
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 45.0
+    },
+    {
+      "errA": 0.002835925386254255,
+      "errB": 0.0015583446188190686,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.296042107332042,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08613282112220699
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08613282112220699
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.04783375808992484
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.017064046292822436
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 50.0
+    },
+    {
+      "errA": 0.015696015689820316,
+      "errB": 0.0018252524908915883,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.2802128420538965,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601524
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601524
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.013212864232574615
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 55.0
+    },
+    {
+      "errA": 0.0003763266743245368,
+      "errB": 0.00307834546979092,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.2597036437593207,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377559
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377559
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link1",
+          -0.02035207348272133
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link1",
+          -0.02035207348272133
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link1",
+          -0.01907198348202608
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link1",
+          -0.01907198348202608
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 60.0
+    },
+    {
+      "errA": 0.000831922505612144,
+      "errB": 0.01083071984916344,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.24937053958268057,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.05417041951093987
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.05417041951093987
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link1",
+          -0.01358161115821406
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link1",
+          -0.015284101690588057
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.004072124836486073
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 65.0
+    },
+    {
+      "errA": 0.00041344041009634973,
+      "errB": 0.0005972157726781198,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.23097542597766035,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463094
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463094
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.02500895309513627
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 70.0
+    },
+    {
+      "errA": 0.0011409143064175491,
+      "errB": 0.0014199457206778277,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.21348772599405924,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.01249794855663583
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.01249794855663583
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.04355398243375461
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.04355398243375461
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 75.0
+    },
+    {
+      "errA": 0.0008621704193974116,
+      "errB": 0.002682102701883616,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.18975253108079856,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.06217358431194272
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_upper_arm_link3",
+          -0.01121885934679812
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 80.0
+    },
+    {
+      "errA": 0.016411551868845183,
+      "errB": 0.005689388611319828,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.17730625264280478,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.06749879648621705
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.002043938108714727
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.002043938108714727
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 85.0
+    },
+    {
+      "errA": 0.0006961640226842995,
+      "errB": 0.008556627008303775,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.1368142871803043,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.11120492364878234
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_upper_arm_link3",
+          -0.0353236856423098
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.005154192364764221
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.0008218206586123599
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 90.0
+    },
+    {
+      "errA": 0.0012231919495863917,
+      "errB": 0.010232938731317608,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.11930044915531957,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.11495236004028749
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.0028932453388084392
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_upper_arm_link3",
+          -0.06154454316643379
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.0053855815608399036
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 95.0
+    },
+    {
+      "errA": 0.0017581829514041489,
+      "errB": 0.012696165774736404,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.10715028184040597,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.11768859464618502
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.01894463809654474
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_upper_arm_link3",
+          -0.0762911089679829
+        ],
+        [
+          "v_wrist_2_link2",
+          "v_upper_arm_link3",
+          -0.0008460867634396917
+        ],
+        [
+          "v_wrist_2_link2",
+          "v_forearm_link3",
+          -0.01665919830566224
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.002928270709774416
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 100.0
+    },
+    {
+      "errA": 0.002328075024304045,
+      "errB": 0.015520086627854816,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.09996930271314088,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635718
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635718
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.11129509093035424
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.030756321790410313
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_upper_arm_link3",
+          -0.08596793572257153
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.014804068104690924
+        ],
+        [
+          "v_wrist_2_link2",
+          "v_forearm_link3",
+          -0.017333330696592902
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.0011523713440260153
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 105.0
+    },
+    {
+      "errA": 0.0005351534582526069,
+      "errB": 0.01762989844995782,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.06338591012551818,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463083
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463083
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.08358025901160208
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.05665486499558414
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_upper_arm_link3",
+          -0.05116269192656551
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.03373511914161865
+        ],
+        [
+          "v_wrist_2_link2",
+          "v_forearm_link3",
+          -0.047413589066302095
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -9.03024406966324e-05
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 110.0
+    },
+    {
+      "errA": 0.0026388354185597567,
+      "errB": 0.01872893369105373,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.07142128171210152,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.05417041951093987
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.05417041951093987
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link",
+          -0.013581607253018404
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link",
+          -0.015284094146638363
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.08766073233849368
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.05254063196544637
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_upper_arm_link3",
+          -0.04888033501952869
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.05865274023961154
+        ],
+        [
+          "v_wrist_2_link2",
+          "v_forearm_link3",
+          -0.013645862225563101
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 115.0
+    },
+    {
+      "errA": 0.009074223893648656,
+      "errB": 0.019622162147333994,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.04787281617799469,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377559
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377559
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link",
+          -0.020352071375973873
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link",
+          -0.020352071375973873
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link",
+          -0.01907197898517657
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link",
+          -0.01907197898517657
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.07864231478243752
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.033058487904324106
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_upper_arm_link3",
+          -0.024212501361845745
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.0791837496480094
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 120.0
+    },
+    {
+      "errA": 0.0006292926774575452,
+      "errB": 0.01930021543865306,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.039158527806908226,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601524
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601524
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.07649218619091172
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.030941916319410605
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_upper_arm_link3",
+          -0.008830686938141569
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.08395114195526066
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 125.0
+    },
+    {
+      "errA": 0.005916296213537812,
+      "errB": 0.017837422366099597,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.029546293009467012,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08613282112220699
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08613282112220699
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.0690947516247898
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.026128957845525862
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.0709623104867217
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 130.0
+    },
+    {
+      "errA": 0.007972215780496504,
+      "errB": 0.01540583769971591,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.03319807451179951,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08828542494923813
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08828542494923813
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.06183906263147975
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.02746056583165128
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.050004614649248096
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -2.739976310373038e-05
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 135.0
+    },
+    {
+      "errA": 0.0019193435811083212,
+      "errB": 0.012474358269563083,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.05836105070169611,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08613282112220699
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08613282112220699
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.06598350278327009
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.028924400267972515
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.02708804014407652
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.0018230145727633484
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 140.0
+    },
+    {
+      "errA": 0.0026692880128298055,
+      "errB": 0.01029913208580096,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.07528265410528442,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601524
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601524
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.06577811265765704
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.03275436708605891
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.03275436708605891
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.008629085745691045
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.004259051005798931
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 145.0
+    },
+    {
+      "errA": 0.01722749603889151,
+      "errB": 0.007314896992026597,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.08373386110488606,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377556
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377556
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link1",
+          -0.02035207348272107
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link1",
+          -0.02035207348272107
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link1",
+          -0.019071983482025906
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link1",
+          -0.019071983482025906
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.05742193383103072
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.03597903201642776
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.03597903201642776
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.03597903201642776
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.002991263397225552
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 150.0
+    },
+    {
+      "errA": 0.0009380944686056894,
+      "errB": 0.0036864327452644087,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.11082781714363514,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.05417041951093993
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.05417041951093993
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link1",
+          -0.013581611158214057
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link1",
+          -0.015284101690588052
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.07632074594810916
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.042600447760499184
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 155.0
+    },
+    {
+      "errA": 0.01781353761561092,
+      "errB": 0.0017098680866535602,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.11609697302206186,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463097
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463097
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.06959004852502813
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.048900732657071504
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 160.0
+    },
+    {
+      "errA": 0.00031536146289093284,
+      "errB": 0.0008110402979765168,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.140004503221217,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635663
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635663
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.09272355403453222
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.05725558580941233
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.05725558580941233
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 165.0
+    },
+    {
+      "errA": 0.0061755844776606355,
+      "errB": 0.0157044287468866,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.1604554740425232,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "v_upper_arm_link2",
+          "v_upper_arm_link3",
+          -0.01650410343071017
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.11303205096594163
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.06659029912518774
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 170.0
+    },
+    {
+      "errA": 0.0009400659227476925,
+      "errB": 0.003478846911781652,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.17085151431103568,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "v_upper_arm_link2",
+          "v_upper_arm_link3",
+          -0.020072900164566473
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.12260748898769103
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.07565762742343143
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 175.0
+    },
+    {
+      "errA": 0.0012167703593443558,
+      "errB": 0.0021401620049439985,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.18194829353451922,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "v_upper_arm_link2",
+          "v_upper_arm_link3",
+          -0.021344979725173345
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.11634341328502454
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.0743897592142002
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 180.0
+    },
+    {
+      "errA": 0.0016713035942493972,
+      "errB": 0.001669258136473584,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.18999454631245355,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "v_upper_arm_link2",
+          "v_upper_arm_link3",
+          -0.021217661961471457
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.10129432070864607
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.0662075924989232
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 185.0
+    },
+    {
+      "errA": 0.002102570530674715,
+      "errB": 0.0015771217611404602,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.1963881967586413,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "v_upper_arm_link2",
+          "v_upper_arm_link3",
+          -0.01994881851956413
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.08636193983050201
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.059429879049532196
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 190.0
+    },
+    {
+      "errA": 0.018819259281805036,
+      "errB": 0.0012727723341917228,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.19213197238606167,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635621
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635621
+        ],
+        [
+          "v_upper_arm_link2",
+          "v_upper_arm_link3",
+          -0.015888497162659755
+        ],
+        [
+          "v_upper_arm_link2",
+          "v_upper_arm_link3",
+          -0.015888497162659755
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.08810514774195137
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.07074796982967464
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 195.0
+    },
+    {
+      "errA": 0.00516751873801876,
+      "errB": 0.0006144412392907753,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.2108273226471226,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463089
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463089
+        ],
+        [
+          "v_upper_arm_link2",
+          "v_upper_arm_link3",
+          -0.0025953734845762136
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.05541444680938534
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.04770450663990694
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 200.0
+    },
+    {
+      "errA": 0.010614474414883312,
+      "errB": 0.014860123605140791,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.21975205323297106,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.05417041951093979
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.05417041951093979
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link",
+          -0.013581607253018088
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link",
+          -0.015284094146638092
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.026639368104852373
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.031135078033213935
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 205.0
+    },
+    {
+      "errA": 0.013286275124282255,
+      "errB": 0.007888264266796455,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.20056350456597785,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377568
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377568
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link",
+          -0.020352071375973797
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link",
+          -0.020352071375973797
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link",
+          -0.01907197898517647
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link",
+          -0.01907197898517647
+        ],
+        [
+          "v_forearm_link2",
+          "v_upper_arm_link3",
+          -0.01297351461443625
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.031182564254797016
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 210.0
+    },
+    {
+      "errA": 0.008749299321060907,
+      "errB": 0.008672059629245941,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.18885910936634176,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601521
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601521
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.027599883964297245
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.010596773065646659
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.00232512386463668
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.0012570784884715636
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 215.0
+    },
+    {
+      "errA": 0.006130467208642643,
+      "errB": 0.012026509523860971,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.1745734072829306,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08613282112220699
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08613282112220699
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.031781891323403484
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.014675776522643067
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.0038614695809098265
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.0077309617650556115
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 220.0
+    },
+    {
+      "errA": 0.008322176249515085,
+      "errB": 0.003404915373587969,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.14991814799687822,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08828542494923808
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08828542494923808
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.03547308585864436
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.018311713987927192
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.00505852837416132
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.02560414801906763
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.005971142309307176
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 225.0
+    },
+    {
+      "errA": 0.01051151305292661,
+      "errB": 0.0037485297137215927,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.13012152786415818,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.0861328211222071
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.0861328211222071
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.04197923955771745
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.04197923955771745
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.002194774339930147
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.021715874672241675
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.006358697788601653
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.03608790141917151
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.010446646988703456
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 230.0
+    },
+    {
+      "errA": 0.0069862598298085984,
+      "errB": 0.003900122283321432,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.10819665088745649,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601521
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601521
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.05534586394961
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.015029239943168167
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.025185028813985433
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.007278173183215663
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.047712121122365225
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.015643573481813892
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 235.0
+    },
+    {
+      "errA": 0.01168106663972325,
+      "errB": 0.003211255884477949,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.09630419940378956,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377559
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377559
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link1",
+          -0.02035207348272107
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link1",
+          -0.02035207348272107
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link1",
+          -0.019071983482025906
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link1",
+          -0.019071983482025906
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.07939870874746956
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.01620266665570463
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.021450908687256742
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.0073094541508043065
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.009024242914712488
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.06069306814065012
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.022439892075566625
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 240.0
+    },
+    {
+      "errA": 0.006485650702412477,
+      "errB": 0.004719407095793274,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.08415079216236473,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.05417041951093998
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.05417041951093998
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link1",
+          -0.01358161115821419
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link1",
+          -0.01528410169058823
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.09360826661802203
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.021999474168532394
+        ],
+        [
+          "v_wrist_2_link2",
+          "v_forearm_link3",
+          -0.01045327523742016
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.02277528415226371
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.00712722460111337
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.016520166841175413
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.06751015090147662
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.023817492728134937
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 245.0
+    },
+    {
+      "errA": 0.017773951032201318,
+      "errB": 0.01250764472170014,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.0696318188849434,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463083
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463083
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.10787780974453207
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.025973838887237352
+        ],
+        [
+          "v_wrist_2_link2",
+          "v_forearm_link3",
+          -0.024758808646403528
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.012967037080505506
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.003217685084999644
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.016041365511934025
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.06794671946102061
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.0192242272806622
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 250.0
+    },
+    {
+      "errA": 0.012567765480997601,
+      "errB": 0.00038456724097139154,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.0672917857921326,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635718
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635718
+        ],
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.09079639373999411
+        ],
+        [
+          "v_wrist_1_link2",
+          "v_forearm_link3",
+          -0.013278384894312437
+        ],
+        [
+          "v_wrist_2_link2",
+          "v_forearm_link3",
+          -0.031604650458300965
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.018020042907449962
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.005812931191245596
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.017192212245905836
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.017192212245905836
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.0358342063129955
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.08807294651696207
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.034891345914792815
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 255.0
+    },
+    {
+      "errA": 0.006461519128463939,
+      "errB": 0.0005727053313938485,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.07482892386234723,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.07378060316190388
+        ],
+        [
+          "v_wrist_2_link2",
+          "v_forearm_link3",
+          -0.03102228721799397
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.01729211663575292
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.004366785805236972
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.025138488108624735
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.025138488108624735
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.04313138481024304
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.09436400856713512
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.03740571283670313
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 260.0
+    },
+    {
+      "errA": 0.012025771270826354,
+      "errB": 0.0008493418887083119,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.08696282976000952,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.05114396735015033
+        ],
+        [
+          "v_wrist_2_link2",
+          "v_forearm_link3",
+          -0.013868021349466773
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.009991210878591339
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.002762727841712831
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.032101909773471604
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.04974584289271888
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.10094699792346962
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.0399836195684502
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 265.0
+    },
+    {
+      "errA": 0.003637925236768841,
+      "errB": 0.001137308835280261,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.1076653824245067,
+      "proxy_collision": true,
+      "native_contacts": [
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.03091948852776599
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.0075910034087876
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.0010154427297557334
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.038284562324160554
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.038284562324160554
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.05560184911078103
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.10664616753528655
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.042147890914010944
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 270.0
+    },
+    {
+      "errA": 0.013473420766460466,
+      "errB": 0.0016212215510141995,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.13245035444698405,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "v_forearm_link2",
+          "v_forearm_link3",
+          -0.005258812002639644
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.04279616585042679
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.04279616585042679
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.05991652260331825
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.1109811504841023
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.04374858315641017
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 275.0
+    },
+    {
+      "errA": 0.005117554484214938,
+      "errB": 0.0022493241540304087,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.13321513976735894,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.045254710107471396
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.045254710107471396
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.06219095602896373
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.11298670551843415
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.11298670551843415
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.04449080230722835
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 280.0
+    },
+    {
+      "errA": 0.0014824249193461012,
+      "errB": 0.005969767250132933,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.13842618346280647,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635607
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635607
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.040063693226826125
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.05716258841358001
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.10852412396747457
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.03908237683369009
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 285.0
+    },
+    {
+      "errA": 0.0006052836644954496,
+      "errB": 0.011942369030199058,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.14641776378074994,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463111
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463111
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.03395746075025574
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.051249186681533665
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.10316932653100874
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.10316932653100874
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.033252889695026155
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 290.0
+    },
+    {
+      "errA": 0.013309371475379075,
+      "errB": 0.015557604568495753,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.16029499089448684,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.054170419510939705
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.054170419510939705
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link",
+          -0.013581607253018104
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link",
+          -0.015284094146638085
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.030251564097281577
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.0476606210772923
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.09992232181455485
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.02976639882747545
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 295.0
+    },
+    {
+      "errA": 0.0036444089831579826,
+      "errB": 0.01632242690423976,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.15756635311711692,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377543
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377543
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link",
+          -0.020352071375974008
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link",
+          -0.020352071375974008
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link",
+          -0.019071978985176707
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link",
+          -0.019071978985176707
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.02936050319084771
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.046804377364781935
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.09915575891041417
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.029002512956829207
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 300.0
+    },
+    {
+      "errA": 0.0026697601461044005,
+      "errB": 0.01500211256448147,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.168670839650771,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601524
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601524
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.03013866102178575
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.047596227314630646
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.09992553160963523
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.030132433483013088
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 305.0
+    },
+    {
+      "errA": 0.0015194172977625764,
+      "errB": 0.011598546614298709,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.18513469216068684,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08613282112220705
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08613282112220705
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.0326380979186105
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.0326380979186105
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.050080328699894316
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.1022498880028655
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.1022498880028655
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.033158749308798356
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 310.0
+    },
+    {
+      "errA": 0.0007159442760466513,
+      "errB": 0.0062051372565035115,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.20415497084877632,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08828542494923813
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08828542494923813
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.03695977136549544
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.03695977136549544
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.054328588829884346
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.10616910066258443
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.03806647932663143
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 315.0
+    },
+    {
+      "errA": 0.00039846515359501873,
+      "errB": 0.0023376871556381016,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.22228201382542204,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08613282112220705
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.08613282112220705
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.0418167190371177
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.0418167190371177
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.05913519399491562
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.11066068519895376
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.0436865083915725
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 320.0
+    },
+    {
+      "errA": 0.0005639196926788302,
+      "errB": 0.0017339673304383216,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.2253799407132858,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601529
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.07969139225601529
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.03815323457526087
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.03815323457526087
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.05568179159532693
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.10736934193848845
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.10736934193848845
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.04242100353513756
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 325.0
+    },
+    {
+      "errA": 0.0007407878257432672,
+      "errB": 0.0013945308806754197,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.22427406903877692,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377551
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.06901016151377551
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link1",
+          -0.020352073482721424
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link1",
+          -0.020352073482721424
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link1",
+          -0.019071983482026256
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link1",
+          -0.019071983482026256
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.032127663174083665
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.032127663174083665
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.0499817428380247
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.10186052808992939
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.04033029010194422
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 330.0
+    },
+    {
+      "errA": 0.0003957581947205215,
+      "errB": 0.0011113094362271187,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.22169066228943765,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.054170419510939954
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.054170419510939954
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link1",
+          -0.01358161115821419
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link1",
+          -0.01528410169058823
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.0018873846055651455
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.0018873846055651455
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.025052642709910696
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.04327640860514137
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.09533461856909309
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.03777327228255878
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 335.0
+    },
+    {
+      "errA": 0.0005308889201561208,
+      "errB": 0.0008654749878179933,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.2191883644852249,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463086
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.03528510564463086
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.00852557652542707
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.017166927406769616
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.017166927406769616
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.035910734186975546
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.08855683421960059
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.03505790941027521
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 340.0
+    },
+    {
+      "errA": 0.002130185600291025,
+      "errB": 0.0005335032040393673,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.21978725957937983,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635663
+        ],
+        [
+          "chasersat",
+          "targetsat_body",
+          -0.012497948556635663
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.017136342312867647
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.0026838090765286537
+        ],
+        [
+          "targetsat_body",
+          "v_forearm_link3",
+          -0.008254673396558054
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.027474412883243815
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.08039881194627618
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.03169554490891446
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 345.0
+    },
+    {
+      "errA": 0.003277101915592924,
+      "errB": 0.017696509582962556,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.21450290551518908,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.022246046631653194
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link2",
+          -0.005053703412031041
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_1_link3",
+          -0.001748814605115889
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.05479928324974459
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.05479928324974459
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.010625467670008604
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 350.0
+    },
+    {
+      "errA": 0.01858943537528279,
+      "errB": 0.011430303192739051,
+      "reach": true,
+      "limit_hits": [],
+      "interarm": 0.2246534982632693,
+      "proxy_collision": false,
+      "native_contacts": [
+        [
+          "targetsat_body",
+          "v_wrist_2_link2",
+          -0.010302378612851546
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_2_link3",
+          -0.052305106681187034
+        ],
+        [
+          "targetsat_body",
+          "v_wrist_3_link3",
+          -0.013060110014466273
+        ]
+      ],
+      "feasible": false,
+      "phase_deg": 355.0
+    }
+  ],
+  "feasible_phases": [],
+  "stage2_follow": []
+}

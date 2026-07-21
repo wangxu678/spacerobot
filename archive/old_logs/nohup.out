@@ -1,0 +1,62 @@
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/envs/registration.py:307: DeprecationWarning: The package name gym_robotics has been deprecated in favor of gymnasium_robotics. Please uninstall gym_robotics and install gymnasium_robotics with `pip install gymnasium_robotics`. Future releases will be maintained under the new package name gymnasium_robotics.
+  fn()
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/spaces/box.py:127: UserWarning: [33mWARN: Box bound precision lowered by casting to float32[0m
+  logger.warn(f"Box bound precision lowered by casting to {self.dtype}")
+[MARL-SAC-Quad] Training logger initialized: runs/reach_smoke_test
+[MARL-SAC-Quad] Log dir: runs/reach_smoke_test
+[MARL-SAC-Quad] Task mode: reach, Assignment: none
+[MARL-SAC-Quad] Actors: [74758, 74758, 74758, 74758, 74758, 74758, 74758, 74758], Critic: 259586
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:174: UserWarning: [33mWARN: Future gym versions will require that `Env.reset` can be passed a `seed` instead of using `Env.seed` for resetting the environment random number generator.[0m
+  logger.warn(
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:187: UserWarning: [33mWARN: Future gym versions will require that `Env.reset` can be passed `options` to allow the environment initialisation to be passed additional information.[0m
+  logger.warn(
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:195: UserWarning: [33mWARN: The result returned by `env.reset()` was not a tuple of the form `(obs, info)`, where `obs` is a observation and `info` is a dictionary containing additional information. Actual type: `<class 'dict'>`[0m
+  logger.warn(
+[MARL-SAC-Quad] Training: 3 epochs, 4000 steps/epoch, total 12000 steps
+[MARL-SAC-Quad] Task mode: reach, obs_dim: 97, max_ep_len: 50
+[MARL-SAC-Quad] Prior: OFF (w=0.300 → 0.05)
+[MARL-SAC-Quad] LR: pi=0.001, q=0.0005, batch=128, gamma=0.99, polyak=0.995
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:233: DeprecationWarning: `np.bool8` is a deprecated alias for `np.bool_`.  (Deprecated NumPy 1.24)
+  if not isinstance(terminated, (bool, np.bool8)):
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:141: UserWarning: [33mWARN: The obs returned by the `step()` method was expecting numpy array dtype to be float32, actual type: float64[0m
+  logger.warn(
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:165: UserWarning: [33mWARN: The obs returned by the `step()` method is not within the observation space.[0m
+  logger.warn(f"{pre} is not within the observation space.")
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/utils/passive_env_checker.py:252: UserWarning: [33mWARN: The reward returned by `step()` must be a float, int, np.integer or np.floating, actual type: <class 'dict'>[0m
+  logger.warn(
+  Episode 10: ret=1.2, avg=-3.5, prior_w=0.300, alpha=1.0000
+  Episode 20: ret=9.5, avg=-2.9, prior_w=0.300, alpha=1.0000
+  Episode 30: ret=-6.1, avg=-1.7, prior_w=0.300, alpha=1.0000
+  Episode 40: ret=3.8, avg=-1.2, prior_w=0.300, alpha=1.0000
+  Episode 50: ret=-5.8, avg=-1.3, prior_w=0.300, alpha=0.6067
+  Episode 60: ret=-4.2, avg=-1.5, prior_w=0.300, alpha=0.3801
+  Episode 70: ret=-6.3, avg=-1.7, prior_w=0.300, alpha=0.2988
+  Episode 80: ret=-14.9, avg=-2.0, prior_w=0.300, alpha=0.3373
+
+[Epoch 1/3] test_ret=-7.6, success=0.0%, prior_w=0.3000, time=340s
+  Episode 90: ret=0.1, avg=-2.0, prior_w=0.300, alpha=0.4403
+  Episode 100: ret=1.4, avg=-2.2, prior_w=0.300, alpha=0.5131
+  Episode 110: ret=-30.5, avg=-3.5, prior_w=0.300, alpha=0.4047
+  Episode 120: ret=-19.8, avg=-5.2, prior_w=0.300, alpha=0.2921
+  Episode 130: ret=-18.6, avg=-7.2, prior_w=0.300, alpha=0.2089
+  Episode 140: ret=-11.0, avg=-8.0, prior_w=0.300, alpha=0.1399
+  Episode 150: ret=-27.1, avg=-9.9, prior_w=0.300, alpha=0.1094
+  Episode 160: ret=-17.4, avg=-11.3, prior_w=0.300, alpha=0.0990
+
+[Epoch 2/3] test_ret=-12.8, success=0.0%, prior_w=0.3000, time=930s
+  Episode 170: ret=-14.6, avg=-12.6, prior_w=0.300, alpha=0.0902
+  Episode 180: ret=-9.2, avg=-13.1, prior_w=0.300, alpha=0.0888
+  Episode 190: ret=-18.0, avg=-14.6, prior_w=0.300, alpha=0.0993
+  Episode 200: ret=-18.2, avg=-16.3, prior_w=0.300, alpha=0.0983
+  Episode 210: ret=-30.7, avg=-16.8, prior_w=0.300, alpha=0.1096
+  Episode 220: ret=-7.4, avg=-16.4, prior_w=0.300, alpha=0.1027
+  Episode 230: ret=-22.4, avg=-15.9, prior_w=0.300, alpha=0.1024
+  Episode 240: ret=-20.3, avg=-16.6, prior_w=0.300, alpha=0.0843
+
+[Epoch 3/3] test_ret=-8.0, success=0.0%, prior_w=0.3000, time=1551s
+
+[MARL-SAC-Quad] Training complete! Total time: 1551s

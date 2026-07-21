@@ -1,0 +1,402 @@
+%%
+%% Physics-Prior-Guided Residual Reinforcement Learning
+%% for Free-Floating Space Robot Docking
+%% Target: Acta Astronautica
+%%
+\documentclass[final,3p,times]{elsarticle}
+
+%% ── Packages ─────────────────────────────────────────────────
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{lineno}
+
+%% ── Journal ──────────────────────────────────────────────────
+\journal{Acta Astronautica}
+
+%% ── Document ─────────────────────────────────────────────────
+\begin{document}
+
+\begin{frontmatter}
+
+%% Title
+\title{Uncertainty Isolation in Prior-Guided Residual Learning for Robust Capture of Tumbling Non-Cooperative Targets by Free-Floating Space Robots}
+
+%% Authors
+\author[1]{[Author 1]}
+\author[1]{[Author 2]}
+\author[1]{[Author 3]\corref{cor1}}
+\ead{[corresponding@email.com]}
+
+%% Affiliations
+\affiliation[1]{organization={[Department, University]},
+            addressline={[Address]},
+            city={[City]},
+            postcode={[Postcode]},
+            state={[State]},
+            country={[Country]}}
+
+\cortext[cor1]{Corresponding author}
+
+%% Abstract
+\begin{abstract}
+Capturing a tumbling non-cooperative target with a free-floating space robot requires the end-effector to match not only the position but also the instantaneous linear velocity of a co-rotating grasp site. In real on-orbit conditions the target spin rate, pose, and docking geometry can only be estimated on-line with non-negligible noise and bias, yet existing prior-guided learning studies are evaluated under perfect-information assumptions and feed the noisy estimate into the controller as if it were ground truth.
+We recast the evaluation from an accuracy-oriented to a robustness-oriented framework and ask where the reliability boundaries of model-based and learning-based control lie when the target state is only noisily known.
+
+Our central contribution is a control-architecture design criterion, \emph{uncertainty isolation}: the robustness of a prior-guided residual controller is governed by the \emph{path} through which a noisy estimate enters the loop. Routed through the open-loop analytic feedforward, an estimate is geometrically amplified (by the lead time and grasp radius) into a persistent aiming bias; routed instead through the observation channel of a bounded closed-loop residual, the same estimate is absorbed without amplification, because the momentum Generalized-Jacobian backbone is itself independent of the target spin.
+Under a fair protocol in which model-based and learning-based controllers consume the \emph{same} noisy estimate, we observe a robustness crossover (the feedforward collapses monotonically with spin-estimation noise while the residual policy stays near saturation; Wilson 95\% intervals are disjoint), supported by a boundedness-based structural stability argument.
+Crucially, the criterion is \emph{predictive}: it classifies eight bounded disturbances into ``isolated'' versus ``not isolated'' \emph{a priori}, matching the measured outcome in all eight cases, and a pre-registered held-out experiment sharpens the boundary to a clear axis. The discriminant is not whether the disturbed quantity carries a time dimension (a spin-rate error does not make it temporal) but how the error is delivered: uncertainty isolation holds for \emph{synchronized value errors} (a wrong value delivered in time---spin, pose, geometry, dropout), which lie within the correcting authority of feedback, but fails for \emph{information latency} (a correct value delivered late---sensing or actuation delay), a phase lag that feedback cannot null and that must be compensated explicitly; under latency the learned residual is in fact more fragile than the analytic baseline.
+We further contribute a trainable pipeline (behaviour-cloning warm-start, stabilized PPO, domain randomization) that makes this strictly sparse continuous-rendezvous task learnable, and a physically correct momentum-GJM prior---distinguished from a base-frozen projection used in our own earlier prototype---whose three independent verifications expose and resolve a dynamic singularity that the approximation masks.
+Results are established in high-fidelity simulation at a fixed 250\,kg base, single-axis tumble, with a kinematic capture proxy; explicit latency compensation and air-bearing validation are identified as future work.
+\end{abstract}
+
+%% Keywords
+\begin{keyword}
+free-floating space robot \sep tumbling non-cooperative target capture \sep prior-guided residual reinforcement learning \sep uncertainty isolation \sep robustness boundary \sep generalized Jacobian matrix \sep on-orbit servicing
+\end{keyword}
+
+\end{frontmatter}
+
+%% ── Enable Line Numbers ──────────────────────────────────────
+\linenumbers
+
+%% ═══════════════════════════════════════════════════════════════
+%% 1. INTRODUCTION
+%% ═══════════════════════════════════════════════════════════════
+\section{Introduction}
+\label{sec:introduction}
+
+%% 1.1 Background and Motivation
+Free-floating space robots---consisting of a spacecraft base equipped with one or more robotic manipulators and operating without active attitude control---represent a critical enabling technology for on-orbit servicing, debris removal, and autonomous satellite docking \cite{flores-abad2014}.
+Unlike terrestrial fixed-base manipulators, free-floating systems exhibit strong dynamic coupling between the manipulator and the spacecraft base: any arm motion induces reaction forces and torques that perturb the base pose and orientation.
+This coupling invalidates conventional inverse kinematics solutions, requiring controllers that explicitly account for the free-floating dynamics.
+When the target is additionally \emph{tumbling and non-cooperative}, the difficulty compounds: the grasp point co-rotates with the target, so the end-effector must match not merely the position but also the instantaneous linear velocity of a moving site within a short reachability window. Crucially, the target's spin rate, pose, and docking geometry are not known a priori; on orbit they can only be estimated on-line, with non-negligible noise and bias.
+
+%% 1.2 Prior Work: Model-Based Methods
+The Generalized Jacobian Matrix (GJM), introduced by Umetani and Yoshida \cite{umetani1989}, provides a fundamental tool for free-floating manipulation by projecting the manipulator Jacobian through the base-manipulator inertia coupling.
+The GJM enables resolved-motion rate control in inertial space, accounting for base motion induced by manipulator movement.
+Subsequent work extended this framework to dual-arm coordination \cite{papadopoulos2002}, dynamics modeling \cite{xu1994}, and optimal trajectory planning \cite{gasbarri2017}.
+Recent hybrid approaches combine the GJM with intelligent optimization: \cite{zhang2025taes} proposed PSO-RLSMC with inverse-dynamics tracking, while \cite{cao2022efficientlpt} introduced EfficientLPT---a two-arm SAC+GJM prior framework for trajectory planning.
+\cite{belmonte-baeza2026ijrr} addressed non-cooperative tumbling target capture using deep reinforcement learning.
+A common thread runs through these otherwise diverse methods: they are formulated and evaluated as if the target state were known exactly. The model-based controllers plan against a nominal target trajectory, and the learning-based controllers are trained and tested with ground-truth target information supplied to the policy.
+
+%% 1.3 The Gap
+Yet the defining constraint of a real rendezvous with an uncooperative target is precisely that its motion is \emph{not} known exactly. Existing prior-guided and learning-based methods are almost always evaluated under a perfect-information assumption, injecting the on-line estimate into the controller as if it were ground truth, and success is typically scored by an instantaneous-arrival criterion rather than a sustained match. As a consequence, it remains uncharacterized where the reliability boundaries of model-based and learning-based control actually lie once the target spin, pose, and geometry are only noisily estimable---and in particular, whether a learning-augmented controller earns its complexity by degrading more gracefully than a tuned analytic controller under that uncertainty. This is the open problem we address: \emph{robust sustained capture of a tumbling target under realistic spin-estimation noise.}
+
+%% 1.4 Key Insight
+The reason this boundary has stayed unclear is that it has been treated as a question of \emph{accuracy}---who estimates the target better---when it is in fact governed by \emph{where a noisy estimate enters the control loop.} That feedforward propagates an estimate error open-loop while feedback rejects it is a classical sensitivity distinction; what is specific to tumbling capture is that the distinction becomes geometrically quantifiable and, at the boundary, reverses. Routed through an open-loop analytic feedforward, a spin-estimate error is amplified by the lead time and the grasp radius into a persistent aiming bias; routed instead through the observation channel of a bounded closed-loop residual built on a spin-independent momentum-GJM backbone, the same error is absorbed rather than amplified. Which side of the boundary a given disturbance falls on is determined not by whether the corrupted quantity carries a time dimension---a spin-\emph{rate} error is still a value error---but by \emph{how the error is delivered}: a wrong value delivered in synchrony lies within the correcting authority of feedback, whereas a correct value delivered late is a phase lag that feedback cannot null.
+
+%% 1.5 Contributions
+Building on this insight, this paper makes three contributions.
+
+\textbf{(C1) A prior-guided residual reinforcement-learning method for robust sustained capture under noisy spin estimates.} We pose the problem under a fair protocol in which the model-based and learning-based controllers consume the \emph{same} noisy spin estimate, and we score success by a sustained-hold criterion (position and velocity matched for $K$ consecutive steps by both arms), which exposes the ``fly-through'' behaviour that an instantaneous metric rewards. Under this protocol the method sustains capture as spin-estimation noise grows, whereas a tuned analytic velocity feedforward---and even the same feedforward with low-pass filtering---collapses, producing a robustness \emph{crossover} with disjoint Wilson 95\% intervals. To the best of our knowledge, this is the first work to (i) enforce information-budget parity between an analytical and a learned controller under isolated spin-rate noise, and (ii) report a sustained-$K$ robustness crossover with non-overlapping Wilson intervals.
+
+\textbf{(C2) Uncertainty isolation: a predictive mechanism that explains and bounds this robustness.} We show the robustness is \emph{structural}---a policy trained without ever seeing noise is already robust, because the spin estimate enters only through the observation channel, never through the control law. We support this with a boundedness-based structural stability argument (in the spirit of input-to-state stability; a fully formal proof is left as future work) and, more importantly, with a \emph{predictive} criterion: it classifies, in advance of measurement, which bounded disturbances a residual controller isolates and which it does not, including a correct prediction of where isolation \emph{fails}. A held-out disturbance that we initially misclassified sharpens the criterion into its final form---synchronized value errors are isolated, information-latency errors are not.
+
+\textbf{(C3) An implementation that makes this strictly sparse task trainable.} On a physically correct, triple-verified momentum-GJM prior---which we distinguish from a base-frozen projection used in our own earlier prototype, retained here as an internal ablation, and which resolves a dynamic singularity that the approximation masks---we combine behaviour-cloning warm-start with a stabilized PPO stage that fixes three gating-induced training failures, and domain randomization over spin-estimate noise. This turns a 5\,cm/5\,cm\,s$^{-1}$ pinhole rendezvous---on which purely end-to-end learning does not converge---into a reliably trainable task.
+
+The scope of these results is a single-axis, principal-inertia tumbling target (chaser--target mass ratio $\approx 0.63$) whose contact with the chaser is represented by a no-contact kinematic capture proxy; multi-axis tumbling, inertia eccentricity, full contact dynamics, explicit latency compensation, and air-bearing hardware validation are identified as future work.
+
+\section{Related Work}
+\label{sec:related_work}
+%% TODO: structured literature comparison table
+
+%% ═══════════════════════════════════════════════════════════════
+%% ⚠️ STALE-BODY NOTICE (2026-06): everything BELOW this line is the OLD
+%% static-docking / SAC-structural-failure draft and is NOT yet aligned with the
+%% rewritten Abstract+Contributions above. Rewrite plan:
+%%   - Problem Formulation: keep free-floating dynamics + momentum GJM; ADD tumbling
+%%     target kinematics (site v = omega x r), the continuous-rendezvous success
+%%     criterion (pos+vel, consecutive steps), and the noisy-estimate model.
+%%   - DEMOTE the SAC structural-failure section to a short "why not off-policy SAC".
+%%   - Methods: three-layer residual architecture + uncertainty-isolation principle.
+%%   - Results: omega-noise crossover (fair same-noise) -> 8-disturbance predictive
+%%     table -> E9 held-out boundary -> ISS. Replace the 12-perturbation/CAG material.
+%%   - Keep one honest scope paragraph (250 kg, single-axis, kinematic proxy).
+%% ═══════════════════════════════════════════════════════════════
+%% Part I: DIAGNOSIS
+%% ═══════════════════════════════════════════════════════════════
+
+%% 2. PROBLEM FORMULATION
+\section{Problem Formulation}
+\label{sec:problem}
+
+\subsection{Free-Floating Space Robot Kinematics}
+\label{sec:kinematics}
+
+Consider a free-floating space robot with an $n$-DOF manipulator mounted on a 6-DOF floating base.
+The equation of motion for the combined system is:
+\begin{equation}
+    \begin{bmatrix} \mathbf{H}_b & \mathbf{H}_{bm} \\ \mathbf{H}_{bm}^\top & \mathbf{H}_m \end{bmatrix}
+    \begin{bmatrix} \ddot{\mathbf{x}}_b \\ \ddot{\bm{\theta}} \end{bmatrix}
+    +
+    \begin{bmatrix} \mathbf{c}_b \\ \mathbf{c}_m \end{bmatrix}
+    =
+    \begin{bmatrix} \mathbf{0} \\ \bm{\tau} \end{bmatrix}
+    \label{eq:eom}
+\end{equation}
+where $\mathbf{H}_b \in \mathbb{R}^{6\times 6}$, $\mathbf{H}_m \in \mathbb{R}^{n\times n}$, and $\mathbf{H}_{bm} \in \mathbb{R}^{6\times n}$ are the base, manipulator, and coupling inertia matrices, respectively; $\ddot{\mathbf{x}}_b$ is the base acceleration; $\ddot{\bm{\theta}}$ denotes joint accelerations; and $\bm{\tau}$ represents joint torques (no external forces act on the base).
+
+The Generalized Jacobian Matrix $\mathbf{J}_G$ maps joint velocities to end-effector velocity in inertial space while accounting for base-manipulator coupling \cite{umetani1989}:
+\begin{equation}
+    \dot{\mathbf{x}}_e = \underbrace{\left(\mathbf{J}_m - \mathbf{J}_b \mathbf{H}_b^{-1} \mathbf{H}_{bm}\right)}_{\mathbf{J}_G} \dot{\bm{\theta}}
+    \label{eq:gjm}
+\end{equation}
+where $\mathbf{J}_m$ is the conventional manipulator Jacobian and $\mathbf{J}_b$ is the base Jacobian.
+
+\subsection{Condition Number and Feasibility}
+\label{sec:condition}
+
+The condition number $\kappa(\mathbf{J}_G) = \|\mathbf{J}_G\|\,\|\mathbf{J}_G^{+}\|$ quantifies the sensitivity of the inverse kinematic mapping.
+In the fixed-base case ($\mathbf{H}_{bm} = \mathbf{0}$), $\kappa \approx 15$ for our platform configuration.
+In the free-floating case, coupling inflates the condition number to $\kappa \approx 1749$---approximately $117\times$ worse.
+This means that a $\pm 1\%$ joint velocity error maps to approximately $\pm 10\times$ end-effector displacement error, rendering the feasible region for docking extremely narrow.
+
+\subsection{Markov Decision Process Formulation}
+\label{sec:mdp}
+
+%% TODO: Define state space (97D), action space (24D), reward function v8, observation decomposition
+%% Multi-agent POMDP with 8 agents (2 per arm: position + orientation)
+
+%% 3. SAC FAILURE DIAGNOSIS
+\section{Why Pure SAC Fails in Free-Floating Docking}
+\label{sec:sac_failure}
+
+%% 3.1 Experimental Design
+%% 7 SAC configurations tested, >10,000 evaluation episodes
+
+\subsection{Causal Mechanism}
+\label{sec:causal_chain}
+
+The failure follows a reproducible five-step causal chain:
+
+\begin{enumerate}
+    \item \textbf{Narrow feasible region:} $\kappa(\mathbf{J}_G) \approx 1749$ means the set of joint configurations achieving docking is extremely small.
+    \item \textbf{Replay buffer distribution shift:} During off-policy training, the buffer accumulates transitions from failed trajectories far from the feasible region. The policy never observes sufficient successful docking transitions.
+    \item \textbf{Q-value extrapolation error:} The Q-function, trained on a narrow distribution of near-failure data, must extrapolate to the unseen feasible region. Extrapolation errors accumulate, with Q-loss spiking to $1.45 \times 10^3$ ($\sim$$50\times$ the stable baseline).
+    \item \textbf{Policy exploits phantom Q-values:} The policy gradient exploits these overestimated Q-values, driving actions toward unvisited regions of the state-action space where Q-values are artificially high but actual rewards are zero.
+    \item \textbf{Entropy collapse locks in failure:} As the policy converges toward phantom Q-maxima, the entropy coefficient $\alpha$ collapses to $0.03$, eliminating exploration and permanently trapping the policy at 0\% success rate.
+\end{enumerate}
+
+\subsection{Empirical Evidence}
+\label{sec:empirical}
+
+%% TODO: Reference Fig 2 (SAC failure diagnostics), Fig 3 (condition number), Table 1 (ablation)
+%% Transient success → collapse pattern (100% SR at eval #5 → 0% thereafter)
+%% 5 algorithmic fixes all fail (Q-clipping, entropy bonus, bootstrap ensembling, etc.)
+
+%% ═══════════════════════════════════════════════════════════════
+%% Part II: METHOD
+%% ═══════════════════════════════════════════════════════════════
+
+%% 4. GJM PRIOR + BOUNDED RESIDUAL SAC
+\section{GJM Prior-Guided Residual Reinforcement Learning}
+\label{sec:method}
+
+\subsection{GJM Prior with Condition-Adaptive Gain}
+\label{sec:gjm_prior}
+
+The GJM prior provides a nominal docking controller:
+\begin{equation}
+    \mathbf{u}_{\text{GJM}} = K_G \cdot \mathbf{J}_G^{+}(\bm{\theta}) \, \Delta \mathbf{x}
+    \label{eq:gjm_prior}
+\end{equation}
+where $K_G$ is the forward gain, $\mathbf{J}_G^{+}$ is the damped pseudo-inverse of the GJM, and $\Delta \mathbf{x}$ is the task-space error.
+
+We introduce Condition-Adaptive Gain (CAG) to dynamically adjust control authority based on local kinematic conditioning:
+\begin{equation}
+    \mathbf{u}_{\text{GJM}}^{\text{CAG}} = K_G \cdot \text{diag}(\mathbf{c}) \cdot \mathbf{J}_G^{+}(\bm{\theta}) \, \Delta \mathbf{x}, \quad c_i = \frac{\kappa_i}{\kappa_{\min}}
+    \label{eq:cag}
+\end{equation}
+where $\kappa_i$ is the condition number of the GJM sub-block corresponding to arm $i$, and $\kappa_{\min}$ is the minimum across all arms.
+CAG reduces control authority for poorly-conditioned arms, preventing ill-conditioned joint commands from destabilizing the system.
+
+\subsection{Bounded Residual SAC}
+\label{sec:residual_sac}
+
+The complete control action blends the GJM prior with a learnable residual:
+\begin{equation}
+    \mathbf{u} = \alpha(t) \cdot \mathbf{u}_{\text{RL}} + (1 - \alpha(t)) \cdot \mathbf{u}_{\text{GJM}}^{\text{CAG}}
+    \label{eq:blend}
+\end{equation}
+where $\alpha(t): [0,T] \to [\alpha_{\min}, \alpha_{\max}]$ is a monotonic schedule that increases the RL authority from $\alpha_{\min} = 0.05$ to $\alpha_{\max} \leq 0.05$ over the course of training.
+The RL policy $\pi_i$ for each agent $i$ is a bounded SAC policy:
+\begin{equation}
+    \pi_i(\mathbf{a}_i | \mathbf{o}_i) = \tanh(\bm{\mu}_i(\mathbf{o}_i) + \bm{\sigma}_i(\mathbf{o}_i) \odot \bm{\epsilon}), \quad \bm{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})
+    \label{eq:policy}
+\end{equation}
+
+\subsection{Two-Phase Curriculum}
+\label{sec:curriculum}
+
+Training proceeds through three stages:
+\begin{enumerate}
+    \item \textbf{Fixed-base reach} (200 epochs): The base is artificially fixed, providing a well-conditioned learning environment. The agent learns basic reaching behavior.
+    \item \textbf{Base-constrained reach} (500 epochs): The base is free but constrained by attitude/velocity thresholds. The agent adapts to mild base coupling.
+    \item \textbf{Docking hold} (1000 epochs): Full free-floating with docking success requiring sustained hold ($\geq 100$ steps).
+\end{enumerate}
+
+For the four-arm platform, we employ a two-phase arm activation strategy: side arms (arm0, arm1) are trained first with top arms (arm2, arm3) locked in a stowed configuration. Top arms are unfrozen only after side-arm docking is reliably achieved.
+
+%% 5. STABILITY ANALYSIS
+\section{Bounded Deviation Analysis}
+\label{sec:stability}
+
+%% Theorem 1: GJM prior nominal stability
+\subsection{Nominal Stability of the GJM Prior}
+\label{sec:theorem1}
+
+For the nominal free-floating system under pure GJM prior control $\mathbf{u} = \mathbf{u}_{\text{GJM}}^{\text{CAG}}$, there exists a Lyapunov function $V(\mathbf{x}) = \frac{1}{2}\|\Delta \mathbf{x}\|^2$ such that $\dot{V} < 0$ within a neighborhood $\mathcal{B}$ of the docking configuration.
+This is a standard result following from the contraction property of the resolved-motion rate controller with the GJM \cite{papadopoulos2002}.
+
+\begin{equation}
+    \dot{V} = \Delta \mathbf{x}^\top \dot{\mathbf{x}}_e = -K_G \cdot \Delta \mathbf{x}^\top (\mathbf{J}_G \mathbf{J}_G^{+}) \Delta \mathbf{x} \leq -K_G \lambda_{\min} \|\Delta \mathbf{x}\|^2 < 0
+    \label{eq:lyap_nominal}
+\end{equation}
+where $\lambda_{\min} > 0$ is the minimum eigenvalue of the symmetric part of $\mathbf{J}_G \mathbf{J}_G^{+}$ within $\mathcal{B}$.
+
+%% Theorem 2: Bounded deviation
+\subsection{Bounded Deviation under Residual Action}
+\label{sec:theorem2}
+
+Under the blended control law (Eq.~\ref{eq:blend}) with bounded residual $\|\mathbf{u}_{\text{RL}}\| \leq M$, the perturbed trajectory satisfies:
+\begin{equation}
+    \|\mathbf{x}(t) - \mathbf{x}^*(t)\| \leq \frac{\alpha_{\max} M}{\lambda_{\min} K_G} \left(1 - e^{-\lambda_{\min} K_G t}\right) + \|\mathbf{x}(0) - \mathbf{x}^*(0)\| e^{-\lambda_{\min} K_G t}
+    \label{eq:bounded_deviation}
+\end{equation}
+where $\mathbf{x}^*(t)$ is the nominal trajectory under pure GJM prior.
+The proof follows from Gronwall's inequality applied to the perturbed error dynamics.
+In steady state, $\|\mathbf{x}(\infty) - \mathbf{x}^*(\infty)\| \leq \alpha_{\max} M / (\lambda_{\min} K_G)$, providing a guaranteed bound on the residual-induced deviation.
+
+%% Proposition: Two-phase switching
+\subsection{Two-Phase Switching Guarantee}
+\label{sec:switching}
+
+The two-phase curriculum involves a single discrete switch from the fixed-base phase (Phase 1) to the free-floating phase (Phase 2).
+Since the switch is a discrete event with a fixed dwell time (200 epochs) and the state does not jump at the switching instant, no Zeno behavior can occur.
+The bounded deviation result of Theorem~2 applies immediately after the switch, ensuring that the system remains within $\mathcal{O}(\alpha_{\max} M)$ of the nominal trajectory.
+
+%% ═══════════════════════════════════════════════════════════════
+%% Part III: EXPERIMENTS
+%% ═══════════════════════════════════════════════════════════════
+
+%% 6. EXPERIMENTAL SETUP
+\section{Experimental Setup}
+\label{sec:setup}
+
+%% TODO: Platform details, training hyperparameters, baseline methods, evaluation protocol
+
+\subsection{Simulation Platform}
+\label{sec:sim_platform}
+
+We use the MuJoCo physics simulator with a four-arm space robot model consisting of a 400~kg chaser satellite ($0.47$~m half-size) equipped with four 6-DOF manipulators and a 400~kg target satellite.
+The observation space is 97-dimensional, comprising base pose/velocity, arm joint positions/velocities, end-effector positions/velocities, and desired goal positions per arm.
+The action space is 24-dimensional (4 arms $\times$ 6 joints).
+
+\subsection{Training Configuration}
+\label{sec:training}
+
+We employ Multi-Agent SAC with 8 agents (2 per arm: position agent for joints 1--3, orientation agent for joints 4--6), a shared centralized Q-network, and decentralized stochastic policies.
+Training runs for 20M environment steps (5000 epochs $\times$ 4000 steps/epoch) with the 3-stage curriculum described in Section~\ref{sec:curriculum}.
+
+\subsection{Baselines and Ablations}
+\label{sec:baselines}
+
+We compare the proposed method against:
+\begin{itemize}
+    \item Pure SAC (no prior, 7 configurations including +entropy bonus, +gradient clipping, +REDQ, +CQL, TD3 alternative)
+    \item GJM prior-only (no residual RL)
+    \item Fixed-IK prior (plain Jacobian without GJM base coupling)
+    \item GJM prior without CAG
+    \item GJM prior without 2-phase curriculum
+\end{itemize}
+
+\subsection{Perturbation Protocol}
+\label{sec:perturbations}
+
+We evaluate under 12 perturbation conditions across four families:
+\begin{itemize}
+    \item \textbf{Joint noise:} Gaussian noise on arm joint positions ($\sigma \in \{0^\circ, 2^\circ, 5^\circ, 10^\circ\}$)
+    \item \textbf{Target offset:} Random 3D displacement of goal positions ($\sigma \in \{0.02, 0.05\}$~m)
+    \item \textbf{Base angular velocity:} Random-direction angular perturbation ($\|\bm{\omega}\| \in \{0.00, 0.01, 0.03, 0.05\}$~rad/s)
+    \item \textbf{Base linear velocity:} Random-direction linear perturbation ($\|\mathbf{v}\| \in \{0.01, 0.03\}$~m/s)
+\end{itemize}
+Each condition is evaluated over 30 episodes $\times$ 3 random seeds, with success defined as maintaining docking position and orientation for $\geq 100$ consecutive steps.
+
+%% 7. RESULTS
+\section{Results}
+\label{sec:results}
+
+\subsection{Nominal Conditions}
+\label{sec:results_nominal}
+
+%% TODO: Table of nominal results (pure SAC 0%, prior-only 100%, ours 100% + better precision)
+%% TODO: Reference Fig 4 (GJM gain phase transition) and Fig 5 (SAC capacity boundary)
+
+\subsection{Perturbation Robustness}
+\label{sec:results_perturbation}
+
+%% TODO: 12-perturbation heatmap/comparison table
+%% TODO: Reference Fig 6 (perturbation robustness)
+
+\subsection{Ablation Studies}
+\label{sec:results_ablation}
+
+%% TODO: CAG on/off results (once ablation completes)
+%% TODO: 2-phase curriculum on/off results (once ablation completes)
+
+%% 8. HARDWARE VALIDATION
+\section{Hardware Validation}
+\label{sec:hardware}
+
+To validate the physical mechanism of the GJM prior---specifically, that base-coupling compensation is essential for free-floating manipulation---we conduct experiments on an air-bearing platform.
+Three conditions isolate the effect of base coupling:
+
+\begin{enumerate}
+    \item \textbf{GJM prior-only:} The manipulator follows GJM-resolved motion rate commands. We expect successful end-effector positioning with measurable but bounded base drift.
+    \item \textbf{Fixed-IK prior:} The manipulator follows conventional inverse kinematics (ignoring base coupling). We expect larger base drift and end-effector deviation from the target.
+    \item \textbf{No-control baseline:} The manipulator remains in a fixed configuration. We record the free-drift behavior of the base to quantify the natural coupling magnitude.
+\end{enumerate}
+
+Each condition is repeated for 5 trials.
+%% TODO: Insert hardware results (base drift comparison, end-effector error comparison)
+
+%% 9. DISCUSSION & CONCLUSION
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+%% TODO: RL authority boundary, seed sensitivity, sim-to-real gap, single-task scope
+
+\subsection{Future Work}
+\label{sec:future_work}
+
+%% TODO: On-policy alternatives (PPO), sim-to-real transfer, multi-task docking+repair
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have demonstrated that pure off-policy reinforcement learning (SAC) structurally fails in free-floating space robot docking due to a narrow feasible region induced by strong base-manipulator coupling.
+The GJM prior, augmented with Condition-Adaptive Gain and a two-phase curriculum, provides both nominal docking capability and a foundation for bounded residual RL to improve perturbation robustness.
+Our bounded deviation analysis guarantees that the residual policy cannot destabilize the system, and hardware validation confirms the physical necessity of base-coupling compensation.
+These findings establish a principled framework for combining physics priors with reinforcement learning for space robotics applications.
+
+%% ── Acknowledgments ───────────────────────────────────────────
+\section*{Acknowledgments}
+[TODO]
+
+%% ── References ────────────────────────────────────────────────
+\bibliographystyle{elsarticle-num}
+\bibliography{acta_paper}
+
+\end{document}
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: t
+%%% End:

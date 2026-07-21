@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#00529B"/>
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="42" font-weight="bold" fill="#16263F">总体进度与完成情况</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">报告 §1.2</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#00529B" stroke-width="2"/>
+    <text x="64" y="148" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="24" fill="#44515F">七阶段推进，关键一次<tspan fill="#E8920C" font-weight="bold">基于实测数据的方向自我修正</tspan>，降方向性风险。</text>
+  </g>
+
+  <g id="gantt-axis">
+    <line x1="440" y1="190" x2="440" y2="516" stroke="#E3E8EF" stroke-width="1"/>
+    <line x1="647" y1="190" x2="647" y2="516" stroke="#E3E8EF" stroke-width="1"/>
+    <line x1="854" y1="190" x2="854" y2="516" stroke="#E3E8EF" stroke-width="1"/>
+    <line x1="1061" y1="190" x2="1061" y2="516" stroke="#E3E8EF" stroke-width="1"/>
+    <text x="440" y="182" text-anchor="middle" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">25.09</text>
+    <text x="647" y="182" text-anchor="middle" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">25.12</text>
+    <text x="854" y="182" text-anchor="middle" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">26.03</text>
+    <text x="1061" y="182" text-anchor="middle" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">26.06</text>
+  </g>
+
+  <g id="gantt-rows">
+    <text x="80" y="222" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">① 文献调研 + 方向修正</text>
+    <rect x="440" y="204" width="138" height="24" fill="#E8920C"/>
+    <text x="80" y="268" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">② 四臂 MuJoCo 平台</text>
+    <rect x="578" y="250" width="138" height="24" fill="#00529B"/>
+    <text x="80" y="314" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">③ 真 GJM + 三层架构</text>
+    <rect x="716" y="296" width="138" height="24" fill="#00529B"/>
+    <text x="80" y="360" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">④ 训练范式流水线</text>
+    <rect x="854" y="342" width="138" height="24" fill="#00529B"/>
+    <text x="80" y="406" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">⑤ 鲁棒核心实验 + 机理</text>
+    <rect x="923" y="388" width="138" height="24" fill="#00529B"/>
+    <text x="80" y="452" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">⑥ 八类扰动 + 稳健边界</text>
+    <rect x="992" y="434" width="138" height="24" fill="#00529B"/>
+    <text x="80" y="498" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">⑦ 中期报告撰写</text>
+    <rect x="1061" y="480" width="138" height="24" fill="#FFFFFF" stroke="#E8920C" stroke-width="2"/>
+  </g>
+
+  <g id="milestone-note">
+    <rect x="64" y="532" width="1152" height="78" fill="#F5F7FA"/>
+    <rect x="64" y="532" width="6" height="78" fill="#E8920C"/>
+    <text x="92" y="566" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#16263F">★ 里程碑 · 方向自我修正</text>
+    <text x="92" y="596" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">静态对接区 RL <tspan fill="#C0392B" font-weight="bold">无增益</tspan> → 转向<tspan fill="#00529B" font-weight="bold">翻滚捕获 + 含噪场景</tspan>；基于实测数据决策，与第五章可行性呼应。</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="698" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="698" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">06 / 20</text>
+  </g>
+</svg>

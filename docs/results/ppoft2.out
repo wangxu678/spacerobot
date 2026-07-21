@@ -1,0 +1,42 @@
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/envs/registration.py:307: DeprecationWarning: The package name gym_robotics has been deprecated in favor of gymnasium_robotics. Please uninstall gym_robotics and install gymnasium_robotics with `pip install gymnasium_robotics`. Future releases will be maintained under the new package name gymnasium_robotics.
+  fn()
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[launch] ppo_quad on tumbling band omega=0.14-0.2, max_rl_scale=0.4, prior_weight=0.6
+[PPO-Quad] Device: cuda
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/spaces/box.py:127: UserWarning: [33mWARN: Box bound precision lowered by casting to float32[0m
+  logger.warn(f"Box bound precision lowered by casting to {self.dtype}")
+[PPO-Quad] BC warm-started actors from /workspace/backup/spacerobot/runs/bc_armactor.pt
+[PPO-Quad] Log dir: runs/ppo_quad
+[PPO-Quad] Action mode: residual, prior_w=0.60→0.6, gain=2.0→None, max_rl_scale=0.40 (max RL contrib: ±0.8 rad/joint)
+[PPO-Quad] target_kl=0.100, ppo_epochs=5, entropy_coef=0.0005, log_std LR=10×
+[PPO-Quad] Action penalty λ=0.0, domain_rand=OFF, two_stage=0.2m, rollout=4envs×1000steps
+[Epoch 1/25] ret=-60.1 len=133.4 pi_loss=-0.299 vf_loss=0.010 ent=-0.490 kl=0.1341 actFrac=0.16 gain=2.00 time=146s
+[Epoch 2/25] ret=-56.0 len=125.0 pi_loss=-0.133 vf_loss=0.020 ent=-0.493 kl=0.0851 actFrac=0.15 gain=2.00 time=294s
+[Epoch 3/25] ret=-59.7 len=134.3 pi_loss=-0.153 vf_loss=0.057 ent=-0.493 kl=0.3954 actFrac=0.18 gain=2.00 time=441s
+[Epoch 4/25] ret=-54.1 len=125.3 pi_loss=0.204 vf_loss=0.047 ent=-0.495 kl=0.4160 actFrac=0.17 gain=2.00 time=587s
+[Epoch 5/25] ret=-52.7 len=118.5 pi_loss=0.086 vf_loss=0.053 ent=-0.500 kl=0.0956 actFrac=0.14 gain=2.00 time=734s
+[Epoch 6/25] ret=-56.5 len=128.0 pi_loss=0.124 vf_loss=0.053 ent=-0.501 kl=0.1009 actFrac=0.17 gain=2.00 time=880s
+[Epoch 7/25] ret=-48.4 len=114.8 pi_loss=0.064 vf_loss=0.061 ent=-0.503 kl=0.1007 actFrac=0.15 gain=2.00 time=1026s
+[Epoch 8/25] ret=-52.2 len=118.5 pi_loss=-0.089 vf_loss=0.066 ent=-0.503 kl=0.1238 actFrac=0.15 gain=2.00 time=1173s
+[Epoch 9/25] ret=-45.4 len=108.8 pi_loss=-0.869 vf_loss=0.098 ent=-0.508 kl=0.1286 actFrac=0.14 gain=2.00 time=1319s
+[Epoch 10/25] ret=-44.3 len=108.0 pi_loss=0.867 vf_loss=0.069 ent=-0.519 kl=0.1252 actFrac=0.15 gain=2.00 time=1465s
+[Epoch 11/25] ret=-46.7 len=112.3 pi_loss=0.257 vf_loss=0.102 ent=-0.517 kl=0.1507 actFrac=0.15 gain=2.00 time=1611s
+[Epoch 12/25] ret=-50.9 len=116.8 pi_loss=0.170 vf_loss=0.077 ent=-0.516 kl=0.0853 actFrac=0.15 gain=2.00 time=1758s
+[Epoch 13/25] ret=-57.1 len=126.9 pi_loss=0.825 vf_loss=0.106 ent=-0.517 kl=0.0499 actFrac=0.15 gain=2.00 time=1905s
+[Epoch 14/25] ret=-50.9 len=119.0 pi_loss=0.798 vf_loss=0.105 ent=-0.515 kl=0.1529 actFrac=0.16 gain=2.00 time=2052s
+[Epoch 15/25] ret=-53.4 len=120.0 pi_loss=-0.167 vf_loss=0.096 ent=-0.515 kl=0.0994 actFrac=0.15 gain=2.00 time=2198s
+[Epoch 16/25] ret=-49.6 len=116.6 pi_loss=-0.003 vf_loss=0.094 ent=-0.514 kl=0.1150 actFrac=0.16 gain=2.00 time=2345s
+[Epoch 17/25] ret=-57.5 len=131.4 pi_loss=0.334 vf_loss=0.080 ent=-0.514 kl=0.4948 actFrac=0.18 gain=2.00 time=2493s
+[Epoch 18/25] ret=-63.9 len=139.7 pi_loss=0.559 vf_loss=0.021 ent=-0.514 kl=0.0618 actFrac=0.18 gain=2.00 time=2641s
+[Epoch 19/25] ret=-47.4 len=112.0 pi_loss=0.320 vf_loss=0.080 ent=-0.515 kl=0.1151 actFrac=0.15 gain=2.00 time=2787s
+[Epoch 20/25] ret=-48.1 len=115.2 pi_loss=-0.857 vf_loss=0.085 ent=-0.516 kl=0.0747 actFrac=0.15 gain=2.00 time=2934s
+[Epoch 21/25] ret=-46.7 len=112.0 pi_loss=0.528 vf_loss=0.142 ent=-0.518 kl=0.1702 actFrac=0.16 gain=2.00 time=3081s
+[Epoch 22/25] ret=-52.8 len=121.7 pi_loss=-0.412 vf_loss=0.065 ent=-0.520 kl=0.0919 actFrac=0.15 gain=2.00 time=3228s
+[Epoch 23/25] ret=-58.4 len=130.1 pi_loss=0.582 vf_loss=0.079 ent=-0.520 kl=0.0845 actFrac=0.16 gain=2.00 time=3376s
+[Epoch 24/25] ret=-58.6 len=130.3 pi_loss=0.161 vf_loss=0.090 ent=-0.520 kl=0.1090 actFrac=0.16 gain=2.00 time=3524s
+[Epoch 25/25] ret=-46.9 len=111.8 pi_loss=-0.095 vf_loss=0.100 ent=-0.520 kl=0.0463 actFrac=0.15 gain=2.00 time=3670s
+  Saved final checkpoint
+[PPO-Quad] Training complete! Total time: 3671s

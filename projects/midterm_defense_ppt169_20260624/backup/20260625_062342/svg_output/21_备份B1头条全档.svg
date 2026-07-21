@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#7A8694"/>
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="38" font-weight="bold" fill="#16263F">备份 B1 · 头条 gauss 全档成功率</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">table1_headline.csv</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#7A8694" stroke-width="2"/>
+    <text x="64" y="146" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">250 kg / 8°/s · 成功数 / 50（横轴 = ω 噪声强度 frac）</text>
+  </g>
+
+  <g id="table-head">
+    <rect x="64" y="166" width="1152" height="40" fill="#16263F"/>
+    <text x="88" y="192" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">方法</text>
+    <text x="298" y="192" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#FFFFFF">0.0</text>
+    <text x="406" y="192" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#FFFFFF">0.05</text>
+    <text x="514" y="192" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#FFFFFF">0.1</text>
+    <text x="622" y="192" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#FFFFFF">0.15</text>
+    <text x="730" y="192" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#FFFFFF">0.2</text>
+    <text x="838" y="192" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#FFFFFF">0.25</text>
+    <text x="946" y="192" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#FFFFFF">0.3</text>
+    <text x="1054" y="192" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#FFFFFF">0.35</text>
+    <text x="1162" y="192" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#FFFFFF">0.4</text>
+  </g>
+
+  <g id="rows">
+    <text x="88" y="248" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#16263F">纯先验 prior</text>
+    <text x="298" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#9AA6B2">0</text>
+    <text x="406" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#9AA6B2">0</text>
+    <text x="514" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#9AA6B2">0</text>
+    <text x="622" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#9AA6B2">0</text>
+    <text x="730" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#9AA6B2">0</text>
+    <text x="838" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#9AA6B2">0</text>
+    <text x="946" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#9AA6B2">0</text>
+    <text x="1054" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#9AA6B2">0</text>
+    <text x="1162" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#9AA6B2">0</text>
+    <line x1="64" y1="266" x2="1216" y2="266" stroke="#E3E8EF" stroke-width="1"/>
+
+    <text x="88" y="304" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#16263F">前馈 ff</text>
+    <text x="298" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#C0392B">50</text>
+    <text x="406" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#C0392B">18</text>
+    <text x="514" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#C0392B">12</text>
+    <text x="622" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#C0392B">9</text>
+    <text x="730" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#C0392B">5</text>
+    <text x="838" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#C0392B">1</text>
+    <text x="946" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#C0392B">0</text>
+    <text x="1054" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#C0392B">0</text>
+    <text x="1162" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#C0392B">0</text>
+    <line x1="64" y1="322" x2="1216" y2="322" stroke="#E3E8EF" stroke-width="1"/>
+
+    <text x="88" y="360" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#16263F">ff + LPF</text>
+    <text x="298" y="360" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#E08A3C">50</text>
+    <text x="406" y="360" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#E08A3C">21</text>
+    <text x="514" y="360" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#E08A3C">22</text>
+    <text x="622" y="360" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#E08A3C">23</text>
+    <text x="730" y="360" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#E08A3C">22</text>
+    <text x="838" y="360" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#E08A3C">20</text>
+    <text x="946" y="360" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#E08A3C">21</text>
+    <text x="1054" y="360" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#E08A3C">22</text>
+    <text x="1162" y="360" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#E08A3C">21</text>
+    <line x1="64" y1="378" x2="1216" y2="378" stroke="#E3E8EF" stroke-width="1"/>
+
+    <text x="88" y="416" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#16263F">RL-clean</text>
+    <text x="298" y="416" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#2E6FB0">50</text>
+    <text x="406" y="416" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#2E6FB0">50</text>
+    <text x="514" y="416" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#2E6FB0">49</text>
+    <text x="622" y="416" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#2E6FB0">48</text>
+    <text x="730" y="416" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#2E6FB0">49</text>
+    <text x="838" y="416" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#2E6FB0">48</text>
+    <text x="946" y="416" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#2E6FB0">45</text>
+    <text x="1054" y="416" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#2E6FB0">39</text>
+    <text x="1162" y="416" text-anchor="middle" font-family="Consolas, monospace" font-size="19" fill="#2E6FB0">32</text>
+    <line x1="64" y1="434" x2="1216" y2="434" stroke="#E3E8EF" stroke-width="1"/>
+
+    <rect x="64" y="434" width="1152" height="44" fill="#F5F7FA"/>
+    <rect x="64" y="434" width="6" height="44" fill="#103D73"/>
+    <text x="88" y="462" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" font-weight="bold" fill="#103D73">RL-DR</text>
+    <text x="298" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="19" font-weight="bold" fill="#103D73">50</text>
+    <text x="406" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="19" font-weight="bold" fill="#103D73">50</text>
+    <text x="514" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="19" font-weight="bold" fill="#103D73">50</text>
+    <text x="622" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="19" font-weight="bold" fill="#103D73">50</text>
+    <text x="730" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="19" font-weight="bold" fill="#103D73">50</text>
+    <text x="838" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="19" font-weight="bold" fill="#103D73">50</text>
+    <text x="946" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="19" font-weight="bold" fill="#103D73">50</text>
+    <text x="1054" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="19" font-weight="bold" fill="#103D73">50</text>
+    <text x="1162" y="462" text-anchor="middle" font-family="Consolas, monospace" font-size="19" font-weight="bold" fill="#103D73">49</text>
+  </g>
+
+  <g id="note">
+    <text x="64" y="520" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">读法：ff 单调崩溃（frac0.3 归零）；ff+LPF 锁在 ~21/50 平台；RL-clean 缓降至 32/50；RL-DR 全程满分级（最强档 49/50）。</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="700" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制 · 备份</text>
+    <text x="1216" y="700" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">B1</text>
+  </g>
+</svg>

@@ -48,7 +48,7 @@ class SquashedGaussianMLPActor(nn.Module):
         self.log_std_layer = nn.Linear(hidden_sizes[-1], act_dim)
         self.act_limit = act_limit
 
-    def forward(self, obs, deterministic=False, with_logprob=True):
+    def forward(self, obs, deterministic=False, with_logprob=True, return_mu=False):
         net_out = self.net(obs)
         mu = self.mu_layer(net_out)
         log_std = self.log_std_layer(net_out)
@@ -70,6 +70,10 @@ class SquashedGaussianMLPActor(nn.Module):
         pi_action = torch.tanh(pi_action)
         pi_action = self.act_limit * pi_action
 
+        if return_mu:
+            mu_squashed = self.act_limit * torch.tanh(mu)
+            return pi_action, logp_pi, mu_squashed
+
         return pi_action, logp_pi
 
 
@@ -90,7 +94,7 @@ class DeterministicMLPActor(nn.Module):
 
 
 class SharedCritic(nn.Module):
-    """共享双Q Critic：输入 global_obs(224D) + action(24D)"""
+    """共享双Q Critic：输入 critic observation + action。"""
 
     def __init__(self, global_obs_dim, act_dim, hidden_sizes, activation):
         super().__init__()
@@ -119,23 +123,28 @@ class DualAgentActorCriticQuad(nn.Module):
         act_dim_per_agent=3,
         hidden_sizes=(256, 256),
         activation=nn.ReLU,
+        residual_act_scale=1.0,
+        critic_extra_dim=0,
     ):
         super().__init__()
         self.arm_obs_dim = arm_obs_dim
         self.num_agents = num_agents
         self.act_dim_per_agent = act_dim_per_agent
+        self.critic_extra_dim = critic_extra_dim
 
+        pos_limit = POS_ACT_LIMIT * residual_act_scale
+        ori_limit = ORI_ACT_LIMIT * residual_act_scale
         self.actors = nn.ModuleList([
             SquashedGaussianMLPActor(
                 arm_obs_dim, act_dim_per_agent, hidden_sizes, activation,
-                POS_ACT_LIMIT if i % 2 == 0 else ORI_ACT_LIMIT
+                pos_limit if i % 2 == 0 else ori_limit
             )
             for i in range(num_agents)
         ])
 
         total_act_dim = act_dim_per_agent * num_agents  # 8 * 3 = 24
         self.critic = SharedCritic(
-            arm_obs_dim * num_agents, total_act_dim, hidden_sizes, activation
+            arm_obs_dim * num_agents + critic_extra_dim, total_act_dim, hidden_sizes, activation
         )
 
     def act_i(self, obs_i, agent_idx, deterministic=False):

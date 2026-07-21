@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#00529B"/>
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="42" font-weight="bold" fill="#16263F">机理：结构性鲁棒为何成立（ISS 印证）</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">2.4.2 · 最强论点</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#00529B" stroke-width="2"/>
+  </g>
+
+  <g id="path-fragile">
+    <rect x="64" y="124" width="560" height="180" fill="#FBEEEC" stroke="#C0392B" stroke-width="1"/>
+    <text x="88" y="162" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="24" font-weight="bold" fill="#C0392B">脆弱路径 · 前馈瞄准</text>
+    <image href="../images/f_amplify.png" x="88" y="182" width="300" height="36" preserveAspectRatio="xMidYMid meet"/>
+    <text x="88" y="256" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">
+      <tspan x="88" dy="0">ω 噪声经提前量 × 抓取半径<tspan font-weight="bold" fill="#C0392B">线性放大</tspan></tspan>
+      <tspan x="88" dy="30">→ 系统性瞄准偏置（式 2-26）</tspan>
+    </text>
+  </g>
+
+  <g id="path-robust">
+    <rect x="64" y="320" width="560" height="180" fill="#EAF6F2" stroke="#2E9E8F" stroke-width="1"/>
+    <text x="88" y="358" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="24" font-weight="bold" fill="#2E9E8F">鲁棒路径 · 残差</text>
+    <image href="../images/f_residual_path.png" x="88" y="378" width="360" height="36" preserveAspectRatio="xMidYMid meet"/>
+    <text x="88" y="452" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">
+      <tspan x="88" dy="0">先验不含 ω，ω 仅经观测进<tspan font-weight="bold" fill="#2E9E8F">有界残差</tspan></tspan>
+      <tspan x="88" dy="30">→ 不放大</tspan>
+    </text>
+  </g>
+
+  <g id="evidence-1">
+    <rect x="664" y="124" width="552" height="104" fill="#F5F7FA"/>
+    <rect x="664" y="124" width="6" height="104" fill="#00529B"/>
+    <text x="692" y="158" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#16263F">证据① 干净训练即鲁棒</text>
+    <text x="692" y="194" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">RL-clean 从未见噪声，frac0.4 已达 <tspan font-weight="bold" fill="#00529B">64%</tspan></text>
+    <text x="692" y="220" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">→ 鲁棒来自结构，而非训练</text>
+  </g>
+
+  <g id="evidence-2">
+    <rect x="664" y="244" width="552" height="104" fill="#F5F7FA"/>
+    <rect x="664" y="244" width="6" height="104" fill="#00529B"/>
+    <text x="692" y="278" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#16263F">证据② 进入路径消融</text>
+    <text x="692" y="314" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">同一 ω 估计：进控制律 vs 仅进观测</text>
+    <text x="692" y="340" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">→ 走向截然不同</text>
+  </g>
+
+  <g id="iss-box">
+    <rect x="664" y="364" width="552" height="136" fill="#16263F"/>
+    <text x="692" y="400" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#FFC061">ISS 理论印证</text>
+    <text x="692" y="434" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#FFFFFF">前馈噪声 = 加性偏置，<tspan fill="#FF8A7A">持续抬升稳态误差界</tspan></text>
+    <text x="692" y="464" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#FFFFFF">残差噪声 = 观测扰动，<tspan fill="#9FE0C9">被负反馈抑制</tspan></text>
+    <text x="692" y="490" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#C9D8EC">→ 解析印证结构性差异</text>
+  </g>
+
+  <g id="core-message">
+    <rect x="64" y="520" width="1152" height="118" fill="#F5F7FA"/>
+    <rect x="64" y="520" width="6" height="118" fill="#E8920C"/>
+    <text x="92" y="558" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="22" fill="#16263F">比「域随机化让它鲁棒」更本质：<tspan font-weight="bold" fill="#00529B">先把控制结构设计对，鲁棒性自带</tspan>，DR 只是再抬尾。</text>
+    <text x="92" y="600" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">预告 S14：这<tspan font-weight="bold" fill="#C0392B">不是</tspan>「闭环显然更好」—— 下一页 E9 会给出闭环学习残差<tspan font-weight="bold" fill="#C0392B">反输</tspan>给开环前馈的反例。</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="700" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="700" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">13 / 20</text>
+  </g>
+</svg>

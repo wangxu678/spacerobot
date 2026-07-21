@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF" />
+  <defs>
+    <marker id="arrowGray" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#9AA6B2" />
+    </marker>
+  </defs>
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#00529B" />
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="42" font-weight="bold" fill="#16263F">做什么：三大创新 + 一条技术路线</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">01 · 研究内容</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#00529B" stroke-width="2" />
+  </g>
+
+  <g id="tech-route">
+    <text x="64" y="146" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">技术路线（报告 图1）：创新按贡献编号一→三，方法按依赖自下而上讲 三→一→二</text>
+    <line x1="204" y1="190" x2="1076" y2="190" stroke="#9AA6B2" stroke-width="1.5" marker-end="url(#arrowGray)" />
+    <g id="route-nodes">
+      <rect x="64" y="166" width="140" height="48" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1" />
+      <text x="134" y="196" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">仿真平台</text>
+      <rect x="232" y="166" width="140" height="48" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1" />
+      <text x="302" y="196" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">真 GJM 先验</text>
+      <rect x="400" y="166" width="140" height="48" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1" />
+      <text x="470" y="196" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">三层架构</text>
+      <rect x="568" y="166" width="140" height="48" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1" />
+      <text x="638" y="196" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">可训练化训练</text>
+      <rect x="736" y="166" width="140" height="48" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1" />
+      <text x="806" y="196" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">持续交会</text>
+      <rect x="904" y="166" width="140" height="48" fill="#16263F" />
+      <rect x="904" y="166" width="140" height="4" fill="#E8920C" />
+      <text x="974" y="196" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#FFFFFF">鲁棒交叉·边界</text>
+      <rect x="1072" y="166" width="144" height="48" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1" />
+      <text x="1144" y="196" text-anchor="middle" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">半物理预研</text>
+    </g>
+  </g>
+
+  <g id="card-innov1">
+    <rect x="64" y="248" width="368" height="290" fill="#FFFFFF" stroke="#00529B" stroke-width="2" />
+    <rect x="64" y="248" width="368" height="6" fill="#E8920C" />
+    
+  <g transform="translate(88, 276) scale(1.66667)" fill="none" stroke="#00529B" stroke-width="2">
+    <path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" />
+    <path d="M15 19l2 2l4 -4" />
+  </g>
+    <text x="140" y="304" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" font-weight="bold" fill="#E8920C">创新一 · 核心</text>
+    <text x="88" y="352" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#16263F">三层先验引导残差架构</text>
+    <text font-size="20" font-family="&quot;Microsoft YaHei&quot;, sans-serif" fill="#44515F" x="88" y="394">不确定性隔离准则：按 ω̂ 进入</text><text font-size="20" font-family="&quot;Microsoft YaHei&quot;, sans-serif" fill="#44515F" x="88" y="424">控制回路的路径，区分脆弱 / 鲁棒</text><line x1="88" y1="470" x2="408" y2="470" stroke="#E3E8EF" stroke-width="1" />
+    <text x="88" y="506" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#00529B" font-weight="bold">→ 支撑头条「结构性鲁棒」</text>
+  </g>
+
+  <g id="card-innov2">
+    <rect x="456" y="248" width="368" height="290" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1" />
+    
+  <g transform="translate(480, 276) scale(1.66667)" fill="none" stroke="#00529B" stroke-width="2">
+    <path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+    <path d="M4 8v-2a2 2 0 0 1 2 -2h2" />
+    <path d="M4 16v2a2 2 0 0 0 2 2h2" />
+    <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+    <path d="M16 20h2a2 2 0 0 0 2 -2v-2" />
+  </g>
+    <text x="532" y="304" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" font-weight="bold" fill="#00529B">创新二</text>
+    <text x="480" y="352" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#16263F">可训练化训练范式</text>
+    <text font-size="20" font-family="&quot;Microsoft YaHei&quot;, sans-serif" fill="#44515F" x="480" y="394">持续交会判据 + BC 暖启动 +</text><text font-size="20" font-family="&quot;Microsoft YaHei&quot;, sans-serif" fill="#44515F" x="480" y="424">稳定化 PPO + ω 域随机化</text><line x1="480" y1="470" x2="800" y2="470" stroke="#E3E8EF" stroke-width="1" />
+    <text x="480" y="506" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#00529B" font-weight="bold">→ 攻克稀疏捕获训练</text>
+  </g>
+
+  <g id="card-innov3">
+    <rect x="848" y="248" width="368" height="290" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1" />
+    
+  <g transform="translate(872, 276) scale(1.66667)" fill="none" stroke="#00529B" stroke-width="2">
+    <path d="M12 4l-8 4l8 4l8 -4l-8 -4" />
+    <path d="M4 12l8 4l8 -4" />
+    <path d="M4 16l8 4l8 -4" />
+  </g>
+    <text x="924" y="304" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" font-weight="bold" fill="#00529B">创新三 · 地基</text>
+    <text x="872" y="352" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="26" font-weight="bold" fill="#16263F">物理正确动量 GJM 先验</text>
+    <text font-size="20" font-family="&quot;Microsoft YaHei&quot;, sans-serif" fill="#44515F" x="872" y="394">含惯量耦合真 GJM + 三重校验</text><text font-size="20" font-family="&quot;Microsoft YaHei&quot;, sans-serif" fill="#44515F" x="872" y="424">+ arm3 动态奇异处理</text><line x1="872" y1="470" x2="1192" y2="470" stroke="#E3E8EF" stroke-width="1" />
+    <text x="872" y="506" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#00529B" font-weight="bold">→ 全链路地基</text>
+  </g>
+
+  <g id="methodology-strip">
+    <rect x="64" y="558" width="1152" height="64" fill="#16263F" />
+    <rect x="64" y="558" width="6" height="64" fill="#E8920C" />
+    <text x="92" y="598" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="22" fill="#FFFFFF">评测方法学（托底）：<tspan fill="#FFC061" font-weight="bold">问题重构</tspan> + <tspan fill="#FFC061" font-weight="bold">公平同噪对比</tspan> —— 支撑头条结果，不单列创新点</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="698" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="698" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">05 / 20</text>
+  </g>
+</svg>

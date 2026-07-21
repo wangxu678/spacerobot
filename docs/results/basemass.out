@@ -1,0 +1,16 @@
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/envs/registration.py:307: DeprecationWarning: The package name gym_robotics has been deprecated in favor of gymnasium_robotics. Please uninstall gym_robotics and install gymnasium_robotics with `pip install gymnasium_robotics`. Future releases will be maintained under the new package name gymnasium_robotics.
+  fn()
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/workspace/IsaacLab/data/miniconda/envs/spacerobot/lib/python3.10/site-packages/gym/spaces/box.py:127: UserWarning: [33mWARN: Box bound precision lowered by casting to float32[0m
+  logger.warn(f"Box bound precision lowered by casting to {self.dtype}")
+臂+结构总质量≈124kg
+   base质量     臂/系统比     真GJM 抓     真GJM 基座°      投影 抓      投影 基座°
+    400kg       24%       6/6         1.16      6/6        1.14
+    200kg       38%       6/6         1.73      6/6        1.68
+    100kg       55%       6/6         2.36      6/6        2.25
+     50kg       71%       6/6         2.97      6/6        2.80
+     25kg       83%       6/6         3.54      6/6        3.30
+     12kg       91%       0/6         7.15      6/6        3.67

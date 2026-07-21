@@ -1,0 +1,482 @@
+[
+  {
+    "tx": 0.95,
+    "r_y": 0.55,
+    "tilt": 0.0,
+    "nfeas": 5,
+    "win": 25.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.05,
+    "r_y": 0.55,
+    "tilt": 0.0,
+    "nfeas": 3,
+    "win": 15.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 0.95,
+    "r_y": 0.55,
+    "tilt": 15.0,
+    "nfeas": 3,
+    "win": 10.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.05,
+    "r_y": 0.55,
+    "tilt": 30.0,
+    "nfeas": 1,
+    "win": 5.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.25,
+    "r_y": 0.45,
+    "tilt": 30.0,
+    "nfeas": 1,
+    "win": 5.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.25,
+    "r_y": 0.5,
+    "tilt": 30.0,
+    "nfeas": 1,
+    "win": 5.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.25,
+    "r_y": 0.55,
+    "tilt": 0.0,
+    "nfeas": 1,
+    "win": 5.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.25,
+    "r_y": 0.55,
+    "tilt": 15.0,
+    "nfeas": 1,
+    "win": 5.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.25,
+    "r_y": 0.55,
+    "tilt": 30.0,
+    "nfeas": 1,
+    "win": 5.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 0.95,
+    "r_y": 0.4,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 0.95,
+    "r_y": 0.4,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 0.95,
+    "r_y": 0.4,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 0.95,
+    "r_y": 0.45,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 0.95,
+    "r_y": 0.45,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 0.95,
+    "r_y": 0.45,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 0.95,
+    "r_y": 0.5,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 0.95,
+    "r_y": 0.5,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 0.95,
+    "r_y": 0.5,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 0.95,
+    "r_y": 0.55,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.05,
+    "r_y": 0.4,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.05,
+    "r_y": 0.4,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.05,
+    "r_y": 0.4,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.05,
+    "r_y": 0.45,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.05,
+    "r_y": 0.45,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.05,
+    "r_y": 0.45,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.05,
+    "r_y": 0.5,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.05,
+    "r_y": 0.5,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.05,
+    "r_y": 0.5,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.05,
+    "r_y": 0.55,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.15,
+    "r_y": 0.4,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.15,
+    "r_y": 0.4,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.15,
+    "r_y": 0.4,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.15,
+    "r_y": 0.45,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.15,
+    "r_y": 0.45,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.15,
+    "r_y": 0.45,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.15,
+    "r_y": 0.5,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.15,
+    "r_y": 0.5,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.15,
+    "r_y": 0.5,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.15,
+    "r_y": 0.55,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.15,
+    "r_y": 0.55,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.15,
+    "r_y": 0.55,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.25,
+    "r_y": 0.4,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.25,
+    "r_y": 0.4,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.25,
+    "r_y": 0.4,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "arm-target"
+  },
+  {
+    "tx": 1.25,
+    "r_y": 0.45,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.25,
+    "r_y": 0.45,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.25,
+    "r_y": 0.5,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.25,
+    "r_y": 0.5,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.35,
+    "r_y": 0.4,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.35,
+    "r_y": 0.4,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.35,
+    "r_y": 0.4,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.35,
+    "r_y": 0.45,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.35,
+    "r_y": 0.45,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.35,
+    "r_y": 0.45,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.35,
+    "r_y": 0.5,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.35,
+    "r_y": 0.5,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.35,
+    "r_y": 0.5,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.35,
+    "r_y": 0.55,
+    "tilt": 0.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.35,
+    "r_y": 0.55,
+    "tilt": 15.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  },
+  {
+    "tx": 1.35,
+    "r_y": 0.55,
+    "tilt": 30.0,
+    "nfeas": 0,
+    "win": 0.0,
+    "blocker": "unreach"
+  }
+]

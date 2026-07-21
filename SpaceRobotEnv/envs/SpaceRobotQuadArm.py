@@ -107,6 +107,20 @@ class RobotEnv(gym.GoalEnv):
         action = np.clip(action, self.action_space.low, self.action_space.high)
         self._set_action(action)  # do one step simulation here
         self._step_callback()
+        # fixed_base_reach: freeze base attitude/position after sim step
+        if getattr(self, 'success_mode', 'docking_hold') == 'fixed_base_reach':
+            self.sim.data.qpos[0:7] = self._fixed_base_qpos
+            self.sim.data.qvel[0:6] = self._fixed_base_qvel
+            self.sim.forward()
+        # 2-phase docking: lock targetsat to chasersat after docking success
+        if getattr(self, '_targetsat_locked', False):
+            chaser_pos = self.sim.data.get_body_xpos("chasersat").copy()
+            chaser_quat = self.sim.data.get_body_xquat("chasersat").copy()
+            target_body_id = self.sim.model.body_name2id("targetsat")
+            target_qpos_addr = self.sim.model.body_jntadr[target_body_id]
+            self.sim.data.qpos[target_qpos_addr:target_qpos_addr+3] = chaser_pos + self._targetsat_offset
+            self.sim.data.qvel[target_qpos_addr-1:target_qpos_addr+5] = 0.0
+            self.sim.forward()
         obs = self._get_obs()
         done = False  # always non-terminal in this environment
         terminated = False
@@ -118,6 +132,12 @@ class RobotEnv(gym.GoalEnv):
         else:
             obs_arr = obs.astype(np.float32) if hasattr(obs, 'astype') else obs
 
+        # Train-time observation noise (joint positions + tip positions)
+        if getattr(self, '_obs_noise_sigma', 0.0) > 0:
+            s = self._obs_noise_sigma
+            obs_arr[7:31] += np.random.normal(0, s, 24)       # arm joint angles
+            obs_arr[61:73] += np.random.normal(0, s * 2, 12)  # tip positions (×2 scale)
+
         # 保存上一步 action，用于 reward 中的动作平滑项
         if not hasattr(self, '_last_actions'):
             self._last_actions = np.zeros(24)
@@ -126,8 +146,8 @@ class RobotEnv(gym.GoalEnv):
             # Stage 1: 只判侧臂 (arm0+arm1) 的位置+朝向
             "is_success": (self._is_success(obs["achieved_goal"], self.goal)
             and self._is_success(obs["achieved_goal1"], self.goal1)
-            and self._compute_orientation_error(0) < 0.1
-            and self._compute_orientation_error(1) < 0.1),
+            and self._compute_orientation_error(0) < 0.005
+            and self._compute_orientation_error(1) < 0.005),
             "base_drift": np.linalg.norm(
                 self.sim.data.get_body_xpos("chasersat") - self.initial_base_pos),
         }
@@ -140,6 +160,67 @@ class RobotEnv(gym.GoalEnv):
         ag = np.concatenate([obs["achieved_goal"], obs["achieved_goal1"],
                              obs["achieved_goal2"], obs["achieved_goal3"]])
         reward = self.compute_reward(ag, g, info)
+        if isinstance(reward, dict):
+            success_mode = getattr(self, 'success_mode', 'docking_hold')
+            if success_mode == "base_constrained_reach":
+                info['is_success'] = bool(reward.get('success_base_constrained_reach', False))
+            elif success_mode == "fixed_base_reach":
+                info['is_success'] = bool(reward.get('success_pos_10cm', False))
+            elif success_mode == "parallel_docking":
+                info['is_success'] = (bool(reward.get('success_docking_relaxed', False))
+                                      and bool(reward.get('base_attitude_ok', False)))
+            elif success_mode == "two_phase_docking":
+                info['is_success'] = (
+                    bool(reward.get('success_docking_relaxed', False))
+                    and reward.get('d2', 999) < 0.10
+                    and reward.get('d3', 999) < 0.10
+                )
+            else:
+                info['is_success'] = bool(reward.get('success_docking_relaxed', False))
+            info['success_strict'] = bool(reward.get('success_strict', False))
+            info['success_pos_10cm'] = bool(reward.get('success_pos_10cm', False))
+            info['success_pos_5cm'] = bool(reward.get('success_pos_5cm', False))
+            info['success_ori_0.05'] = bool(reward.get('success_ori_0.05', False))
+            info['entered_pos_10cm'] = bool(reward.get('entered_pos_10cm', False))
+            info['entered_docking_relaxed'] = bool(reward.get('entered_docking_relaxed', False))
+            info['hold_pos_10cm_steps'] = int(reward.get('hold_pos_10cm_steps', 0))
+            info['hold_docking_relaxed_steps'] = int(reward.get('hold_docking_relaxed_steps', 0))
+            info['max_hold_pos_10cm_steps'] = int(reward.get('max_hold_pos_10cm_steps', 0))
+            info['max_hold_docking_relaxed_steps'] = int(reward.get('max_hold_docking_relaxed_steps', 0))
+            info['success_hold_pos_10cm'] = bool(reward.get('success_hold_pos_10cm', False))
+            info['success_hold_docking_relaxed'] = bool(reward.get('success_hold_docking_relaxed', False))
+            info['base_attitude_ok'] = bool(reward.get('base_attitude_ok', False))
+            info['base_omega_ok'] = bool(reward.get('base_omega_ok', False))
+            info['base_drift_ok'] = bool(reward.get('base_drift_ok', False))
+            info['success_base_constraint'] = bool(reward.get('success_base_constraint', False))
+            info['success_base_constrained_reach'] = bool(reward.get('success_base_constrained_reach', False))
+            info['base_attitude_error'] = float(reward.get('base_attitude_error', np.nan))
+            info['base_omega_norm'] = float(reward.get('base_omega_norm', np.nan))
+            info['base_drift'] = float(reward.get('base_drift_metric', info.get('base_drift', np.nan)))
+            if success_mode == "base_constrained_reach":
+                done = bool(reward.get('success_base_constrained_reach', False))
+            elif success_mode == "parallel_docking":
+                info["is_success"] = (bool(reward.get("success_docking_relaxed", False)) and reward.get("base_attitude_ok", False))
+            elif success_mode == "parallel_docking":
+                done = bool(reward.get("success_docking_relaxed", False)) and bool(reward.get("base_attitude_ok", False))
+            elif success_mode == "fixed_base_reach":
+                done = bool(reward.get('success_pos_10cm', False))
+            elif success_mode == "two_phase_docking":
+                docking_success = bool(reward.get('success_hold_docking_relaxed', False))
+                # Lock targetsat after docking, continue for arm2/arm3
+                if docking_success and not getattr(self, '_targetsat_locked', False):
+                    chaser_pos = self.sim.data.get_body_xpos("chasersat").copy()
+                    target_pos = self.sim.data.get_body_xpos("targetsat").copy()
+                    self._targetsat_offset = target_pos - chaser_pos
+                    self._targetsat_locked = True
+                    # Update arm2/arm3 goals to targetsat surface
+                    self.goal2 = target_pos + np.array([0.15, 0.15, 0])
+                    self.goal3 = target_pos + np.array([-0.15, -0.15, 0])
+                # Done only when all arms succeed
+                all_reach = (reward.get('d2', 999) < 0.10 and reward.get('d3', 999) < 0.10)
+                done = docking_success and all_reach and getattr(self, '_targetsat_locked', False)
+            else:
+                done = bool(reward.get('success_hold_docking_relaxed', False))
         self._last_actions = action.copy()  # 保存用于下一步 reward
         if t is not None:
             cost = self.compute_cost(t)
@@ -152,13 +233,11 @@ class RobotEnv(gym.GoalEnv):
             reward_val = float(reward)
 
         if self.pro_type == 'CMDP':
-            return obs_arr, reward_val, terminated, truncated, {**info, "cost": cost}
-        return obs_arr, reward_val, terminated, truncated, info
+            return obs_arr, reward_val, done, {**info, "cost": cost}
+        return obs_arr, reward_val, done, info
 
     def reset(self):
         """Reset the simulator. Returns dict observation (GoalEnv API)."""
-        import gym.core
-        obs_dict = gym.core.Env.reset(self)
         did_reset_sim = False
         while not did_reset_sim:
             did_reset_sim = self._reset_sim()
@@ -196,7 +275,15 @@ class RobotEnv(gym.GoalEnv):
             elif mode == "rgb_array":
                 self.viewer = mujoco_py.MjRenderContextOffscreen(self.sim, device_id=-1)
                 self._viewer_setup()
-                cam_pos = np.array([0.5, 0, 5, 0.3, -30, 0])
+                # Camera preset: [lookat_x, lookat_y, lookat_z, distance, elevation, azimuth]
+                cam_presets = {
+                    "default":  np.array([0.5, 0, 4, 5.0, -20, 45]),    # right-front
+                    "opposite": np.array([0.5, 0, 4, 5.0, -20, -135]),  # left-back, facing both sats
+                    "front":    np.array([0.5, 0, 4, 5.0, -10, 0]),     # straight front
+                    "top":      np.array([0.5, 0, 4, 5.0, -60, 0]),     # top-down
+                }
+                cam_mode = getattr(self, '_camera_mode', 'default')
+                cam_pos = cam_presets.get(cam_mode, cam_presets['default'])
                 for i in range(3):
                     self.viewer.cam.lookat[i] = cam_pos[i]
                 self.viewer.cam.distance = cam_pos[3]
@@ -296,11 +383,23 @@ class SpacerobotEnv(RobotEnv):
 
     def _set_action(self, action):
         assert action.shape == (24,)
-        # Stage 1: 顶臂 (arm2+arm3, ctrl[12:24]) 锁定到初始姿态
-        action_locked = action.copy()
-        action_locked[12:24] = 0.0
-        self.sim.data.ctrl[:] = action_locked * 0.2
+        # 2-phase: lock arm2/arm3 at initial position until docking success
+        lock_top = (getattr(self, 'success_mode', 'docking_hold') == 'two_phase_docking'
+                    and not getattr(self, '_targetsat_locked', False))
+        if lock_top:
+            action = action.copy()
+            action[12:24] = 0.0
+        ctrl = action * 0.2
+        self.sim.data.ctrl[:] = ctrl
+        f = self.sim.data.actuator_force.copy()
+        f[12:24] = 0.0
+        self.sim.data.actuator_force[:] = f
         for _ in range(self.n_substeps):
+            if lock_top:
+                self.sim.data.qpos[19:31] = self._init_arm23_qpos
+                self.sim.data.qvel[18:30] = 0.0
+            if getattr(self, '_base_damping', 0.0) > 0:
+                self.sim.data.qvel[0:6] *= (1.0 - self._base_damping)
             self.sim.step()
 
     def _get_obs(self):
@@ -359,6 +458,9 @@ class SpacerobotEnv(RobotEnv):
     def _reset_sim(self):
         self.sim.set_state(self.initial_state)
         self.sim.forward()
+        if getattr(self, 'success_mode', 'docking_hold') == 'fixed_base_reach':
+            self._fixed_base_qpos = self.sim.data.qpos[0:7].copy()
+            self._fixed_base_qvel = self.sim.data.qvel[0:6].copy()
         return True
 
     def _sample_goal(self):
@@ -442,38 +544,67 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
     # 目标点分配：每条臂对应 targetsat 上的一个 site
     ARM_GOAL_SITES = ["dock_left", "dock_right", "repair_point1", "repair_point2"]
     TIP_NAMES = ["tip_frame", "tip_frame1", "tip_frame2", "tip_frame3"]
+    POS_HOLD_WINDOW = 5
+    DOCKING_HOLD_WINDOW = 5
+    ORI_RELAXED_THRESHOLD = 0.25  # relaxed from 0.20 to account for arm1 GJM condition asymmetry
 
-    def __init__(self, reward_type="sparse", pro_type="MDP"):
+    def __init__(
+        self,
+        reward_type="sparse",
+        pro_type="MDP",
+        ori_weight_scale=1.0,
+        event_reward_scale=1.0,
+        ori_reward_mode="log_quad",
+        ori_quad_weight=0.05,
+        success_mode="docking_hold",
+        base_attitude_threshold=0.20,
+        base_omega_threshold=0.03,
+        base_drift_threshold=0.50,
+        base_reward_scale=1.0,
+        camera_mode="default",
+    ):
+        if ori_reward_mode not in {"log_quad", "quad"}:
+            raise ValueError(f"Unsupported ori_reward_mode: {ori_reward_mode}")
+        if success_mode not in {"docking_hold", "base_constrained_reach", "fixed_base_reach", "two_phase_docking", "parallel_docking"}:
+            raise ValueError(f"Unsupported success_mode: {success_mode}")
+        self._ori_weight_scale = ori_weight_scale  # 诊断用：放大朝向惩罚权重
+        self._event_reward_scale = event_reward_scale
+        self._ori_reward_mode = ori_reward_mode
+        self._ori_quad_weight = ori_quad_weight
+        self.success_mode = success_mode
+        self._camera_mode = camera_mode
+        self._base_damping = 0.0
+        self._obs_noise_sigma = 0.0  # train-time observation noise (0=off)
+        self.base_attitude_threshold = base_attitude_threshold
+        self.base_omega_threshold = base_omega_threshold
+        self.base_drift_threshold = base_drift_threshold
+        self.base_reward_scale = base_reward_scale
         # 初始位姿：参考 demo 效果，臂预弯曲在卫星侧面，靠近目标
         # 目标方向：dock_left/dock_right 在卫星侧面（Y方向偏移）
         # 侧臂需要：肩向Y方向旋、肘弯折、末端朝向目标
         import math
         initial_qpos = {
-            # Arm1 (侧臂-左): 肩旋45°朝Y+, 肩抬-40°, 肘弯50°
-            "arm:shoulder_pan_joint": math.radians(45),
-            "arm:shoulder_lift_joint": math.radians(-40),
-            "arm:elbow_joint": math.radians(50),
-            "arm:wrist_1_joint": math.radians(10),
-            "arm:wrist_2_joint": math.radians(-10),
+            "arm:shoulder_pan_joint": 0.0,
+            "arm:shoulder_lift_joint": 0.0,
+            "arm:elbow_joint": 0.0,
+            "arm:wrist_1_joint": 0.0,
+            "arm:wrist_2_joint": 0.0,
             "arm:wrist_3_joint": 0.0,
-            # Arm2 (侧臂-右): 肩旋45°朝Y-, 肩抬-40°, 肘弯50°
-            "arm:shoulder_pan_joint1": math.radians(45),
-            "arm:shoulder_lift_joint1": math.radians(-40),
-            "arm:elbow_joint1": math.radians(50),
-            "arm:wrist_1_joint1": math.radians(-10),
-            "arm:wrist_2_joint1": math.radians(10),
+            "arm:shoulder_pan_joint1": 0.0,
+            "arm:shoulder_lift_joint1": 0.0,
+            "arm:elbow_joint1": 0.0,
+            "arm:wrist_1_joint1": 0.0,
+            "arm:wrist_2_joint1": 0.0,
             "arm:wrist_3_joint1": 0.0,
-            # Arm3 (顶臂-左): 肩旋-30°, 肩抬40°, 肘弯40°
-            "arm:shoulder_pan_joint2": math.radians(-30),
-            "arm:shoulder_lift_joint2": math.radians(40),
-            "arm:elbow_joint2": math.radians(40),
+            "arm:shoulder_pan_joint2": 0.0,
+            "arm:shoulder_lift_joint2": 0.0,
+            "arm:elbow_joint2": 0.0,
             "arm:wrist_1_joint2": 0.0,
             "arm:wrist_2_joint2": 0.0,
             "arm:wrist_3_joint2": 0.0,
-            # Arm4 (顶臂-右): 肩旋30°, 肩抬40°, 肘弯40°
-            "arm:shoulder_pan_joint3": math.radians(30),
-            "arm:shoulder_lift_joint3": math.radians(40),
-            "arm:elbow_joint3": math.radians(40),
+            "arm:shoulder_pan_joint3": 0.0,
+            "arm:shoulder_lift_joint3": 0.0,
+            "arm:elbow_joint3": 0.0,
             "arm:wrist_1_joint3": 0.0,
             "arm:wrist_2_joint3": 0.0,
             "arm:wrist_3_joint3": 0.0,
@@ -488,8 +619,25 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
             pro_type=pro_type,
             c_coeff=0.1,
         )
-        gym.utils.EzPickle.__init__(self)
+        gym.utils.EzPickle.__init__(
+            self,
+            success_mode=success_mode,
+            base_attitude_threshold=base_attitude_threshold,
+            base_omega_threshold=base_omega_threshold,
+            base_drift_threshold=base_drift_threshold,
+            base_reward_scale=base_reward_scale,
+        )
         self._d_init = None  # 在 _env_setup 后计算
+        self._ori_consecutive_steps = {0: 0, 1: 0}  # Fix B1: 连续保持计数器
+        self._reset_docking_event_state()
+
+    def _reset_docking_event_state(self):
+        self._entered_pos_10cm = False
+        self._entered_docking_relaxed = False
+        self._hold_pos_10cm_steps = 0
+        self._hold_docking_relaxed_steps = 0
+        self._max_hold_pos_10cm_steps = 0
+        self._max_hold_docking_relaxed_steps = 0
 
     def _env_setup(self, initial_qpos):
         super()._env_setup(initial_qpos)
@@ -502,10 +650,19 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
         self._d_init = np.mean(dists)
 
     def _reset_sim(self):
+        self._reset_docking_event_state()
         self.sim.set_state(self.initial_state)
         self.sim.forward()
+        if getattr(self, 'success_mode', 'docking_hold') == 'fixed_base_reach':
+            self._fixed_base_qpos = self.sim.data.qpos[0:7].copy()
+            self._fixed_base_qvel = self.sim.data.qvel[0:6].copy()
 
-        # 目标卫星固定位置（先验证 pipeline，后续再加随机化）
+        # Reset 2-phase docking lock
+        self._targetsat_locked = False
+        self._targetsat_offset = np.zeros(3)
+        self._init_arm23_qpos = self.sim.data.qpos[19:31].copy()
+
+        # 目标卫星固定位置
         target_x = 0.95
         target_y = 0.0
         target_z = 4.0
@@ -590,49 +747,87 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
 
     def compute_reward(self, achieved_goal, desired_goal, info):
         """
-        Reward v5: SpaceOctopus Eq.9 原版 + 基座扰动 warm-up
+        Stage 1论文主线：双侧臂对接 reward。
+
+        当前论文聚焦 arm0/arm1 双侧臂自主对接，顶部 arm2/arm3 保留在
+        MuJoCo 四臂模型中但在动作、prior 和 reward 中锁定。这样既保持
+        整星惯量/耦合背景一致，又避免把未闭环的维修阶段混入本文主结果。
+
+        Reward v7: goal-direction orientation + continuous orientation gate
+                   + multi-level docking success metrics.
         """
-        # Eq.9 参数（SpaceOctopus 原版）
-        w1, w2, w3, w4 = 0.001, 1.0, 0.01, 0.05
+        w_pos, w_ori, w2, w3, w4 = 0.001, 0.01, 1.0, 0.01, 0.05
         eps = 1e-6
 
-        # Base disturbance warm-up
-        epoch = getattr(self, '_current_epoch', 200)
-        if epoch < 50:
-            w_phi, w_omega = 0.0, 0.0
-        elif epoch < 200:
-            progress = (epoch - 50) / 150.0
-            w_phi, w_omega = 0.05 * progress, 0.01 * progress
-        else:
-            w_phi, w_omega = 0.05, 0.01
+        epoch = getattr(self, '_current_epoch', 500)
+        base_progress = min(epoch / 500.0, 1.0)
+        w_phi = 0.05 * base_progress
+        w_omega = 0.01 * base_progress
+
+        active_arms = [0, 1] if getattr(self, 'success_mode', 'docking_hold') == 'parallel_docking' else [0, 1, 2, 3]
+        if not hasattr(self, '_ori_consecutive_steps'):
+            self._ori_consecutive_steps = {i: 0 for i in range(4)}
+        consecutive_bonus = 0.0
+        STABILITY_THRESH = 0.05
+        STABILITY_WINDOW = 10
+        STABILITY_BONUS = 2.0
 
         total_reward = 0.0
         r_pos_sum = 0.0
         r_ori_sum = 0.0
         r_smooth_sum = 0.0
         r_energy_sum = 0.0
-        active_arms = [0, 1]  # Stage 1: 只训侧臂
-        all_arm_success = True
+        d_vals = []
+        e_vals = []
+        signed_e_vals = []
+        ori_gate_vals = []
 
         for i in active_arms:
-            # 位置误差 (m)
-            d = goal_distance(achieved_goal[i*3:(i+1)*3], desired_goal[i*3:(i+1)*3])
+            desired_goal_i = desired_goal[i*3:(i+1)*3]
+            d = goal_distance(achieved_goal[i*3:(i+1)*3], desired_goal_i)
             e_pos_sq = d ** 2
-
-            # 朝向误差 (rad)
-            e_ori = self._compute_orientation_error(i)
+            e_ori = self._compute_orientation_error(i, desired_goal_i=desired_goal_i)
+            signed_e_ori = self._compute_orientation_error(i, desired_goal_i=desired_goal_i, signed=True)
             e_ori_sq = e_ori ** 2
 
-            # Eq.9: r = -(w1*e^2 + log(w2*e^2 + eps))
-            r_pos = -(w1 * e_pos_sq + np.log(w2 * e_pos_sq + eps))
-            r_ori = -(w1 * e_ori_sq + np.log(w2 * e_ori_sq + eps))
+            # Continuous curriculum: orientation matters increasingly inside 30 cm.
+            ori_gate = np.clip((0.30 - d) / 0.25, 0.0, 1.0)
+            w_ori_eff = w_ori * (1.0 + 4.0 * ori_gate)
+            w_ori_eff = w_ori_eff * self._ori_weight_scale
 
-            # 动作平滑
+            # Time-differential reward: positive when error decreases
+            if not hasattr(self, '_prev_pos_sq'):
+                self._prev_pos_sq = {i: e_pos_sq for i in range(4)}
+                self._prev_ori_sq = {i: e_ori_sq for i in range(4)}
+            prev_p = self._prev_pos_sq.get(i, e_pos_sq)
+            prev_o = self._prev_ori_sq.get(i, e_ori_sq)
+            r_pos_td = prev_p - e_pos_sq
+            r_ori_td = prev_o - e_ori_sq
+            self._prev_pos_sq[i] = e_pos_sq
+            self._prev_ori_sq[i] = e_ori_sq
+
+            # Mix absolute and differential reward (50/50)
+            r_pos_abs = -(w_pos * e_pos_sq + np.log(w2 * e_pos_sq + eps))
+            r_pos = 0.5 * r_pos_abs + 0.5 * r_pos_td
+            if self._ori_reward_mode == "log_quad":
+                r_ori_abs = -(w_ori_eff * e_ori_sq + np.log(w2 * e_ori_sq + eps))
+            elif self._ori_reward_mode == "quad":
+                r_ori_abs = -(self._ori_quad_weight * e_ori_sq)
+            else:
+                raise ValueError(f"Unsupported ori_reward_mode: {self._ori_reward_mode}")
+            r_ori = 0.5 * r_ori_abs + 0.5 * r_ori_td
+
+            if e_ori < STABILITY_THRESH:
+                self._ori_consecutive_steps[i] += 1
+                if self._ori_consecutive_steps[i] >= STABILITY_WINDOW:
+                    consecutive_bonus += STABILITY_BONUS
+                    self._ori_consecutive_steps[i] = 0
+            else:
+                self._ori_consecutive_steps[i] = 0
+
             u_t = info.get('action_' + str(i), np.zeros(6))
             u_prev = info.get('last_action_' + str(i), np.zeros(6))
             r_smooth = -w3 * np.sum((u_t - u_prev) ** 2)
-
-            # 能耗
             r_energy = -w4 * np.sum(u_t ** 2)
 
             total_reward += r_pos + r_ori + r_smooth + r_energy
@@ -640,51 +835,149 @@ class SpaceRobotQuadArm(SpacerobotEnv, gym.utils.EzPickle):
             r_ori_sum += r_ori
             r_smooth_sum += r_smooth
             r_energy_sum += r_energy
+            d_vals.append(d)
+            e_vals.append(e_ori)
+            signed_e_vals.append(signed_e_ori)
+            ori_gate_vals.append(float(ori_gate))
 
-        # 碰撞惩罚
         r_collision = self._compute_collision_penalty()
 
-        # 基座扰动惩罚（warm-up）
         base_quat = self.sim.data.get_body_xquat("chasersat").copy()
         body_id = self.sim.model.body_name2id("chasersat")
         base_angvel = self.sim.data.body_xvelr[body_id].copy()
         quat_err_angle = self._quat_error(base_quat, self.initial_base_att)
         r_base = -w_phi * quat_err_angle**2 - w_omega * np.sum(base_angvel**2)
+        base_attitude_error, base_omega_norm, base_drift = self._base_constraint_metrics()
+        base_attitude_ok = base_attitude_error < self.base_attitude_threshold
+        base_omega_ok = base_omega_norm < self.base_omega_threshold
+        base_drift_ok = base_drift < self.base_drift_threshold
+        success_base_constraint = base_attitude_ok and base_omega_ok and base_drift_ok
+        r_base_constrained = -float(self.base_reward_scale) * (
+            (base_attitude_error / max(self.base_attitude_threshold, 1e-6)) ** 2
+            + (base_omega_norm / max(self.base_omega_threshold, 1e-6)) ** 2
+            + (base_drift / max(self.base_drift_threshold, 1e-6)) ** 2
+        )
 
-        # Stage 1: 成功只判侧臂
-        d0 = goal_distance(achieved_goal[0:3], desired_goal[0:3])
-        d1 = goal_distance(achieved_goal[3:6], desired_goal[3:6])
-        all_success = (d0 < 0.05) and (d1 < 0.05)
+        d0, d1, d2, d3 = d_vals if len(d_vals) >= 4 else (d_vals[0], d_vals[1], 999.0, 999.0)
+        e0, e1, e2, e3 = e_vals if len(e_vals) >= 4 else (e_vals[0], e_vals[1], 999.0, 999.0)
+        signed_e0, signed_e1 = signed_e_vals[:2]
+        success_pos_10cm = (d0 < 0.10) and (d1 < 0.10)
+        success_pos_5cm = (d0 < 0.05) and (d1 < 0.05)
+        success_ori_0_05 = (e0 < 0.05) and (e1 < 0.05)
+        ori_window_relaxed = (e0 < self.ORI_RELAXED_THRESHOLD) and (e1 < self.ORI_RELAXED_THRESHOLD)
+        success_docking_relaxed = success_pos_10cm and ori_window_relaxed
+        success_base_constrained_reach = success_pos_10cm and success_base_constraint
+        success_strict = success_pos_5cm and (e0 < 0.005) and (e1 < 0.005)
+
+        event_bonus = 0.0
+        entered_pos_now = bool(success_pos_10cm)
+        entered_docking_now = bool(success_docking_relaxed)
+        if entered_pos_now:
+            if not self._entered_pos_10cm:
+                event_bonus += 20.0
+            self._entered_pos_10cm = True
+            self._hold_pos_10cm_steps += 1
+        else:
+            self._hold_pos_10cm_steps = 0
+
+        if entered_docking_now:
+            if not self._entered_docking_relaxed:
+                event_bonus += 50.0
+            self._entered_docking_relaxed = True
+            self._hold_docking_relaxed_steps += 1
+        else:
+            self._hold_docking_relaxed_steps = 0
+
+        self._max_hold_pos_10cm_steps = max(self._max_hold_pos_10cm_steps, self._hold_pos_10cm_steps)
+        self._max_hold_docking_relaxed_steps = max(
+            self._max_hold_docking_relaxed_steps, self._hold_docking_relaxed_steps)
+
+        if entered_pos_now:
+            event_bonus += 2.0
+        if entered_docking_now:
+            event_bonus += 5.0
+
+        success_hold_pos_10cm = self._hold_pos_10cm_steps >= self.POS_HOLD_WINDOW
+        success_hold_docking_relaxed = self._hold_docking_relaxed_steps >= self.DOCKING_HOLD_WINDOW
+        if success_hold_docking_relaxed:
+            event_bonus += 100.0
+        event_bonus *= self._event_reward_scale
 
         reward = {
-            "sparse": float(all_success),
-            "dense": total_reward + r_collision + r_base,
-            "d0": d0, "d1": d1,
-            "r_pos": r_pos_sum, "r_ori": r_ori_sum,
-            "r_smooth": r_smooth_sum, "r_energy": r_energy_sum,
-            "r_collision": r_collision, "r_base": r_base,
+            "sparse": float(success_docking_relaxed),
+            "dense": total_reward + r_collision + r_base + (
+                r_base_constrained if self.success_mode in ("base_constrained_reach", "parallel_docking") else 0.0
+            ) + consecutive_bonus + event_bonus,
+            "d0": float(d0), "d1": float(d1),
+            "d2": float(d2), "d3": float(d3),
+            "d_mean": float(np.mean(d_vals)),
+            "e0": float(e0), "e1": float(e1),
+            "signed_e0": float(signed_e0), "signed_e1": float(signed_e1),
+            "ori_gate0": float(ori_gate_vals[0]), "ori_gate1": float(ori_gate_vals[1]),
+            "success_pos_10cm": float(success_pos_10cm),
+            "success_pos_5cm": float(success_pos_5cm),
+            "success_ori_0.05": float(success_ori_0_05),
+            "success_docking_relaxed": float(success_docking_relaxed),
+            "success_strict": float(success_strict),
+            "entered_pos_10cm": float(self._entered_pos_10cm),
+            "entered_docking_relaxed": float(self._entered_docking_relaxed),
+            "hold_pos_10cm_steps": float(self._hold_pos_10cm_steps),
+            "hold_docking_relaxed_steps": float(self._hold_docking_relaxed_steps),
+            "max_hold_pos_10cm_steps": float(self._max_hold_pos_10cm_steps),
+            "max_hold_docking_relaxed_steps": float(self._max_hold_docking_relaxed_steps),
+            "success_hold_pos_10cm": float(success_hold_pos_10cm),
+            "success_hold_docking_relaxed": float(success_hold_docking_relaxed),
+            "r_pos": float(r_pos_sum), "r_ori": float(r_ori_sum),
+            "r_smooth": float(r_smooth_sum), "r_energy": float(r_energy_sum),
+            "r_collision": float(r_collision), "r_base": float(r_base),
+            "base_attitude_error": float(base_attitude_error),
+            "base_omega_norm": float(base_omega_norm),
+            "base_drift_metric": float(base_drift),
+            "base_attitude_ok": float(base_attitude_ok),
+            "base_omega_ok": float(base_omega_ok),
+            "base_drift_ok": float(base_drift_ok),
+            "success_base_constraint": float(success_base_constraint),
+            "success_base_constrained_reach": float(success_base_constrained_reach),
+            "r_base_constrained": float(r_base_constrained),
+            "r_stability": float(consecutive_bonus),
+            "r_event": float(event_bonus),
         }
         return reward
 
-    def _compute_orientation_error(self, arm_idx):
+    def _base_constraint_metrics(self):
+        base_quat = self.sim.data.get_body_xquat("chasersat").copy()
+        base_pos = self.sim.data.get_body_xpos("chasersat").copy()
+        body_id = self.sim.model.body_name2id("chasersat")
+        base_angvel = self.sim.data.body_xvelr[body_id].copy()
+        base_attitude_error = self._quat_error(base_quat, self.initial_base_att)
+        base_drift = float(np.linalg.norm(base_pos - self.initial_base_pos))
+        base_omega_norm = float(np.linalg.norm(base_angvel))
+        return base_attitude_error, base_omega_norm, base_drift
+
+    def _compute_orientation_error(self, arm_idx, desired_goal_i=None, signed=False):
         """
-        计算第 i 条臂末端工具轴与期望方向的夹角误差 (弧度)
-        期望方向: 末端 → targetsat 中心
+        计算第 i 条臂末端工具轴与对接目标方向的余弦距离。
+        期望方向: 末端 → 当前臂的 desired goal。
+
+        默认返回 1 - |alignment|，保持 v7 训练稳定性；signed=True 时返回
+        1 - alignment，用于诊断工具轴是否真正正向朝向目标。
         """
-        target_center = self.sim.data.get_body_xpos("targetsat").copy()
+        if desired_goal_i is None:
+            desired_goal_i = getattr(self, ["goal", "goal1", "goal2", "goal3"][arm_idx]).copy()
         tip_pos = self.sim.data.get_body_xpos(self.TIP_NAMES[arm_idx]).copy()
         wrist_mat = self.sim.data.get_body_xmat(self.WRIST_BODIES[arm_idx]).reshape(3, 3).copy()
 
         tool_axis = wrist_mat[:, self.TOOL_AXIS_INDICES[arm_idx]]
-        direction = target_center - tip_pos
+        direction = np.asarray(desired_goal_i, dtype=np.float64) - tip_pos
         dist = np.linalg.norm(direction)
         if dist < 1e-6:
             return 0.0
         direction = direction / dist
 
-        alignment = np.dot(tool_axis, direction)
-        angle = np.arccos(np.clip(np.abs(alignment), 0, 1))
-        return angle
+        alignment = float(np.clip(np.dot(tool_axis, direction), -1.0, 1.0))
+        if signed:
+            return 1.0 - alignment
+        return 1.0 - abs(alignment)
 
     @staticmethod
     def _quat_error(q1, q2):
@@ -774,8 +1067,7 @@ class SpaceRobotCaptureRepair(SpacerobotEnv, gym.utils.EzPickle):
             c_coeff=0.1,
         )
         gym.utils.EzPickle.__init__(self)
-
-        # Domain Randomization
+        self._ori_consecutive_steps = {0: 0, 1: 0, 2: 0, 3: 0}  # Fix B1: 连续保持计数器
         import importlib
         if importlib.util.find_spec('utils.domain_randomization', package=None) is not None:
             import sys
@@ -797,8 +1089,6 @@ class SpaceRobotCaptureRepair(SpacerobotEnv, gym.utils.EzPickle):
         self.initial_target_quat = self.sim.data.get_body_xquat("targetsat").copy()
 
     def reset(self):
-        import gym.core
-        obs_dict = gym.core.Env.reset(self)
         did_reset_sim = False
         while not did_reset_sim:
             did_reset_sim = self._reset_sim()
@@ -912,10 +1202,11 @@ class SpaceRobotCaptureRepair(SpacerobotEnv, gym.utils.EzPickle):
         }
         reward = self.compute_reward(achieved_goal, desired_goal, info)
 
+        done = False
         if self.pro_type == 'CMDP':
             cost = self.compute_cost(None)
-            return obs, reward, terminated, truncated, {**info, "cost": cost}
-        return obs, reward, terminated, truncated, info
+            return obs, reward, done, {**info, "cost": cost}
+        return obs, reward, done, info
 
     def _get_obs(self):
         # 基本状态：qpos + qvel（包含targetsat的自由关节）

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header">
+    <rect x="64" y="48" width="8" height="38" fill="#00529B"/>
+    <text x="88" y="82" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="40" font-weight="bold" fill="#16263F">三层先验引导残差架构与「不确定性隔离」准则</text>
+    <line x1="64" y1="100" x2="1216" y2="100" stroke="#00529B" stroke-width="2"/>
+  </g>
+
+  <g id="motivation">
+    <rect x="64" y="110" width="1152" height="44" fill="#FBEEEC"/>
+    <rect x="64" y="110" width="6" height="44" fill="#C0392B"/>
+    <text x="92" y="139" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#16263F">动机：纯位置反馈滞后 ~ 站点线速度量级，8°/s + 5cm 窗口下纯先验 <tspan font-weight="bold" fill="#C0392B">0% 捕获</tspan> → 必须预判 + 速度匹配</text>
+  </g>
+
+  <g id="arch-image">
+    <rect x="64" y="168" width="660" height="372" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <image href="../images/fig2_architecture.png" x="74" y="178" width="640" height="352" preserveAspectRatio="xMidYMid meet"/>
+    <text x="64" y="562" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#7A8694">图7　三层先验引导残差架构（GJM 先验 + 解析前馈 + 去中心化 PPO 残差）</text>
+  </g>
+
+  <g id="layers-panel">
+    <text x="748" y="194" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="24" font-weight="bold" fill="#16263F">三层（自下而上）</text>
+    <rect x="748" y="212" width="468" height="46" fill="#F5F7FA"/>
+    <text x="764" y="241" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#16263F"><tspan font-weight="bold" fill="#00529B">层1</tspan>　动量 GJM 先验 · ω-free · 主干</text>
+    <rect x="748" y="264" width="468" height="46" fill="#F5F7FA"/>
+    <text x="764" y="293" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#16263F"><tspan font-weight="bold" fill="#00529B">层2</tspan>　解析前馈 p_aim（提前量 T·ω̂×r）</text>
+    <rect x="748" y="316" width="468" height="46" fill="#F5F7FA"/>
+    <text x="764" y="345" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#16263F"><tspan font-weight="bold" fill="#00529B">层3</tspan>　每臂 PPO 残差 · 有界 · 门控 d≤0.2m</text>
+  </g>
+
+  <g id="omega-dualpath">
+    <rect x="748" y="378" width="468" height="162" fill="#16263F"/>
+    <text x="772" y="412" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="22" font-weight="bold" fill="#FFC061">ω̂ 双路径 = 隔离准则</text>
+    <line x1="772" y1="446" x2="832" y2="446" stroke="#C0392B" stroke-width="4"/>
+    <text x="848" y="452" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#FFFFFF">实线 → 进前馈瞄准点（<tspan fill="#FF8A7A" font-weight="bold">脆弱</tspan>）</text>
+    <line x1="772" y1="486" x2="832" y2="486" stroke="#6FA8DC" stroke-width="3" stroke-dasharray="7,5"/>
+    <text x="848" y="492" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="19" fill="#FFFFFF">虚线 → 仅进观测（<tspan fill="#9FE0C9" font-weight="bold">鲁棒</tspan>）</text>
+    <text x="772" y="524" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#C9D8EC">主控制主干不依赖 ω̂</text>
+  </g>
+
+  <g id="deploy-law">
+    <rect x="64" y="558" width="1152" height="82" fill="#F5F7FA"/>
+    <rect x="64" y="558" width="6" height="82" fill="#E8920C"/>
+    <text x="92" y="592" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="20" font-weight="bold" fill="#16263F">部署控制律</text>
+    <image href="../images/f_deploy.png" x="92" y="600" width="306" height="30" preserveAspectRatio="xMidYMid meet"/>
+    <text x="440" y="604" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">残差只学「前馈够不着的最后一掌」，有界 + 门控保证先验</text>
+    <text x="440" y="630" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#44515F">永远是主干 —— 把「成熟组件融合」升级为<tspan font-weight="bold" fill="#00529B">有准则的架构创新</tspan>。</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="700" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="700" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">10 / 20</text>
+  </g>
+</svg>

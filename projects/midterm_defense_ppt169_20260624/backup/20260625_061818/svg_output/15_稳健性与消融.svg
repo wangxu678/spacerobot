@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="header">
+    <rect x="64" y="52" width="8" height="40" fill="#00529B"/>
+    <text x="88" y="88" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="42" font-weight="bold" fill="#16263F">稳健性边界与架构消融：多维度稳健性与可复现性验证</text>
+    <text x="1216" y="80" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#7A8694">2.4.3 / 2.4.4</text>
+    <line x1="64" y1="106" x2="1216" y2="106" stroke="#00529B" stroke-width="2"/>
+  </g>
+
+  <g id="cell-bias">
+    <rect x="64" y="122" width="352" height="208" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <image href="../images/fig_crossover_bias.png" x="74" y="148" width="332" height="172" preserveAspectRatio="xMidYMid meet"/>
+    <rect x="64" y="122" width="132" height="26" fill="#00529B"/>
+    <text x="74" y="141" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#FFFFFF">① 偏置噪声</text>
+  </g>
+  <g id="cell-speed">
+    <rect x="436" y="122" width="352" height="208" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <image href="../images/fig_robustness_speed.png" x="446" y="148" width="332" height="172" preserveAspectRatio="xMidYMid meet"/>
+    <rect x="436" y="122" width="132" height="26" fill="#00529B"/>
+    <text x="446" y="141" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#FFFFFF">② 跨速度交叉</text>
+  </g>
+  <g id="cell-seed">
+    <rect x="64" y="346" width="352" height="208" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <image href="../images/fig_seed_reproducibility.png" x="74" y="372" width="332" height="172" preserveAspectRatio="xMidYMid meet"/>
+    <rect x="64" y="346" width="132" height="26" fill="#00529B"/>
+    <text x="74" y="365" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#FFFFFF">③ 双独立种子</text>
+  </g>
+  <g id="cell-failure">
+    <rect x="436" y="346" width="352" height="208" fill="#F5F7FA" stroke="#D5DCE5" stroke-width="1"/>
+    <image href="../images/failure_offpolicy.png" x="446" y="372" width="332" height="172" preserveAspectRatio="xMidYMid meet"/>
+    <rect x="436" y="346" width="132" height="26" fill="#00529B"/>
+    <text x="446" y="365" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="16" fill="#FFFFFF">④ 失败模式</text>
+  </g>
+
+  <g id="ablation">
+    <text x="812" y="146" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="24" font-weight="bold" fill="#16263F">架构消融（表 2-7）</text>
+    <text x="812" y="180" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">关键反直觉点：</text>
+    <rect x="812" y="196" width="404" height="80" fill="#FBEEEC"/>
+    <rect x="812" y="196" width="6" height="80" fill="#C0392B"/>
+    <text x="836" y="226" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">前馈 + RL 残差<tspan font-weight="bold" fill="#C0392B">直接叠加</tspan></text>
+    <text x="836" y="254" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">= 分布外组合 → 反而劣化</text>
+
+    <rect x="812" y="290" width="404" height="34" fill="#16263F"/>
+    <text x="828" y="313" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">架构</text>
+    <text x="1070" y="313" text-anchor="middle" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">干净</text>
+    <text x="1180" y="313" text-anchor="end" font-family="SimHei, &quot;Microsoft YaHei&quot;, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF">强噪</text>
+    <text x="828" y="350" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">纯 RL 残差（标准）</text>
+    <text x="1070" y="350" text-anchor="middle" font-family="Consolas, monospace" font-size="18" font-weight="bold" fill="#2E9E8F">100%</text>
+    <text x="1180" y="350" text-anchor="end" font-family="Consolas, monospace" font-size="18" font-weight="bold" fill="#2E9E8F">100%</text>
+    <line x1="812" y1="362" x2="1216" y2="362" stroke="#E3E8EF" stroke-width="1"/>
+    <text x="828" y="388" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">前馈 + 残差叠加</text>
+    <text x="1070" y="388" text-anchor="middle" font-family="Consolas, monospace" font-size="18" fill="#C0392B">0%</text>
+    <text x="1180" y="388" text-anchor="end" font-family="Consolas, monospace" font-size="18" fill="#C0392B">20%</text>
+
+    <rect x="812" y="408" width="404" height="146" fill="#F5F7FA"/>
+    <rect x="812" y="408" width="6" height="146" fill="#00529B"/>
+    <text x="836" y="438" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#16263F">⇒ 残差是前馈的<tspan font-weight="bold" fill="#00529B">替代</tspan>而非叠加</text>
+    <text x="836" y="472" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">· LPF 对偏置无效（滤不掉 DC）</text>
+    <text x="836" y="500" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">· 跨速度交叉点随 |ω| 移动，物理自洽</text>
+    <text x="836" y="528" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="18" fill="#44515F">· 双种子重训几乎一致（最强档 49/50）</text>
+  </g>
+
+  <g id="core-message">
+    <rect x="64" y="572" width="1152" height="66" fill="#16263F"/>
+    <rect x="64" y="572" width="6" height="66" fill="#E8920C"/>
+    <text x="92" y="612" font-family="&quot;Microsoft YaHei&quot;, sans-serif" font-size="20" fill="#FFFFFF">四个角度封住「换噪声模型 / 换速度 / 幸运种子 / 加滤波器 / 把前馈也加上」的<tspan fill="#FFC061" font-weight="bold">全部退路</tspan>。</text>
+  </g>
+
+  <g id="footer">
+    <text x="64" y="700" font-family="&quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, Arial, sans-serif" font-size="16" fill="#9AA6B2">翻滚非合作目标捕获 · 先验引导残差 RL 鲁棒控制</text>
+    <text x="1216" y="700" text-anchor="end" font-family="Consolas, &quot;Courier New&quot;, monospace" font-size="16" fill="#9AA6B2">15 / 20</text>
+  </g>
+</svg>

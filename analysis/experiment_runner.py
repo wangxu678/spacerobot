@@ -23,11 +23,12 @@ descent_range = STANDOFF - GAP_CONTACT  # 0.12
 
 # ── control params ──
 KP = 12.0; KD = 1.0; K_NULL = 1.0; DLS_LAMB = 0.05
-DESCENT_SPEED_FAST = 0.020   # single-arm
-DESCENT_SPEED_DUAL = 0.008   # dual-arm: slower to avoid bounce
-DESCENT_SLOW = 0.003          # final approach for dual-arm
-DUAL_SLOW_THRESH = 0.015      # slow descent within 1.5cm of plate for dual
-COUPLE_GAIN = 15.0; TAU_MAX = 15.0
+DESCENT_SPEED = 0.012          # unified: same approach speed for single/dual
+DESCENT_SLOW = 0.003           # final approach for all configs
+SLOW_THRESH = 0.015            # slow descent within 1.5cm of plate
+COUPLE_GAIN = 15.0; TAU_MAX = 15.0; NUT_GAIN = 5.0  # 3-axis despin
+# Admittance control (switched near plate to avoid velocity-servo bounce)
+K_ADM = 150.0; D_ADM = 25.0; F_BIAS = 8.0; ADM_THRESH = 0.03
 # Reaction wheel
 RW_KP = 50.0; RW_KD = 20.0; RW_MAX = 10.0  # Nm, max RW torque
 HZ = 500; SIM_S = 25.0
@@ -167,15 +168,20 @@ class ExperimentRunner:
             'nutation_deg': self.nutation_deg,
             'phase0': self.phase0,
             'latched': False,
-            't_latch': None,
+            't_latch3': None, 't_latch4': None,
             'phase_latch': None,
-            'wz_target_final': None,
+            't_settle': None, 't_detumble': None,
+            'wx_target_final': None, 'wy_target_final': None, 'wz_target_final': None,
+            'w_norm_target_final': None,
             'wz_base_final': None,
-            't_settle': None,
             'dtheta_base_max_deg': 0.0,
             'phi_nut_max_deg': 0.0,
             'drift_target_cm': 0.0,
             'tau_peak_Nm': 0.0,
+            'contact_force_peak_N': 0.0, 'contact_force_mean_N': 0.0,
+            'H_target_z_pre': None, 'H_target_z_post': None,
+            'H_base_z_pre': None, 'H_base_z_post': None,
+            'H_total_z_pre': None, 'H_total_z_post': None,
             'success': False,
             'n_steps': 0,
         }
@@ -221,8 +227,14 @@ class ExperimentRunner:
         self.qref3 = np.array([d.qpos[j['qadr']] for j in self.a3])
         self.qref4 = np.array([d.qpos[j['qadr']] for j in self.a4])
         if self.nutation_deg > 0.1:
-            d.qvel[self.td + 3:self.td + 6] = omega_for_nutation(
-                self.nutation_deg, self.omega0)
+            it = m.body_inertia[self.target_id]
+            if abs(it[0] - it[1]) < 1.0:  # axisymmetric
+                d.qvel[self.td + 3:self.td + 6] = omega_for_nutation(
+                    self.nutation_deg, self.omega0, Is=it[2], It=it[0])
+            else:  # triaxial: simple tilt, nutation evolves naturally
+                th = np.radians(self.nutation_deg)
+                d.qvel[self.td + 3:self.td + 6] = np.array([
+                    self.omega0 * np.sin(th), 0.0, self.omega0 * np.cos(th)])
         else:
             d.qvel[self.td + 3:self.td + 6] = G.SPIN_AXIS * self.omega0
 
@@ -234,6 +246,7 @@ class ExperimentRunner:
         dfrac3 = dfrac4 = 0.
         latched3 = False; latched4 = False
         t_settle_recorded = False
+        H_recorded = False  # latch-time H snapshot
 
         for k in range(steps):
             t = k / HZ
@@ -279,31 +292,35 @@ class ExperimentRunner:
 
                 if state == S_APPROACH and both:
                     ga = abs(gap_board)
-                    if self.config == 'dual' and ga < DUAL_SLOW_THRESH:
-                        spd = DESCENT_SLOW
-                    elif self.config == 'dual':
-                        spd = DESCENT_SPEED_DUAL
-                    else:
-                        spd = DESCENT_SPEED_FAST
+                    spd = DESCENT_SLOW if ga < SLOW_THRESH else DESCENT_SPEED
                     dfrac = min(1.0, dfrac + (1.0 / HZ) * spd / descent_range)
                 target_gap = STANDOFF - dfrac * descent_range
 
                 is_latched = (nm == 'arm3' and latched3) or (nm == 'arm4' and latched4)
                 if not is_latched:
-                    # World-frame position servo: approach along actual plate normal
-                    setpoint_world = dk_world + target_gap * n_world
-                    err_world = setpoint_world - ee_world
-                    v_des_world = KP * err_world + KD * (-ev_w)
-                    v_des_world += np.cross(om, ee_world - tc)  # co-fly: track the moving dock
-                    JJt = J @ J.T + DLS_LAMB ** 2 * np.eye(3)
-                    Jp = J.T @ np.linalg.inv(JJt)
-                    qt = Jp @ v_des_world
-                    if state == S_IDLE:
-                        qn = np.zeros(6); qnow = np.array([d.qpos[j['qadr']] for j in arm])
-                        qn[0] = K_NULL * (qref[0] - qnow[0])
-                        qn[1] = K_NULL * (qref[1] - qnow[1])
-                        qt = qt + (np.eye(6) - Jp @ J) @ qn
-                    d.ctrl[ac] = np.clip(qt, -2, 2)
+                    ga = abs(gap_board)
+                    if ga < ADM_THRESH:
+                        # ADMITTANCE near plate: F = K*err + D*(-vel) + bias → tau = J^T @ F
+                        # Gentle constant-force approach — no velocity-servo bounce
+                        setpoint_world = dk_world + target_gap * n_world
+                        err_world = setpoint_world - ee_world
+                        F_adm = K_ADM * err_world + D_ADM * (-ev_w) + np.array([0., 0., -F_BIAS])
+                        d.ctrl[ac] = np.clip(J.T @ F_adm, -3.0, 3.0)
+                    else:
+                        # Velocity servo: approach from distance
+                        setpoint_world = dk_world + target_gap * n_world
+                        err_world = setpoint_world - ee_world
+                        v_des_world = KP * err_world + KD * (-ev_w)
+                        v_des_world += np.cross(om, ee_world - tc)
+                        JJt = J @ J.T + DLS_LAMB ** 2 * np.eye(3)
+                        Jp = J.T @ np.linalg.inv(JJt)
+                        qt = Jp @ v_des_world
+                        if state == S_IDLE:
+                            qn = np.zeros(6); qnow = np.array([d.qpos[j['qadr']] for j in arm])
+                            qn[0] = K_NULL * (qref[0] - qnow[0])
+                            qn[1] = K_NULL * (qref[1] - qnow[1])
+                            qt = qt + (np.eye(6) - Jp @ J) @ qn
+                        d.ctrl[ac] = np.clip(qt, -2, 2)
                 else:
                     d.ctrl[ac] = 0.0
 
@@ -324,14 +341,22 @@ class ExperimentRunner:
             else:
                 gb4 = -999
 
+            # Snapshot H just before first latch
+            if not H_recorded and (latched3 or latched4):
+                mujoco.mj_subtreeVel(m, d)
+                self.metrics['H_target_z_pre'] = float(d.subtree_angmom[self.target_id][2])
+                self.metrics['H_base_z_pre'] = float(d.subtree_angmom[mujoco.mj_name2id(m, 1, 'chasersat')][2])
+                self.metrics['H_total_z_pre'] = float(d.subtree_angmom[0][2])
+                H_recorded = True
+
             # Arm3 latch (single or first in dual)
             if not latched3 and gb3 >= LATCH_FREEZE_THRESH and s3 == S_APPROACH:
                 BC.capture_weld_relpose(m, d, self.e3, "tip_frame2", "targetsat")
                 d.eq_active[self.e3] = 1
                 latched3 = True; s3 = S_LATCHED
+                self.metrics['t_latch3'] = float(t)
                 if not self.metrics['latched']:
                     self.metrics['latched'] = True
-                    self.metrics['t_latch'] = float(t)
                     self.metrics['phase_latch'] = float(np.degrees(
                         2 * np.arctan2(d.qpos[self.tq + 6], d.qpos[self.tq + 3])) % 360)
 
@@ -340,29 +365,50 @@ class ExperimentRunner:
                 BC.capture_weld_relpose(m, d, self.e4, "tip_frame3", "targetsat")
                 d.eq_active[self.e4] = 1
                 latched4 = True; s4 = S_LATCHED
+                self.metrics['t_latch4'] = float(t)
 
-            # ── Force couple: use whichever arms are latched ──
+            # ── Adaptive zero-net-force couple allocation ──
             if latched3 or latched4:
-                wz_tgt = om[2]
-                tau_z = np.clip(-COUPLE_GAIN * wz_tgt, -TAU_MAX, +TAU_MAX)
-                min_rn = 0.02
                 n_latched = (1 if latched3 else 0) + (1 if latched4 else 0)
-                if latched3:
-                    J, ee = BC.arm_ee_gjm(m, d, G.EE_BODIES['arm3'], self.ds3, self.bd6)
-                    rv = ee - tc; rv[2] = 0.
+                min_rn = 0.02; F_max = 50.0  # max single-arm contact force
+                # Desired torque: oppose ω on all 3 axes, priority z > x,y
+                tau_d = -COUPLE_GAIN * om  # [τx, τy, τz]
+                tau_d = np.clip(tau_d, -TAU_MAX, +TAU_MAX)
+                tau_d[2] = np.clip(tau_d[2], -TAU_MAX, +TAU_MAX)  # z gets full authority
+                tau_d[0] = np.clip(tau_d[0], -TAU_MAX*0.4, +TAU_MAX*0.4)  # x,y limited
+                tau_d[1] = np.clip(tau_d[1], -TAU_MAX*0.4, +TAU_MAX*0.4)
+
+                def apply_adaptive(which, ds, tip):
+                    J, ee = BC.arm_ee_gjm(m, d, G.EE_BODIES[which], ds, self.bd6)
+                    rv = ee - tc  # world-frame vector from target COM to contact
                     rn = max(np.linalg.norm(rv), min_rn)
-                    that = np.cross(np.array([0, 0, 1.]), rv / rn)
-                    Ft = tau_z / (n_latched * rn)
-                    Fc = -Ft * that
-                    d.qfrc_applied[self.ds3] += J.T @ Fc
-                if latched4:
-                    J, ee = BC.arm_ee_gjm(m, d, G.EE_BODIES['arm4'], self.ds4, self.bd6)
-                    rv = ee - tc; rv[2] = 0.
-                    rn = max(np.linalg.norm(rv), min_rn)
-                    that = np.cross(np.array([0, 0, 1.]), rv / rn)
-                    Ft = tau_z / (n_latched * rn)
-                    Fc = -Ft * that
-                    d.qfrc_applied[self.ds4] += J.T @ Fc
+                    that_t = np.cross(np.array([0, 0, 1.]), rv / rn)  # tangential dir
+
+                    if n_latched == 2:
+                        # TWO arms: use d = r1 - r2 for pure-couple computation
+                        # This requires reading the other arm's contact point.
+                        # Simplified: use self.d_actual for the lever arm
+                        d_vec = rv; d_vec[2] = 0.  # xy projection
+                        d_norm_sq = max(np.dot(d_vec, d_vec), min_rn**2)
+                        # Zero-net-force couple: F1 = (τz/d²)(ez×d), F2 = -F1
+                        Fc_z = (tau_d[2] / (n_latched * d_norm_sq)) * np.cross([0, 0, 1.], d_vec)
+                        # Small x/y correction via differential normal (for nutation)
+                        sign = +1 if which == 'arm4' else -1
+                        d_eff = max(self.d_actual, 0.05)
+                        Fc_x = np.array([0., 0., sign * tau_d[0] / (2.0 * d_eff)])
+                        Fc_y = np.array([sign * tau_d[1] / (2.0 * d_eff), 0., 0.])
+                        Fc = Fc_z + Fc_x + Fc_y
+                    else:
+                        # ONE arm: scale down, accept net force
+                        Fc = (tau_d[2] / (n_latched * rn)) * (-np.sign(rv[1]) * that_t)
+
+                    # Constraint check
+                    f_mag = np.linalg.norm(Fc)
+                    if f_mag > F_max: Fc *= F_max / f_mag
+                    d.qfrc_applied[ds] += J.T @ Fc
+
+                if latched3: apply_adaptive('arm3', self.ds3, self.tip3)
+                if latched4: apply_adaptive('arm4', self.ds4, self.tip4)
 
             # ── Reaction wheel (base stabilization) ──
             if self.use_rw:
@@ -379,10 +425,22 @@ class ExperimentRunner:
             wz_tgt = d.qvel[self.td + 5]
             wz_base = d.qvel[self.bd + 5]
 
-            # Settle time
+            # Settle time & detumble time
             if not t_settle_recorded and (latched3 or latched4) and abs(wz_tgt) < 0.01:
                 self.metrics['t_settle'] = float(t)
+                self.metrics['t_detumble'] = float(t) - (self.metrics['t_latch3'] or 0)
                 t_settle_recorded = True
+
+            # Contact force tracking
+            F_contact = cf(m, d, 'pad2', 'plate_top')
+            if self.config == 'dual': F_contact += cf(m, d, 'pad3', 'plate_top')
+            if F_contact > self.metrics['contact_force_peak_N']:
+                self.metrics['contact_force_peak_N'] = float(F_contact)
+            if latched3 or latched4:
+                n_contact_steps = k - int((self.metrics['t_latch3'] or 0) * HZ) + 1
+                if n_contact_steps > 0:
+                    old_mean = self.metrics['contact_force_mean_N']
+                    self.metrics['contact_force_mean_N'] = old_mean + (F_contact - old_mean) / n_contact_steps
 
             # Base attitude drift
             q_now = d.qpos[self.bd + 3:self.bd + 7].copy()
@@ -410,13 +468,22 @@ class ExperimentRunner:
             self.metrics['n_steps'] = k
 
         # ── Final metrics ──
-        self.metrics['wz_target_final'] = float(d.qvel[self.td + 5])
+        mujoco.mj_subtreeVel(m, d)
+        self.metrics['H_target_z_post'] = float(d.subtree_angmom[self.target_id][2])
+        self.metrics['H_base_z_post'] = float(d.subtree_angmom[mujoco.mj_name2id(m, 1, 'chasersat')][2])
+        self.metrics['H_total_z_post'] = float(d.subtree_angmom[0][2])
+
+        w_tgt_final = d.qvel[self.td + 3:self.td + 6].copy()
+        self.metrics['wx_target_final'] = float(w_tgt_final[0])
+        self.metrics['wy_target_final'] = float(w_tgt_final[1])
+        self.metrics['wz_target_final'] = float(w_tgt_final[2])
+        self.metrics['w_norm_target_final'] = float(np.linalg.norm(w_tgt_final))
         self.metrics['wz_base_final'] = float(d.qvel[self.bd + 5])
         drift = np.linalg.norm(d.xpos[self.target_id] - self.p0_target)
         self.metrics['drift_target_cm'] = float(drift * 100)  # cm
         both_latched = latched3 and (latched4 if self.config == 'dual' else True)
         self.metrics['success'] = (both_latched and
-                                   abs(self.metrics['wz_target_final']) < 0.01)
+                                   self.metrics['w_norm_target_final'] < 0.01)
 
         return self.metrics
 
@@ -450,8 +517,14 @@ class ExperimentRunner:
         self.qref3 = np.array([d.qpos[j['qadr']] for j in self.a3])
         self.qref4 = np.array([d.qpos[j['qadr']] for j in self.a4])
         if self.nutation_deg > 0.1:
-            d.qvel[self.td + 3:self.td + 6] = omega_for_nutation(
-                self.nutation_deg, self.omega0)
+            it = m.body_inertia[self.target_id]
+            if abs(it[0] - it[1]) < 1.0:  # axisymmetric
+                d.qvel[self.td + 3:self.td + 6] = omega_for_nutation(
+                    self.nutation_deg, self.omega0, Is=it[2], It=it[0])
+            else:  # triaxial: simple tilt, nutation evolves naturally
+                th = np.radians(self.nutation_deg)
+                d.qvel[self.td + 3:self.td + 6] = np.array([
+                    self.omega0 * np.sin(th), 0.0, self.omega0 * np.cos(th)])
         else:
             d.qvel[self.td + 3:self.td + 6] = G.SPIN_AXIS * self.omega0
 
@@ -498,12 +571,7 @@ class ExperimentRunner:
 
                 if state == S_APPROACH and both:
                     ga = abs(gap_board)
-                    if self.config == 'dual' and ga < DUAL_SLOW_THRESH:
-                        spd = DESCENT_SLOW
-                    elif self.config == 'dual':
-                        spd = DESCENT_SPEED_DUAL
-                    else:
-                        spd = DESCENT_SPEED_FAST
+                    spd = DESCENT_SLOW if ga < SLOW_THRESH else DESCENT_SPEED
                     dfrac = min(1.0, dfrac + (1.0 / HZ) * spd / descent_range)
                 target_gap = STANDOFF - dfrac * descent_range
 
@@ -587,21 +655,25 @@ def run_batch(experiment='exp1', n_phases=1):
             metrics = runner.run()
 
             # Print key metrics
-            print(f"  latched={metrics['latched']} t_latch={metrics['t_latch']}")
-            print(f"  wz_tgt_final={metrics['wz_target_final']:+.4f}  wz_base_final={metrics['wz_base_final']:+.4f}")
+            print(f"  latched={metrics['latched']} t_latch3={metrics['t_latch3']} t_latch4={metrics['t_latch4']} t_detumble={metrics['t_detumble']}")
+            print(f"  wx={metrics['wx_target_final']:+.4f} wy={metrics['wy_target_final']:+.4f} wz={metrics['wz_target_final']:+.4f} |w|={metrics['w_norm_target_final']:.4f}")
             print(f"  t_settle={metrics['t_settle']}  success={metrics['success']}")
-            print(f"  dtheta_base={metrics['dtheta_base_max_deg']:.1f}°  phi_nut={metrics['phi_nut_max_deg']:.1f}°")
-            print(f"  drift={metrics['drift_target_cm']:.1f}cm  tau_peak={metrics['tau_peak_Nm']:.1f}Nm")
+            print(f"  dtheta_base={metrics['dtheta_base_max_deg']:.1f}°  drift={metrics['drift_target_cm']:.1f}cm")
+            print(f"  H_target: {metrics['H_target_z_pre']:.1f}→{metrics['H_target_z_post']:.1f} Nms  H_base: {metrics['H_base_z_pre']:.1f}→{metrics['H_base_z_post']:.1f}")
+            print(f"  H_total pre→post: {metrics['H_total_z_pre']:.1f}→{metrics['H_total_z_post']:.1f}")
 
             all_results.append(metrics)
 
     # Save CSV
     csv_path = f'experiment_{experiment}.csv'
     keys = ['config', 'd_nominal', 'd_actual', 'omega0', 'nutation_deg', 'phase0',
-            'latched', 't_latch', 'phase_latch',
-            'wz_target_final', 'wz_base_final', 't_settle',
+            'latched', 't_latch3', 't_latch4', 'phase_latch', 't_settle', 't_detumble',
+            'wx_target_final', 'wy_target_final', 'wz_target_final', 'w_norm_target_final',
+            'wz_base_final',
             'dtheta_base_max_deg', 'phi_nut_max_deg', 'drift_target_cm',
-            'tau_peak_Nm', 'success']
+            'tau_peak_Nm', 'contact_force_peak_N', 'contact_force_mean_N',
+            'H_target_z_pre', 'H_target_z_post', 'H_base_z_pre', 'H_base_z_post',
+            'H_total_z_pre', 'H_total_z_post', 'success']
     with open(csv_path, 'w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=keys, extrasaction='ignore')
         writer.writeheader()

@@ -72,10 +72,10 @@
         </body>
 
         <!-- Target satellite: SOLID, within top-arm reach, spins about world z -->
-        <body name="targetsat" pos="0.95 0 4.0">
+        <body name="targetsat" pos="0.95 0 3.92">
             <freejoint name="targetsat:joint" />
             <!-- Axisymmetric: z is spin axis (Is=15), x,y transverse (It=30) → enables nutation -->
-            <inertial pos="0 0 0" mass="400" diaginertia="30 30 15" />
+            <inertial pos="0 0 0" mass="400" diaginertia="30 22 15" />
             <geom name="targetsat_body" mass="0" pos="0 0 0" size="0.3 0.3 0.3" type="box" rgba="0.8 0.2 0.2 1" contype="1" conaffinity="1" />
             <site name="targetsat_site" pos="0 0 0" size="0.01 0.01 0.01" type="box" />
             <!-- TOP-FACE docking (0.6 m cube = real target). Target at z=4.0 (level with chaser),

@@ -25,7 +25,7 @@ descent_range = STANDOFF - GAP_CONTACT  # 0.12
 KP = 12.0; KD = 1.0; K_NULL = 1.0; DLS_LAMB = 0.05
 DESCENT_SPEED = 0.012; DESCENT_SLOW = 0.003; SLOW_THRESH = 0.015
 K_ADM = 150.0; D_ADM = 25.0; F_BIAS = 8.0; ADM_THRESH = 0.03
-COUPLE_GAIN = 15.0; TAU_MAX = 15.0; NUT_GAIN = 5.0
+COUPLE_GAIN = 15.0; TAU_MAX = 15.0  # 3-axis despin couple
 # Reaction wheel
 RW_KP = 50.0; RW_KD = 20.0; RW_MAX = 10.0  # Nm, max RW torque
 HZ = 500; SIM_S = 25.0
@@ -141,6 +141,9 @@ class ExperimentRunner:
         self.tip3 = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, 'tip_frame2')
         self.tip4 = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, 'tip_frame3')
         self.target_id = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, 'targetsat')
+        # Target body-frame inertia for |H| tracking (MuJoCo 2.1: diagonal only)
+        ib = m.body_inertia[self.target_id]  # (Ixx, Iyy, Izz)
+        self.I_body_target = np.diag(ib)
 
         # Latch IDs
         self.e3 = BC.eq_id(m, "latch3")
@@ -168,6 +171,10 @@ class ExperimentRunner:
             't_latch': None,
             'phase_latch': None,
             'wz_target_final': None,
+            'wx_target_initial': None, 'wy_target_initial': None, 'wz_target_initial': None,
+            'wx_target_final': None, 'wy_target_final': None,
+            'H_initial': None, 'H_final': None,
+            'F_contact_peak_N': 0.0, 'F_couple_peak_N': 0.0,
             'wz_base_final': None,
             't_settle': None,
             'dtheta_base_max_deg': 0.0,
@@ -224,6 +231,15 @@ class ExperimentRunner:
         else:
             d.qvel[self.td + 3:self.td + 6] = G.SPIN_AXIS * self.omega0
 
+        # Record initial 3-axis ω and |H|
+        w_init = d.qvel[self.td + 3:self.td + 6].copy()
+        self.metrics['wx_target_initial'] = float(w_init[0])
+        self.metrics['wy_target_initial'] = float(w_init[1])
+        self.metrics['wz_target_initial'] = float(w_init[2])
+        R0 = d.xmat[self.target_id].reshape(3, 3)
+        Iw0 = R0 @ self.I_body_target @ R0.T
+        self.metrics['H_initial'] = float(np.linalg.norm(Iw0 @ w_init))
+
         sub = int(round(1.0 / HZ / m.opt.timestep))
         steps = int(SIM_S * HZ)
 
@@ -242,6 +258,10 @@ class ExperimentRunner:
 
             F3 = cf(m, d, 'pad2', 'plate_top')
             F4 = cf(m, d, 'pad3', 'plate_top') if self.config == 'dual' else 0.0
+            if F3 > self.metrics['F_contact_peak_N']:
+                self.metrics['F_contact_peak_N'] = float(F3)
+            if F4 > self.metrics['F_contact_peak_N']:
+                self.metrics['F_contact_peak_N'] = float(F4)
 
             # both condition: dock must be on arm3's side (+y for d>0)
             if abs(self.d_actual) < 0.01:
@@ -328,7 +348,7 @@ class ExperimentRunner:
             # Arm3 latch (single or first in dual)
             if not latched3 and gb3 >= LATCH_FREEZE_THRESH and s3 == S_APPROACH:
                 BC.capture_weld_relpose(m, d, self.e3, "tip_frame2", "targetsat")
-                d.eq_active[self.e3] = 1
+                m.eq_active[self.e3] = 1
                 latched3 = True; s3 = S_LATCHED
                 if not self.metrics['latched']:
                     self.metrics['latched'] = True
@@ -339,31 +359,38 @@ class ExperimentRunner:
             # Arm4 latch (dual: second arm, sequential)
             if self.config == 'dual' and not latched4 and gb4 >= LATCH_FREEZE_THRESH and s4 == S_APPROACH:
                 BC.capture_weld_relpose(m, d, self.e4, "tip_frame3", "targetsat")
-                d.eq_active[self.e4] = 1
+                m.eq_active[self.e4] = 1
                 latched4 = True; s4 = S_LATCHED
 
-            # ── Force couple: use whichever arms are latched ──
+            # ── 3-axis force couple (minimum-norm pseudoinverse) ──
             if latched3 or latched4:
-                wz_tgt = om[2]
-                tau_z = np.clip(-COUPLE_GAIN * wz_tgt, -TAU_MAX, +TAU_MAX)
-                min_rn = 0.02
-                n_latched = (1 if latched3 else 0) + (1 if latched4 else 0)
+                tau_des = -COUPLE_GAIN * om
+                tau_des = np.clip(tau_des, -TAU_MAX, TAU_MAX)
+                # Collect latched arms
+                arm_info = []
                 if latched3:
-                    J, ee = BC.arm_ee_gjm(m, d, G.EE_BODIES['arm3'], self.ds3, self.bd6)
-                    rv = ee - tc; rv[2] = 0.
-                    rn = max(np.linalg.norm(rv), min_rn)
-                    that = np.cross(np.array([0, 0, 1.]), rv / rn)
-                    Ft = tau_z / (n_latched * rn)
-                    Fc = -Ft * that
-                    d.qfrc_applied[self.ds3] += J.T @ Fc
+                    J3c, ee3c = BC.arm_ee_gjm(m, d, G.EE_BODIES['arm3'], self.ds3, self.bd6)
+                    arm_info.append((J3c, ee3c - tc, self.ds3))
                 if latched4:
-                    J, ee = BC.arm_ee_gjm(m, d, G.EE_BODIES['arm4'], self.ds4, self.bd6)
-                    rv = ee - tc; rv[2] = 0.
-                    rn = max(np.linalg.norm(rv), min_rn)
-                    that = np.cross(np.array([0, 0, 1.]), rv / rn)
-                    Ft = tau_z / (n_latched * rn)
-                    Fc = -Ft * that
-                    d.qfrc_applied[self.ds4] += J.T @ Fc
+                    J4c, ee4c = BC.arm_ee_gjm(m, d, G.EE_BODIES['arm4'], self.ds4, self.bd6)
+                    arm_info.append((J4c, ee4c - tc, self.ds4))
+                n = len(arm_info)
+                # Coupling matrix A: 3 × 3n,  [r]× for each arm
+                A = np.zeros((3, 3 * n))
+                for i, (_, r, _) in enumerate(arm_info):
+                    rx, ry, rz = r
+                    A[:, 3*i:3*(i+1)] = np.array(
+                        [[0, -rz, ry], [rz, 0, -rx], [-ry, rx, 0]])
+                # Minimum-norm force solution: F = Aᵀ(AAᵀ+λI)⁻¹ τ
+                AAT = A @ A.T
+                lam_reg = 1e-6
+                F_all = A.T @ np.linalg.solve(AAT + lam_reg * np.eye(3), tau_des)
+                for i, (Jc, _, ds) in enumerate(arm_info):
+                    Fi = F_all[3*i:3*(i+1)]
+                    fi_norm = float(np.linalg.norm(Fi))
+                    if fi_norm > self.metrics['F_couple_peak_N']:
+                        self.metrics['F_couple_peak_N'] = fi_norm
+                    d.qfrc_applied[ds] += Jc.T @ Fi
 
             # ── Reaction wheel (base stabilization) ──
             if self.use_rw:
@@ -411,7 +438,13 @@ class ExperimentRunner:
             self.metrics['n_steps'] = k
 
         # ── Final metrics ──
-        self.metrics['wz_target_final'] = float(d.qvel[self.td + 5])
+        w_final = d.qvel[self.td + 3:self.td + 6].copy()
+        self.metrics['wx_target_final'] = float(w_final[0])
+        self.metrics['wy_target_final'] = float(w_final[1])
+        self.metrics['wz_target_final'] = float(w_final[2])
+        Rf = d.xmat[self.target_id].reshape(3, 3)
+        Iwf = Rf @ self.I_body_target @ Rf.T
+        self.metrics['H_final'] = float(np.linalg.norm(Iwf @ w_final))
         self.metrics['wz_base_final'] = float(d.qvel[self.bd + 5])
         drift = np.linalg.norm(d.xpos[self.target_id] - self.p0_target)
         self.metrics['drift_target_cm'] = float(drift * 100)  # cm
@@ -531,21 +564,32 @@ class ExperimentRunner:
             gb4 = (np.dot((tc + rw @ self.dk4T) - d.xpos[self.tip4], n_world) - GAP_CONTACT) if self.config == 'dual' else -999
             if not latched3 and gb3 >= 0 and s3 == S_APPROACH:
                 BC.capture_weld_relpose(m, d, self.e3, "tip_frame2", "targetsat")
-                d.eq_active[self.e3] = 1; latched3 = True; s3 = S_LATCHED
+                m.eq_active[self.e3] = 1; latched3 = True; s3 = S_LATCHED
             if self.config == 'dual' and not latched4 and gb4 >= 0 and s4 == S_APPROACH:
                 BC.capture_weld_relpose(m, d, self.e4, "tip_frame3", "targetsat")
-                d.eq_active[self.e4] = 1; latched4 = True; s4 = S_LATCHED
+                m.eq_active[self.e4] = 1; latched4 = True; s4 = S_LATCHED
 
-            # Force couple
+            # 3-axis force couple (minimum-norm pseudoinverse)
             if latched3 or latched4:
-                tau_z = np.clip(-COUPLE_GAIN * om[2], -TAU_MAX, +TAU_MAX)
-                for (ds, l) in [(self.ds3, latched3), (self.ds4, latched4)]:
-                    if not l: continue
-                    J2, ee2 = BC.arm_ee_gjm(m, d, G.EE_BODIES['arm3'] if l is latched3 else G.EE_BODIES['arm4'], ds, self.bd6)
-                    rv = ee2 - tc; rv[2] = 0.; rn = max(np.linalg.norm(rv), 0.02)
-                    that = np.cross(np.array([0, 0, 1.]), rv / rn)
-                    Fc = -tau_z / (2.0 * rn) * that
-                    d.qfrc_applied[ds] += J2.T @ Fc
+                tau_des = -COUPLE_GAIN * om
+                tau_des = np.clip(tau_des, -TAU_MAX, TAU_MAX)
+                arm_info_v = []
+                if latched3:
+                    J3v, ee3v = BC.arm_ee_gjm(m, d, G.EE_BODIES['arm3'], self.ds3, self.bd6)
+                    arm_info_v.append((J3v, ee3v - tc, self.ds3))
+                if latched4:
+                    J4v, ee4v = BC.arm_ee_gjm(m, d, G.EE_BODIES['arm4'], self.ds4, self.bd6)
+                    arm_info_v.append((J4v, ee4v - tc, self.ds4))
+                nv = len(arm_info_v)
+                Av = np.zeros((3, 3 * nv))
+                for i, (_, rv, _) in enumerate(arm_info_v):
+                    rx, ry, rz = rv
+                    Av[:, 3*i:3*(i+1)] = np.array(
+                        [[0, -rz, ry], [rz, 0, -rx], [-ry, rx, 0]])
+                AATv = Av @ Av.T
+                Fv = Av.T @ np.linalg.solve(AATv + 1e-6 * np.eye(3), tau_des)
+                for i, (Jv, _, dsv) in enumerate(arm_info_v):
+                    d.qfrc_applied[dsv] += Jv.T @ Fv[3*i:3*(i+1)]
 
             # Side arms
             for ac in [self.ac0, self.ac1]:
@@ -600,7 +644,11 @@ def run_batch(experiment='exp1', n_phases=1):
     csv_path = f'experiment_{experiment}.csv'
     keys = ['config', 'd_nominal', 'd_actual', 'omega0', 'nutation_deg', 'phase0',
             'latched', 't_latch', 'phase_latch',
-            'wz_target_final', 'wz_base_final', 't_settle',
+            'wx_target_initial', 'wy_target_initial', 'wz_target_initial',
+            'wx_target_final', 'wy_target_final', 'wz_target_final',
+            'H_initial', 'H_final',
+            'F_contact_peak_N', 'F_couple_peak_N',
+            'wz_base_final', 't_settle',
             'dtheta_base_max_deg', 'phi_nut_max_deg', 'drift_target_cm',
             'tau_peak_Nm', 'success']
     with open(csv_path, 'w', newline='') as f:

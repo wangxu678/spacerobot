@@ -23,11 +23,9 @@ descent_range = STANDOFF - GAP_CONTACT  # 0.12
 
 # ── control params ──
 KP = 12.0; KD = 1.0; K_NULL = 1.0; DLS_LAMB = 0.05
-DESCENT_SPEED_FAST = 0.020   # single-arm
-DESCENT_SPEED_DUAL = 0.008   # dual-arm: slower to avoid bounce
-DESCENT_SLOW = 0.003          # final approach for dual-arm
-DUAL_SLOW_THRESH = 0.015      # slow descent within 1.5cm of plate for dual
-COUPLE_GAIN = 15.0; TAU_MAX = 15.0
+DESCENT_SPEED = 0.012; DESCENT_SLOW = 0.003; SLOW_THRESH = 0.015
+K_ADM = 150.0; D_ADM = 25.0; F_BIAS = 8.0; ADM_THRESH = 0.03
+COUPLE_GAIN = 15.0; TAU_MAX = 15.0; NUT_GAIN = 5.0
 # Reaction wheel
 RW_KP = 50.0; RW_KD = 20.0; RW_MAX = 10.0  # Nm, max RW torque
 HZ = 500; SIM_S = 25.0
@@ -279,31 +277,34 @@ class ExperimentRunner:
 
                 if state == S_APPROACH and both:
                     ga = abs(gap_board)
-                    if self.config == 'dual' and ga < DUAL_SLOW_THRESH:
-                        spd = DESCENT_SLOW
-                    elif self.config == 'dual':
-                        spd = DESCENT_SPEED_DUAL
-                    else:
-                        spd = DESCENT_SPEED_FAST
+                    spd = DESCENT_SLOW if ga < SLOW_THRESH else DESCENT_SPEED
                     dfrac = min(1.0, dfrac + (1.0 / HZ) * spd / descent_range)
                 target_gap = STANDOFF - dfrac * descent_range
 
                 is_latched = (nm == 'arm3' and latched3) or (nm == 'arm4' and latched4)
                 if not is_latched:
-                    # World-frame position servo: approach along actual plate normal
-                    setpoint_world = dk_world + target_gap * n_world
-                    err_world = setpoint_world - ee_world
-                    v_des_world = KP * err_world + KD * (-ev_w)
-                    v_des_world += np.cross(om, ee_world - tc)  # co-fly: track the moving dock
-                    JJt = J @ J.T + DLS_LAMB ** 2 * np.eye(3)
-                    Jp = J.T @ np.linalg.inv(JJt)
-                    qt = Jp @ v_des_world
-                    if state == S_IDLE:
-                        qn = np.zeros(6); qnow = np.array([d.qpos[j['qadr']] for j in arm])
-                        qn[0] = K_NULL * (qref[0] - qnow[0])
-                        qn[1] = K_NULL * (qref[1] - qnow[1])
-                        qt = qt + (np.eye(6) - Jp @ J) @ qn
-                    d.ctrl[ac] = np.clip(qt, -2, 2)
+                    ga = abs(gap_board)
+                    if ga < ADM_THRESH:
+                        # Admittance near plate: gentle force, no bounce
+                        setpoint_world = dk_world + target_gap * n_world
+                        err_world = setpoint_world - ee_world
+                        F_adm = K_ADM * err_world + D_ADM * (-ev_w) + np.array([0., 0., -F_BIAS])
+                        d.ctrl[ac] = np.clip(J.T @ F_adm, -3.0, 3.0)
+                    else:
+                        # Velocity servo: approach from distance
+                        setpoint_world = dk_world + target_gap * n_world
+                        err_world = setpoint_world - ee_world
+                        v_des_world = KP * err_world + KD * (-ev_w)
+                        v_des_world += np.cross(om, ee_world - tc)
+                        JJt = J @ J.T + DLS_LAMB ** 2 * np.eye(3)
+                        Jp = J.T @ np.linalg.inv(JJt)
+                        qt = Jp @ v_des_world
+                        if state == S_IDLE:
+                            qn = np.zeros(6); qnow = np.array([d.qpos[j['qadr']] for j in arm])
+                            qn[0] = K_NULL * (qref[0] - qnow[0])
+                            qn[1] = K_NULL * (qref[1] - qnow[1])
+                            qt = qt + (np.eye(6) - Jp @ J) @ qn
+                        d.ctrl[ac] = np.clip(qt, -2, 2)
                 else:
                     d.ctrl[ac] = 0.0
 

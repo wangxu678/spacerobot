@@ -46,6 +46,8 @@ F_BRAKE = 25.0        # 制动法向力
 F_LOCK = 70.0         # 刚化法向力
 K_LAT = 600.0         # 横向刚度 N/m
 OMEGA0 = 0.15
+SPIN = [2]            # 初始自旋轴：0=x 1=y 2=z；由 --spin-axis 切换（构型能力对照用）
+CONDIM = [4]          # 接触维数：4=含绕法向"钻孔"摩擦，3=纯三维摩擦锥
 DUR = 8.0
 OLD_READY = [False]      # 由 main 里的 --old-ready 切换，复现旧基线
 
@@ -55,7 +57,8 @@ class Run:
         self.arm_collide = arm_collide
         self.probe_len = probe_len
         self.model, self.data, self.info = cb.build(flag=True, arm_collide=arm_collide,
-                                                    probe_len=probe_len)
+                                                    probe_len=probe_len,
+                                                    condim=CONDIM[0])
         rf.clean_visuals(self.model)
         cb.reset_state(self.model, self.data)
         self.tgt = self.info["tgt_body"]
@@ -64,7 +67,7 @@ class Run:
         self.pad_id_set = set(self.pads.values())
         # 影子模型：同场景但臂身可碰目标、目标 margin 6 cm，专门用来量"看不见的穿透"
         self.sm, self.sd, sinfo = cb.build(flag=False, arm_collide=True, tgt_margin=0.06,
-                                           probe_len=probe_len)
+                                           probe_len=probe_len, condim=CONDIM[0])
         self.stg = sinfo["tgt_geom"]
         self.spad_set = set(sinfo["pad_ids"].values())
         self.poses = self._ready_poses()
@@ -157,7 +160,7 @@ class Run:
         cb.reset_state(self.model, self.data)
         for arm, q in self.poses.items():
             self.data.qpos[7 + 6 * arm:13 + 6 * arm] = q
-        self.data.qvel[35] = omega
+        self.data.qvel[33 + SPIN[0]] = omega
         mujoco.mj_forward(self.model, self.data)
         self.mode = "APPROACH"
         self.gap_cmd = GAP0
@@ -172,7 +175,12 @@ class Run:
     # ---------------- 状态量 ----------------
     def _theta(self):
         R = self.data.xmat[self.tgt].reshape(3, 3)
-        return float(np.arctan2(R[1, 0], R[0, 0]))
+        a = SPIN[0]
+        if a == 2:
+            return float(np.arctan2(R[1, 0], R[0, 0]))
+        if a == 1:
+            return float(np.arctan2(R[0, 2], R[2, 2]))
+        return float(np.arctan2(R[2, 1], R[1, 1]))
 
     def _forces(self):
         f = {0: 0.0, 1: 0.0}
@@ -205,7 +213,7 @@ class Run:
     def control(self):
         d, m = self.data, self.model
         w = np.array(d.qvel[33:36], copy=True)
-        wmag = abs(float(w[2]))
+        wmag = abs(float(w[SPIN[0]]))
         fn_now, hit = self._forces()
 
         for a in (0, 1):
@@ -283,8 +291,9 @@ class Run:
                                          "LOCK": "刚化夹持"}[self.mode]),
                      fill=(255, 255, 255), font=FB)
             dd.text((10, 31),
-                    "目标 ωz %.3f rad/s   本体 ωz %+.3f   已转 %.1f°   法向力 +y %.0f / -y %.0f N   脱开 %d 次"
-                    % (self.data.qvel[35], self.data.qvel[5],
+                    "目标 ω%c %.3f rad/s   本体 ω%c %+.3f   已转 %.1f°   法向力 +y %.0f / -y %.0f N   脱开 %d 次"
+                    % ("xyz"[SPIN[0]], self.data.qvel[33 + SPIN[0]],
+                       "xyz"[SPIN[0]], self.data.qvel[3 + SPIN[0]],
                        np.degrees(self._theta() - self.theta0), f[0], f[1], self.nsep),
                     fill=(80, 255, 200), font=F)
             frames.append(im)
@@ -313,6 +322,7 @@ def body_angmom(m, d, ids):
 
 
 def main():
+    global X_OFF
     headless = "--headless" in sys.argv
     arm_collide = "--collide" in sys.argv
     OLD_READY[0] = "--old-ready" in sys.argv
@@ -320,6 +330,12 @@ def main():
     for i, a in enumerate(sys.argv):
         if a == "--probe" and i + 1 < len(sys.argv):
             probe_len = float(sys.argv[i + 1])
+        if a == "--spin-axis" and i + 1 < len(sys.argv):
+            SPIN[0] = "xyz".index(sys.argv[i + 1])
+        if a == "--xoff" and i + 1 < len(sys.argv):
+            X_OFF = float(sys.argv[i + 1])
+        if a == "--condim" and i + 1 < len(sys.argv):
+            CONDIM[0] = int(sys.argv[i + 1])
     r = Run(arm_collide=arm_collide, probe_len=probe_len)
     print("探针长度 %.3f m   臂身 vs 目标碰撞 %s"
           % (probe_len, "打开" if arm_collide else "关闭"))
@@ -343,14 +359,14 @@ def main():
                 L = body_angmom(r.model, r.data, [tgt_id])
                 Lb = body_angmom(r.model, r.data, [base_id])
                 La = body_angmom(r.model, r.data, others)
-                tr.append((r.data.time, r.data.qvel[35], r.data.qvel[5],
+                tr.append((r.data.time, r.data.qvel[33 + SPIN[0]], r.data.qvel[3 + SPIN[0]],
                            np.degrees(r._theta() - r.theta0),
                            f[0], f[1], r.mode, r.gap_cmd,
-                           L[2], Lb[2], La[2], (L + Lb + La)[2],
+                           L[SPIN[0]], Lb[SPIN[0]], La[SPIN[0]], (L + Lb + La)[SPIN[0]],
                            (r.data.xpos[tgt_id][1] - 0.0) * 1000,
                            min(r._link_clearance(0), r._link_clearance(1))))
         print("%6s %8s %8s %8s %6s %6s  %-9s | %7s %7s %7s %7s | %8s %8s" %
-              ("t", "ωz目标", "ωz本体", "已转°", "F+y", "F-y", "阶段",
+              ("t", "ω%c目标" % "xyz"[SPIN[0]], "ω%c本体" % "xyz"[SPIN[0]], "已转°", "F+y", "F-y", "阶段",
                "L目标", "L本体", "L臂", "L合计", "目标Δy mm", "link净空mm"))
         for t, wz, wb, th, f0, f1, mode, g, l0, lb, la, lt, dy, cl in tr:
             print("%6.2f %8.4f %8.4f %8.1f %6.1f %6.1f  %-9s | %7.3f %7.3f %7.3f %7.3f | %8.1f %8.1f"
@@ -372,7 +388,10 @@ def main():
     rr = mujoco.Renderer(r.model, 540, 720)
     frames, snaps = r.run(dur=DUR, renderer=rr, cam=cam)
     rr.close()
-    gif = os.path.join(OUT, "一次完整运行.gif")
+    tag = "一次完整运行"
+    if "--out" in sys.argv:
+        tag = sys.argv[sys.argv.index("--out") + 1]
+    gif = os.path.join(OUT, tag + ".gif")
     frames[0].save(gif, save_all=True, append_images=frames[1:],
                    duration=45, loop=0, optimize=True)
     w, h = frames[0].size
@@ -380,7 +399,7 @@ def main():
     sheet = Image.new("RGB", (2 * w // 2, 3 * h // 2), (0, 0, 0))
     for i, t in enumerate(th):
         sheet.paste(t, ((i // 3) * (w // 2), (i % 3) * (h // 2)))
-    sheet.save(os.path.join(OUT, "一次完整运行_sheet.png"))
+    sheet.save(os.path.join(OUT, tag + "_sheet.png"))
     print("saved", gif, len(frames), "frames  脱开", r.nsep)
 
 

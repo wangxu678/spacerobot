@@ -80,6 +80,9 @@ def build(solref=(0.02, 1.0), solimp=(0.9, 0.95, 0.001, 0.5, 2.0),
     g.conaffinity = 3 if arm_collide else 2
     g.margin = tgt_margin
     g.friction = [friction[0], 0.005, 0.0001]
+    # 接触维度由两个 geom 的 condim 取最大值决定（实测：目标默认 4 会把 pad 的 3 吞掉），
+    # 所以必须两边一起设，--condim 3 才真的等于"没有绕法向的钻孔摩擦"。
+    g.condim = condim
 
     # 四个末端球垫片（probe_len>0 时沿工具轴外移）
     for a, (tip, padname) in enumerate(PADS.items()):
@@ -89,7 +92,18 @@ def build(solref=(0.02, 1.0), solimp=(0.9, 0.95, 0.001, 0.5, 2.0),
         pg.type = mujoco.mjtGeom.mjGEOM_SPHERE
         pg.size = [pad_r, 0.0, 0.0]
         if _axes is not None and probe_len > 0:
-            pg.pos = list(probe_len * np.asarray(_axes[a]))
+            ax = np.asarray(_axes[a])
+            pg.pos = list(probe_len * ax)
+            # 视觉用的探针杆（无质量、不参与碰撞），否则垫片球看起来是悬空的
+            shaft = body.add_geom()
+            shaft.name = "probe_shaft_" + padname
+            shaft.type = mujoco.mjtGeom.mjGEOM_CAPSULE
+            shaft.fromto = [0.0, 0.0, 0.0] + list(probe_len * ax)
+            shaft.size = [0.018, 0.0, 0.0]
+            shaft.contype = 0
+            shaft.conaffinity = 0
+            shaft.density = 0.0
+            shaft.rgba = [0.85, 0.85, 0.9, 1.0]
         pg.contype = 4
         pg.conaffinity = 6
         pg.condim = condim

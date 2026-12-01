@@ -24,9 +24,28 @@ PADS = {"tip_frame": "pad0", "tip_frame1": "pad1", "tip_frame2": "pad2", "tip_fr
 TIP_NAMES = ["tip_frame", "tip_frame1", "tip_frame2", "tip_frame3"]
 
 
+def probe_axes(model, data, tip_names):
+    """工具轴（腕_3 原点 → tip_frame 原点）在 tip_frame 局部坐标下的单位向量。
+
+    这是"探针"方向：垫片球沿这个方向从 tip_frame 平移出去，所以垫片球心到腕部的
+    距离 = probe_len，臂身就被推离目标表面，解决了 P2-01 的"腕先碰到面"。
+    """
+    out = {}
+    for a, tip in enumerate(tip_names):
+        wr = "wrist_3_link" + ("" if a == 0 else str(a))
+        b_tip = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, tip)
+        b_wr = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, wr)
+        v = np.array(data.xpos[b_tip]) - np.array(data.xpos[b_wr])
+        v /= max(np.linalg.norm(v), 1e-9)
+        R = data.xmat[b_tip].reshape(3, 3)
+        out[a] = R.T @ v
+    return out
+
+
 def build(solref=(0.02, 1.0), solimp=(0.9, 0.95, 0.001, 0.5, 2.0),
           pad_r=0.045, timestep=0.001, friction=(1.0, 0.01, 0.001),
-          condim=4, flag=False, arm_collide=False, tgt_margin=0.0):
+          condim=4, flag=False, arm_collide=False, tgt_margin=0.0,
+          probe_len=0.0, _axes=None):
     """返回 (model, data, 元信息)。用位掩码只让 pad 与目标碰撞。
 
     arm_collide=False（默认，= 之前所有视频/曲线的条件）：
@@ -34,10 +53,21 @@ def build(solref=(0.02, 1.0), solimp=(0.9, 0.95, 0.001, 0.5, 2.0),
         **臂身(1/1)与目标永不碰撞** —— 所以 30.8 mm 的臂身穿入在物理上是不可见的。
     arm_collide=True（P2-01 真接触条件）：
         目标改成 3/3，臂身(1/1)、基座(3/3)、pad(4/6) 全都与目标碰撞。
+    probe_len>0（P1-05 G1）：垫片球从 tip_frame 沿工具轴外移 probe_len 米，
+        相当于装了一根探针。这样臂身到接触点的距离 ≈ probe_len，不会再先贴到面。
 
     flag=True 时在目标卫星顶面某个角上加一根"旗杆"（纯视觉，无质量、不碰撞），
     否则立方体四重对称，旋转在画面上看不出来。
     """
+    if probe_len > 0 and _axes is None:
+        # 两遍编译：先用零偏移模型量出工具轴方向，再把垫片搬过去
+        m0, d0, info0 = build(solref, solimp, pad_r, timestep, friction, condim,
+                              flag, arm_collide, tgt_margin, 0.0, None)
+        reset_state(m0, d0)
+        axes = probe_axes(m0, d0, TIP_NAMES)
+        return build(solref, solimp, pad_r, timestep, friction, condim,
+                     flag, arm_collide, tgt_margin, probe_len, axes)
+
     spec = mujoco.MjSpec.from_file(SCENE)
 
     # 基座：加 bit2，才能与目标碰（防止目标穿进本体）
@@ -51,13 +81,15 @@ def build(solref=(0.02, 1.0), solimp=(0.9, 0.95, 0.001, 0.5, 2.0),
     g.margin = tgt_margin
     g.friction = [friction[0], 0.005, 0.0001]
 
-    # 四个末端球垫片
-    for tip, padname in PADS.items():
+    # 四个末端球垫片（probe_len>0 时沿工具轴外移）
+    for a, (tip, padname) in enumerate(PADS.items()):
         body = spec.body(tip)
         pg = body.add_geom()
         pg.name = padname
         pg.type = mujoco.mjtGeom.mjGEOM_SPHERE
         pg.size = [pad_r, 0.0, 0.0]
+        if _axes is not None and probe_len > 0:
+            pg.pos = list(probe_len * np.asarray(_axes[a]))
         pg.contype = 4
         pg.conaffinity = 6
         pg.condim = condim
@@ -114,19 +146,27 @@ def reset_state(model, data):
     mujoco.mj_forward(model, data)
 
 
-def ik_arm(model, data, arm, p_des, seed, iters=400, lam=0.02):
+def ik_arm(model, data, arm, p_des, seed, iters=400, lam=0.02, use_pad=False):
+    """6 自由度位置 IK。use_pad=True 时把**垫片球心**（而非 tip_frame 原点）送到 p_des，
+    这是装了探针之后唯一正确的做法。"""
     tip = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, TIP_NAMES[arm])
+    pg = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, PADS[TIP_NAMES[arm]])
     qa, dofs = 7 + 6 * arm, list(range(6 + 6 * arm, 12 + 6 * arm))
     q = seed.copy()
+    ep = p_des - data.xpos[tip]
     for _ in range(iters):
         data.qpos[qa:qa + 6] = q
         mujoco.mj_kinematics(model, data)
         mujoco.mj_comPos(model, data)
-        ep = p_des - data.xpos[tip]
+        pt = np.array(data.geom_xpos[pg] if use_pad else data.xpos[tip], copy=True)
+        ep = p_des - pt
         if np.linalg.norm(ep) < 5e-4:
             break
         jp = np.zeros((3, model.nv))
-        mujoco.mj_jacBody(model, data, jp, None, tip)
+        if use_pad:
+            mujoco.mj_jac(model, data, jp, None, pt, tip)
+        else:
+            mujoco.mj_jacBody(model, data, jp, None, tip)
         J = jp[:, dofs]
         dq = J.T @ np.linalg.solve(J @ J.T + lam * np.eye(3), ep)
         n = np.linalg.norm(dq)

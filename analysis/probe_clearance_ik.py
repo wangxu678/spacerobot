@@ -146,13 +146,17 @@ def measure(m, d, links, pad, tgt, base):
     return d_pad, d_link, worst, d_base
 
 
-def pose_ik(m, d, arm, p_des, n_des, seed, iters=400, lam=0.01, w=0.25, use_ori=True):
+def pose_ik(m, d, arm, p_des, n_des, seed, iters=400, lam=0.01, w=0.25, use_ori=True,
+            n_axis=None, d_local=None):
     """use_ori=False 时只约束末端位置。
 
-    为什么可以不管工具轴：末端垫片是**球**，球心到平面的最近连线天然就是接触
-    法向，所以球垫片贴着平面时，腕部姿态不影响法向力的方向。之前"只有 arm3 能
-    法向接触"的结论，是在强行要求工具轴对准面法向这一条**自设约束**下得到的。
+    工具轴的正确取法：**腕_3 原点 → tip_frame 原点** 的几何方向，在 wrist_3 局部
+    坐标下是常向量 d_local（由零位形算出）。原先用 TOOL=(1,1,2,2) 猜"哪个局部轴是
+    工具轴"，猜错了 123–155°，导致 ORI 变体全线 0/72 —— 那不是几何不可行，是约束
+    加错了轴。垫片贴在腕部外侧，所以工具轴应**指向面**，即目标方向 = -外法向。
     """
+    if n_axis is None:
+        n_axis = n_des
     tip = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, TIP[arm])
     wr = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY,
                            "wrist_3_link" + ("" if arm == 0 else str(arm)))
@@ -166,8 +170,8 @@ def pose_ik(m, d, arm, p_des, n_des, seed, iters=400, lam=0.01, w=0.25, use_ori=
         mujoco.mj_kinematics(m, d)
         mujoco.mj_comPos(m, d)
         ep = p_des - d.xpos[tip]
-        ta = d.xmat[wr].reshape(3, 3)[:, TOOL[arm]]
-        ea = np.cross(ta, n_des)
+        ta = d.xmat[wr].reshape(3, 3) @ d_local
+        ea = np.cross(ta, n_axis)
         jp = np.zeros((3, m.nv))
         jr = np.zeros((3, m.nv))
         mujoco.mj_jacBody(m, d, jp, jr, tip)
@@ -185,9 +189,9 @@ def pose_ik(m, d, arm, p_des, n_des, seed, iters=400, lam=0.01, w=0.25, use_ori=
     d.qpos[qadr:qadr + 6] = q
     mujoco.mj_kinematics(m, d)
     mujoco.mj_comPos(m, d)
-    ta = d.xmat[wr].reshape(3, 3)[:, TOOL[arm]]
+    ta = d.xmat[wr].reshape(3, 3) @ d_local
     return q, float(np.linalg.norm(p_des - d.xpos[tip])), float(
-        np.degrees(np.arccos(np.clip(ta @ n_des, -1, 1))))
+        np.degrees(np.arccos(np.clip(ta @ n_axis, -1, 1))))
 
 
 def main():
@@ -195,12 +199,28 @@ def main():
     n_restart = 60 if quick else N_RESTART
     gaps = [0.02] if quick else GAPS
     arms = [3] if quick else list(range(4))
+    ax_tol = AX_TOL
+    if "--ax" in sys.argv:
+        ax_tol = float(sys.argv[sys.argv.index("--ax") + 1])
+    if "--arms" in sys.argv:
+        arms = [int(x) for x in sys.argv[sys.argv.index("--arms") + 1].split(",")]
+    if "--gaps" in sys.argv:
+        gaps = [float(x) for x in sys.argv[sys.argv.index("--gaps") + 1].split(",")]
     m, d = build()
     sets, tgt, base = arm_geom_sets(m)
     tip_id = {a: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, TIP[a]) for a in range(4)}
     tc = np.array(d.qpos[TGT_QPOS:TGT_QPOS + 3], copy=True)
     rng = np.random.RandomState(7)
     rows = []
+
+    # 工具轴：腕_3 原点 → tip_frame 原点的几何方向，在 wrist_3 局部坐标下是常向量
+    D_LOCAL = {}
+    for a in range(4):
+        wr = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY,
+                               "wrist_3_link" + ("" if a == 0 else str(a)))
+        v = np.array(d.xpos[tip_id[a]]) - np.array(d.xpos[wr])
+        D_LOCAL[a] = d.xmat[wr].reshape(3, 3).T @ (v / max(np.linalg.norm(v), 1e-9))
+    print("工具轴局部向量 D_LOCAL:", {a: np.round(D_LOCAL[a], 3) for a in range(4)})
 
     print("=" * 100)
     print("P1-01 位形可行性：垫片法向贴面 AND 臂身不入体   (真值 = 仿真碰撞管线 d.contact.dist)")
@@ -235,58 +255,71 @@ def main():
             for gap in gaps:
                 p_des = tc + n * (HALF + gap + PAD_R)
                 out = {}
-                for use_ori in (True, False):
-                    tag = "ORI" if use_ori else "FREE"
+                for tag, use_ori, flip in (("FREE", False, False),
+                                           ("ORI-", True, True),
+                                           ("ORI+", True, False)):
+                    n_axis = -n if flip else n
                     n_ok = 0
                     recs = []
                     for _ in range(n_restart):
                         q, e_pos, e_ax = pose_ik(m, d, arm, p_des, n,
                                                  rng.uniform(-np.pi, np.pi, 6),
-                                                 use_ori=use_ori)
+                                                 use_ori=use_ori, n_axis=n_axis,
+                                                 d_local=D_LOCAL[arm])
                         if not (np.isfinite(e_pos) and np.isfinite(e_ax)):
                             continue
                         if e_pos > POS_TOL:
                             continue
-                        if use_ori and e_ax > AX_TOL:
+                        if use_ori and e_ax > ax_tol:
                             continue
                         n_ok += 1
                         dpad, dlink, w, dbase = measure(m, d, links, pad, tgt, base)
+                        wr_id = mujoco.mj_name2id(
+                            m, mujoco.mjtObj.mjOBJ_BODY,
+                            "wrist_3_link" + ("" if arm == 0 else str(arm)))
+                        axv = np.array(d.xpos[tip_id[arm]]) - np.array(d.xpos[wr_id])
+                        axv /= max(np.linalg.norm(axv), 1e-9)
+                        ang_geo = float(np.degrees(np.arccos(np.clip(axv @ (-n), -1, 1))))
                         ok = (dpad > -0.002) and (dlink > CLEAR_MIN) and (dbase > CLEAR_MIN)
                         recs.append(dict(q=q.tolist(), e_pos=round(e_pos, 5),
-                                         e_ax=round(e_ax, 2), d_pad=round(dpad, 4),
-                                         d_link=round(dlink, 4), worst_geom=w,
-                                         d_base=round(dbase, 4), feasible=bool(ok)))
+                                         e_ax=round(e_ax, 2), ang_geo=round(ang_geo, 1),
+                                         d_pad=round(dpad, 4), d_link=round(dlink, 4),
+                                         worst_geom=w, d_base=round(dbase, 4),
+                                         feasible=bool(ok)))
                     best = max(recs, key=lambda r: r["d_link"]) if recs else None
                     out[tag] = dict(n_ik_ok=n_ok, n_feasible=sum(1 for r in recs if r["feasible"]),
                                     best=best, all=recs)
-                row = dict(arm=arm, face=fname, gap=gap, ori=out["ORI"], free=out["FREE"])
+                row = dict(arm=arm, face=fname, gap=gap, **out)
                 rows.append(row)
-                print("arm%d %-3s gap=%.2f | ORI %3d/%d 可行%3d 间距%+7.1f | FREE %3d/%d 可行%3d 间距%+7.1f mm %s"
+                print("arm%d %-3s gap=%.2f | FREE 合格%3d 可行%3d | ORI- 合格%3d 可行%3d %+7.1f | ORI+ 合格%3d 可行%3d %s"
                       % (arm, fname, gap,
-                         out["ORI"]["n_ik_ok"], n_restart, out["ORI"]["n_feasible"],
-                         1000 * out["ORI"]["best"]["d_link"] if out["ORI"]["best"] else float("nan"),
-                         out["FREE"]["n_ik_ok"], n_restart, out["FREE"]["n_feasible"],
-                         1000 * out["FREE"]["best"]["d_link"] if out["FREE"]["best"] else float("nan"),
-                         ("  <<< FREE 可行" if out["FREE"]["n_feasible"] else "")
-                         + ("  <<< ORI 可行" if out["ORI"]["n_feasible"] else "")))
+                         out["FREE"]["n_ik_ok"], out["FREE"]["n_feasible"],
+                         out["ORI-"]["n_ik_ok"], out["ORI-"]["n_feasible"],
+                         1000 * out["ORI-"]["best"]["d_link"] if out["ORI-"]["best"] else float("nan"),
+                         out["ORI+"]["n_ik_ok"], out["ORI+"]["n_feasible"],
+                         ("  <<< FREE" if out["FREE"]["n_feasible"] else "")
+                         + ("  <<< ORI-" if out["ORI-"]["n_feasible"] else "")))
         print("-" * 100)
 
     elapsed = time.time() - t0
-    for tag in ("ORI", "FREE"):
-        feas = [r for r in rows if r[tag.lower()]["n_feasible"] > 0]
+    for tag in ("FREE", "ORI-", "ORI+"):
+        feas = [r for r in rows if r[tag]["n_feasible"] > 0]
         print("[%s] 用时 %.1f s   可行组合 %d / %d" % (tag, elapsed, len(feas), len(rows)))
         for r in feas:
-            b = r[tag.lower()]["best"]
-            print("   arm%d %s gap=%.2f  n=%d  link间距 %.1f mm  pad间距 %.1f mm"
-                  % (r["arm"], r["face"], r["gap"], r[tag.lower()]["n_feasible"],
-                     1000 * b["d_link"], 1000 * b["d_pad"]))
+            b = r[tag]["best"]
+            fz = sorted(x["ang_geo"] for x in r[tag]["all"] if x["feasible"])
+            print("   arm%d %s gap=%.2f  n=%d  link间距 %.1f mm  pad间距 %.1f mm  ax %.0f°  几何轴角 min/中位 %.0f/%.0f°"
+                  % (r["arm"], r["face"], r["gap"], r[tag]["n_feasible"],
+                     1000 * b["d_link"], 1000 * b["d_pad"], b["e_ax"],
+                     fz[0], fz[len(fz) // 2]))
 
     out = os.path.join(REPO_REAL, "docs", "results", "P1-01_feasibility.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(dict(meta=dict(scene=SCENE, n_restart=n_restart, gaps=gaps, pad_r=PAD_R,
-                                 pos_tol=POS_TOL, ax_tol=AX_TOL, clear_min=CLEAR_MIN,
-                                 margin=MARGIN, tool=TOOL, elapsed_s=elapsed), rows=rows),
+                                 pos_tol=POS_TOL, ax_tol=ax_tol, clear_min=CLEAR_MIN,
+                                 margin=MARGIN, d_local={a: D_LOCAL[a].tolist() for a in D_LOCAL},
+                                 elapsed_s=elapsed), rows=rows),
                   f, ensure_ascii=False)
     print("saved ->", out)
 

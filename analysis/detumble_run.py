@@ -51,9 +51,11 @@ OLD_READY = [False]      # 由 main 里的 --old-ready 切换，复现旧基线
 
 
 class Run:
-    def __init__(self, arm_collide=False):
+    def __init__(self, arm_collide=False, probe_len=0.0):
         self.arm_collide = arm_collide
-        self.model, self.data, self.info = cb.build(flag=True, arm_collide=arm_collide)
+        self.probe_len = probe_len
+        self.model, self.data, self.info = cb.build(flag=True, arm_collide=arm_collide,
+                                                    probe_len=probe_len)
         rf.clean_visuals(self.model)
         cb.reset_state(self.model, self.data)
         self.tgt = self.info["tgt_body"]
@@ -61,7 +63,8 @@ class Run:
         self.tg = self.info["tgt_geom"]
         self.pad_id_set = set(self.pads.values())
         # 影子模型：同场景但臂身可碰目标、目标 margin 6 cm，专门用来量"看不见的穿透"
-        self.sm, self.sd, sinfo = cb.build(flag=False, arm_collide=True, tgt_margin=0.06)
+        self.sm, self.sd, sinfo = cb.build(flag=False, arm_collide=True, tgt_margin=0.06,
+                                           probe_len=probe_len)
         self.stg = sinfo["tgt_geom"]
         self.spad_set = set(sinfo["pad_ids"].values())
         self.poses = self._ready_poses()
@@ -76,10 +79,12 @@ class Run:
         old_mode = OLD_READY[0]        # True 时复现旧基线（首个 IK 成功即接受，不看净空）
         for arm, s in SIDE.items():
             p_des = c + np.array([X_OFF, s * (W_FACE + PAD_R + GAP0), 0.0])
-            best, best_clear = None, -1e9
+            n_out = np.array([0.0, s, 0.0])          # 该面的外法向
+            best, best_score, best_clear = None, 1e9, -1e9
             for _ in range(400):
                 cb.reset_state(m, d)
-                q, err = cb.ik_arm(m, d, arm, p_des, rng.uniform(-np.pi, np.pi, 6))
+                q, err = cb.ik_arm(m, d, arm, p_des, rng.uniform(-np.pi, np.pi, 6),
+                                   use_pad=True)
                 if err > 0.005:
                     continue
                 d.qpos[7 + 6 * arm:13 + 6 * arm] = q
@@ -97,15 +102,24 @@ class Run:
                 if d.ncon != 0:
                     continue
                 clear = self._link_clearance(arm)
-                if clear > best_clear:
-                    best, best_clear = q.copy(), clear
-                if clear >= 0.005:
+                if clear < 0.005:
+                    continue
+                # 探针方向必须大致指向目标：几何工具轴（腕_3→tip）与外法向的夹角，
+                # 最优是 180°（工具轴指向面内）。score 用它的偏差。
+                wr = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY,
+                                       "wrist_3_link" + ("" if arm == 0 else str(arm)))
+                axv = np.array(d.xpos[self.info["tip_ids"][TIP[arm]]]) - np.array(d.xpos[wr])
+                axv /= max(np.linalg.norm(axv), 1e-9)
+                ang = float(np.degrees(np.arccos(np.clip(axv @ (-n_out), -1, 1))))
+                if ang < best_score:
+                    best, best_score, best_clear = q.copy(), ang, clear
+                if ang < 25.0:
                     break
             if best is None:
                 raise RuntimeError("arm%d 找不到准备位形" % arm)
             poses[arm] = best
-            print("  arm%d 准备位形净空 %+.1f mm%s"
-                  % (arm, 1000 * best_clear, "   (旧基线：不筛选)" if old_mode else ""))
+            print("  arm%d 准备位形净空 %+.1f mm   工具轴对准误差 %.0f°%s"
+                  % (arm, 1000 * best_clear, best_score, "   (旧基线：不筛选)" if old_mode else ""))
         return poses
 
     def _link_clearance(self, arm):
@@ -184,8 +198,8 @@ class Run:
         s = SIDE[arm]
         n = R @ np.array([0.0, s, 0.0])                     # 由目标指向垫片
         p_face = c + R @ np.array([X_OFF, s * W_FACE, 0.0])  # 面上的接触点（随体）
-        tip = self.info["tip_ids"][TIP[arm]]
-        return c, R, n, p_face, np.array(d.xpos[tip], copy=True)
+        p = np.array(d.geom_xpos[self.pads["pad%d" % arm]], copy=True)  # 垫片球心
+        return c, R, n, p_face, p
 
     # ---------------- 控制 ----------------
     def control(self):
@@ -207,7 +221,7 @@ class Run:
                 self.t_brake0 = float(d.time)
                 # 刹车片从此固定在惯性系里（不能跟着目标转，否则机械臂会把目标推着走）
                 for a in (0, 1):
-                    self.p_hold[a] = np.array(d.xpos[self.info["tip_ids"][TIP[a]]], copy=True)
+                    self.p_hold[a] = np.array(d.geom_xpos[self.pads["pad%d" % a]], copy=True)
         if self.mode == "BRAKE":
             self.f_des = {0: F_BRAKE, 1: F_BRAKE}
             if self.t_brake0 is not None and (
@@ -224,7 +238,8 @@ class Run:
             tip = self.info["tip_ids"][TIP[a]]
             dofs = list(range(6 + 6 * a, 12 + 6 * a))
             jp = np.zeros((3, m.nv))
-            mujoco.mj_jacBody(m, d, jp, None, tip)
+            # 雅可比取在**垫片球心**（装了探针后它离 tip_frame 有 probe_len）
+            mujoco.mj_jac(m, d, jp, None, p, tip)
             J = jp[:, dofs]
 
             if self.mode == "APPROACH":
@@ -301,9 +316,15 @@ def main():
     headless = "--headless" in sys.argv
     arm_collide = "--collide" in sys.argv
     OLD_READY[0] = "--old-ready" in sys.argv
-    r = Run(arm_collide=arm_collide)
-    print("碰撞条件：臂身 vs 目标 %s" % ("打开（真接触，P2-01）" if arm_collide else "关闭（旧基线）"))
-    print("准备位形：", {a: np.round(r.data.xpos[r.info["tip_ids"][TIP[a]]], 3) for a in (0, 1)})
+    probe_len = 0.0
+    for i, a in enumerate(sys.argv):
+        if a == "--probe" and i + 1 < len(sys.argv):
+            probe_len = float(sys.argv[i + 1])
+    r = Run(arm_collide=arm_collide, probe_len=probe_len)
+    print("探针长度 %.3f m   臂身 vs 目标碰撞 %s"
+          % (probe_len, "打开" if arm_collide else "关闭"))
+    print("准备位形（垫片球心）：",
+          {a: np.round(r.data.geom_xpos[r.pads["pad%d" % a]], 3) for a in (0, 1)})
     base_id = r.info["base_body"]
     tgt_id = r.info["tgt_body"]
     others = [i for i in range(1, r.model.nbody) if i not in (base_id, tgt_id)]
